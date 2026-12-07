@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .T{font-family:Orbitron,sans-serif;font-weight:600;line-height:.9}
 .screen{position:fixed;inset:0;padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#tiltInd{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));width:150px;height:4px;margin-left:-75px;border-radius:3px;background:linear-gradient(90deg,#ff3fd833,#00e5ff55 50%,#ff3fd833);pointer-events:none}#tiltInd i{position:absolute;left:69px;top:-4px;width:12px;height:12px;border-radius:50%;background:#00e5ff;box-shadow:0 0 10px #00e5ff;transition:transform .05s linear}#tiltInd:after{content:"";position:absolute;left:74px;top:-5px;width:2px;height:14px;background:#fff8}
 </style>
 </head>
 <body>
@@ -288,7 +289,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
   <div id="hPos" class="hp"><b>6</b><i>E</i><small>/ 6</small></div>
   <div id="hLap" class="hp"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="k" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
   <ol id="hBoard" class="hp"></ol>
-  <div id="hSlot" class="hp"></div><div id="hIname"></div>
+  <div id="tiltInd" hidden><i></i></div><div id="hSlot" class="hp"></div><div id="hIname"></div>
   <div id="hMapW"><canvas id="hMap" class="hp"></canvas><button id="pauseB" class="hp" aria-label="Pause">II</button></div>
   <div id="hSpd"><svg viewBox="0 0 200 112"><path d="M18 104 A82 82 0 0 1 182 104" fill="none" stroke="rgba(120,200,255,.15)" stroke-width="10"/><path id="spdArc" d="M18 104 A82 82 0 0 1 182 104" fill="none" stroke="#00e5ff" stroke-width="10" stroke-dasharray="258" style="filter:drop-shadow(0 0 6px #00e5ff)" stroke-dashoffset="258"/><path id="bstArc" d="M30 104 A70 70 0 0 1 170 104" fill="none" stroke="#ff2bd6" stroke-width="3" stroke-dasharray="220" stroke-dashoffset="220"/></svg><div class="n" id="hKmh">0</div><div class="u" id="hUnit">KM/H</div></div>
   <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>

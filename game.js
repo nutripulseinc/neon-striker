@@ -17,7 +17,7 @@ const TAU=Math.PI*2,tick=()=>new Promise(r=>setTimeout(r,0));
 let store={};try{store=JSON.parse(localStorage.getItem('rrneon')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}};
 const coarse=matchMedia('(pointer:coarse)').matches;
-const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,aLite:coarse?1:0,assist:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
+const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,aLite:coarse?1:0,assist:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,tiltAmp:1,tiltInv:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
 const opt={color:Math.min(store.color??0,5),model:Math.min(store.model??0,6),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
 const COLORS=[['#e8173c','#00e5ff'],['#1d5cff','#ff2bd6'],['#eef2f8','#00e5ff'],['#ffc61a','#ff2bd6'],['#14c47a','#b6ff3c'],['#8b2dff','#00e5ff']];
 const AINAMES=['Vortex','Nyx','Kaida','Blitz','Orion'];
@@ -875,7 +875,22 @@ for(const t of['pointerup','pointercancel','lostpointercapture'])lp.addEventList
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}tp[k]=true;b.classList.add('on');if(k==='fire')fireQ=true;if(k==='jump')jumpQ=true});
   for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{tp[k]=false;b.classList.remove('on')})});
 addEventListener('contextmenu',e=>e.preventDefault());
-let tiltV=0;addEventListener('deviceorientation',e=>{if(!opt.tilt||e.beta==null)return;const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;let v=a===90?-e.beta:a===270||a===-90?e.beta:-e.gamma;v=Math.abs(v)<2.5?0:v-Math.sign(v)*2.5;tiltV=clamp(v/18,-1,1)});
+// Tilt steering: reads the gravity vector (no Euler-angle flips when the phone is held upright), works in both landscape directions,
+// re-centres itself during the countdown, smoothed, with a dead zone and a progressive curve.
+const TILT={raw:0,sm:0,zero:0,ok:false,t:0,src:''};let tiltV=0;
+function scrAngle(){const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);return((a%360)+360)%360}
+function tiltFeed(roll,src){if(!opt.tilt||!isFinite(roll))return;if(TILT.src&&TILT.src!==src&&src==='o')return;TILT.src=src;const n=performance.now(),dt=Math.min(.1,(n-(TILT.t||n))/1000);TILT.t=n;
+  TILT.raw=roll;if(!TILT.ok){TILT.sm=roll;TILT.zero=0;TILT.ok=true}
+  TILT.sm+=(roll-TILT.sm)*(1-Math.exp(-dt/.045));
+  if(state==='count'||(state==='tunnel'&&TUN.count>0))TILT.zero+=(clamp(TILT.sm,-25,25)-TILT.zero)*(1-Math.exp(-dt/.25));
+  let v=(TILT.sm-TILT.zero)*(opt.tiltInv?-1:1);const dz=1.8,amp=[11,17,26][opt.tiltAmp];
+  v=Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/(amp-dz);v=clamp(v,-1,1);tiltV=Math.sign(v)*Math.pow(Math.abs(v),1.35);
+  const ind=$('tiltInd');if(ind&&!ind.hidden)ind.firstChild.style.transform=`translateX(${(tiltV*-70).toFixed(1)}px)`}
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const a=scrAngle();
+  // gravity component along the screen's horizontal axis, in degrees of roll (positive = phone turned to the left = steer left)
+  const gx=a===90?-g.y:a===270?g.y:a===180?-g.x:g.x,gm=Math.hypot(g.x,g.y,g.z)||9.81;tiltFeed(Math.asin(clamp(gx/gm,-1,1))*57.3,'m')});
+addEventListener('deviceorientation',e=>{if(e.beta==null||TILT.src==='m')return;const a=scrAngle();const v=a===90?-e.beta:a===270?e.beta:-e.gamma;tiltFeed(v,'o')});
+function lockOrient(on){try{if(on&&opt.tilt&&screen.orientation&&screen.orientation.lock)screen.orientation.lock(screen.orientation.type).catch(()=>{});else if(!on&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
 const tSm={v:0,t:0};function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=opt.tilt?tiltV:0;if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;let tr=0;for(const v of steerPtr.values())tr+=v;tr=clamp(tr,-1,1);{const n=performance.now(),dt=Math.min(.05,(n-(tSm.t||n))/1000);tSm.t=n;if(tr===0||Math.sign(tr)!==Math.sign(tSm.v))tSm.v=tr===0?0:tr*.25;else tSm.v+=(tr-tSm.v)*(1-Math.exp(-(opt.assist?5:12)*dt));s+=tSm.v}return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake),jump:jumpQ}}
 
 // ================= AUDIO =================
@@ -1022,7 +1037,7 @@ const SCREENS=['loader','main','garage','options','hud','pause','results','track
 function ui(...on){for(const s of SCREENS)$(s).hidden=!on.includes(s)}
 function clearWorld(){for(const o of projs)scene.remove(o.m);projs.length=0;for(const o of hazards)scene.remove(o.m);hazards.length=0;for(const b of boxes){b.t=0;b.m.visible=true}}
 function setCarsVisible(onlyMe){for(const c of cars){c.hid=onlyMe&&!c.me;c.v.g.visible=!c.hid;c.v.ug.visible=c.v.g.visible}}
-function toMain(){exitTunnel();state='main';paused=false;clearWorld();makeCars();resetCars();setCarsVisible(false);ui('main');refreshMain();if(eng)eng.bus.gain.value=0}
+function toMain(){lockOrient(false);exitTunnel();state='main';paused=false;clearWorld();makeCars();resetCars();setCarsVisible(false);ui('main');refreshMain();if(eng)eng.bus.gain.value=0}
 function refreshMain(){refreshCr();$('mTun').textContent=store.tunBest?'Record '+store.tunBest.toLocaleString('fr-CH')+' m':'Survie · distance';$('mModel').textContent=MODELS[opt.model].n;$('mDiff').textContent=['Facile','Normal','Difficile','Cauchemar'][opt.diff];const tr=TRACKS.find(t=>t.id===store.trk)||TRACKS[0],RC=(store.recs||{})[tr.id];$('mTrk').textContent=tr.name.toLowerCase().replace(/(^|[ -])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(' De ',' de ')+' · 3 tours';$('rec').innerHTML=RC&&RC.best?`Record ${esc(tr.name)}<b>${fmt(RC.best)}</b>Meilleur tour ${fmt(RC.lap||0)}`:''}
 function toGarage(){state='garage';ui('garage');setCarsVisible(true);renderGarage()}
 function renderGarage(){const m=MODELS[opt.model];$('gName').textContent=m.n.toUpperCase();$('gDesc').textContent=m.d;
@@ -1030,7 +1045,7 @@ function renderGarage(){const m=MODELS[opt.model];$('gName').textContent=m.n.toU
   $('gStats').innerHTML=bars.map(([n,v,a,b])=>`<div class="stat"><span>${n}</span><div class="t"><i style="width:${Math.round(15+85*clamp((v-a)/(b-a),0,1))}%"></i></div></div>`).join('');
   $('colors').innerHTML=ACC.map((c,i)=>`<button class="sw${i===opt.color?' sel':''}" data-i="${i}" style="background:radial-gradient(circle,${c||m.glow} 0 38%,#0a0d18 42%)" aria-label="${i?'Réacteurs '+i:'Réacteurs d\u2019origine'}"></button>`).join('')}
 function toOptions(){state='options';ui('options');shipView=false;renderOpts();glbUI()}
-function startRace(keep){initAudio();LAPS=NET.on?3:opt.laps;BATTLE_T=NET.on?180:opt.battle*60;clearWorld();if(keep!==true){if(NET.on)return;makeCars();resetCars()}$('restartB').hidden=NET.on;setCarsVisible(false);state='count';countT=4.4;raceT=0;resT=0;paused=false;lastCount=6;
+function startRace(keep){initAudio();lockOrient(true);TILT.zero=0;LAPS=NET.on?3:opt.laps;BATTLE_T=NET.on?180:opt.battle*60;clearWorld();if(keep!==true){if(NET.on)return;makeCars();resetCars()}$('restartB').hidden=NET.on;setCarsVisible(false);state='count';countT=4.4;raceT=0;resT=0;paused=false;lastCount=6;
   ui('hud');showItem();$('lights').hidden=false;$('lights').querySelectorAll('i').forEach(i=>i.className='');$('wrong').hidden=true;
   frame(player.s,FC);camPos.set(0,0,0).addScaledVector(FC.t,-7.5).addScaledVector(FC.u,2.4);camLook.set(0,0,0).addScaledVector(FC.t,7).addScaledVector(FC.u,.9);camUp.copy(FC.u);sfx('ui')}
 function togglePause(){if(state!=='race'&&state!=='count'&&state!=='tunnel')return;if(NET.on){$('pause').hidden=!$('pause').hidden;steerPtr.clear();tp.brake=false;return}paused=!paused;ui(...(paused?['hud','pause']:['hud']));if(eng)eng.bus.gain.value=0;if(AC){if(paused)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})}}
@@ -1070,7 +1085,7 @@ const OPTS=[
  ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],'AUTO ajuste la résolution pour rester fluide. 4K est très gourmand.'],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
    ['shadow','Ombres','seg',[[1,'OUI'],[0,'NON']]],['vig','Assombrir les bords','seg',[[1,'OUI'],[0,'NON']]],['ca','Effet de vitesse en turbo','seg',[[1,'OUI'],[0,'NON']]],['fps30','Limiter à 30 images/s','seg',[[0,'NON'],[1,'OUI']],'Économise la batterie et chauffe moins.'],['showFps','Afficher les images/s','seg',[[0,'NON'],[1,'OUI']]]]],
  ['SON',[['vMaster','Volume général','range'],['vMus','Musique','range'],['vSfx','Bruitages','range'],['vEng','Moteur','range'],['aLite','Son allégé · effet au redémarrage','seg',[[0,'NON'],[1,'OUI']]]]],
- ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : penche le téléphone (en paysage) pour tourner. Les flèches restent utilisables.'],['assist','Aide au pilotage','seg',[[0,'NON'],[1,'NORMALE'],[2,'FORTE']]],['sens','Sensibilité de la direction','range',[50,150]],
+ ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : tiens le téléphone en paysage comme un volant et tourne-le. La position du départ est prise comme centre pendant le compte à rebours. Les flèches restent utilisables.'],['tiltAmp','Inclinaison : réactivité','seg',[[0,'VIVE'],[1,'NORMALE'],[2,'DOUCE']]],['tiltInv','Inclinaison : inverser','seg',[[0,'NON'],[1,'OUI']]],['assist','Aide au pilotage','seg',[[0,'NON'],[1,'NORMALE'],[2,'FORTE']]],['sens','Sensibilité de la direction','range',[50,150]],
    ['btn','Taille des boutons','seg',[[0,'PETITS'],[1,'MOYENS'],[2,'GRANDS']]],['lefty','Disposition','seg',[[0,'NORMALE'],[1,'INVERSÉE']],'Inversée : tir et saut à gauche, direction à droite.'],['vib','Vibrations','seg',[[1,'OUI'],[0,'NON']]]]],
  ['AFFICHAGE',[['cam','Caméra','seg',[[0,'PROCHE'],[1,'NORMALE'],[2,'LOIN']]],['fov','Champ de vision','seg',[[0,'ÉTROIT'],[1,'NORMAL'],[2,'LARGE']]],['shake','Tremblements de l’écran','seg',[[1,'OUI'],[0,'NON']]],
    ['map','Mini-carte','seg',[[0,'AUCUNE'],[1,'NORMALE'],[2,'GRANDE']]],['board','Classement à l’écran','seg',[[1,'OUI'],[0,'NON']]],['unit','Vitesse en','seg',[[0,'KM/H'],[1,'MPH']]]]],
@@ -1087,7 +1102,8 @@ function applyOpt(k){const all=!k;
   if(master)master.gain.value=opt.vMaster/100;if(musBus)musBus.gain.value=opt.vMus/100;if(sfxBus)sfxBus.gain.value=opt.vSfx/90;
   if(k==='diff')for(const c of cars)if(!c.me)c.skill=DIFF[opt.diff].k;
   const hud=$('hud');hud.style.setProperty('--bs',[.82,1,1.2][opt.btn]);hud.classList.toggle('lefty',!!opt.lefty);$('hMap').hidden=!opt.map;$('hBoard').hidden=!opt.board;$('fps').hidden=!opt.showFps;$('hUnit').textContent=opt.unit?'MPH':'KM/H';
-  if(k==='tilt'&&opt.tilt&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});
+  if(k==='tilt'&&opt.tilt){for(const E of[window.DeviceMotionEvent,window.DeviceOrientationEvent])if(E&&typeof E.requestPermission==='function')E.requestPermission().catch(()=>{});TILT.ok=false;TILT.src=''}
+  {const ti=$('tiltInd');if(ti)ti.hidden=!opt.tilt}
   if(k==='rivals'&&state==='options'){makeCars();resetCars();setCarsVisible(false)}if(k==='map')mapKey=''}
 $('oTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;optTab=+b.dataset.t;renderOpts();sfx('ui')};
 $('oBody').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentElement.dataset.k;setOpt(k,+b.dataset.v);renderOpts();sfx('ui')});
@@ -1164,7 +1180,7 @@ function spawnPick(s){const r=Math.random(),type=r<.55?'roquette':r<.85||TUN.car
 function angIn(a,a0,a1,m){const w=a1-a0;let d=((a-a0)%TAU+TAU)%TAU;return d>-m&&d<w+m||d>TAU-m}
 function obsHit(o,a,m){for(const[a0,a1]of o.arcs)if(angIn(a,a0+o.rot,a1+o.rot,m))return true;return false}
 function killObs(o,i){tpos(o.s,(o.arcs[0][0]+o.arcs[0][1])/2+o.rot,TUN.R*.7,tmpA);boom(tmpA,1.3,o.col);o.g.traverse(x=>{if(x.geometry)x.geometry.dispose()});scene.remove(o.g);TUN.obs.splice(i,1)}
-function startTunnel(){initAudio();exitTunnel(true);state='tunnel';paused=false;clearWorld();WG.visible=false;for(const c of cars){c.v.g.visible=false;c.v.ug.visible=false;for(const f of c.v.fl)f.tr.m.visible=false}
+function startTunnel(){initAudio();lockOrient(true);TILT.zero=0;exitTunnel(true);state='tunnel';paused=false;clearWorld();WG.visible=false;for(const c of cars){c.v.g.visible=false;c.v.ug.visible=false;for(const f of c.v.fl)f.tr.m.visible=false}
   if(!TUN.mesh)buildTube();TUN.mesh.visible=true;if(!TUN.light){TUN.light=new THREE.PointLight(0x00e5ff,60,40,1.6);scene.add(TUN.light)}TUN.light.visible=true;
   TUN.fogSave=[scene.fog.color.getHex(),scene.fog.density];scene.fog.color.set(0x05020e);scene.fog.density=.0045;
   const m=opt.model,g0=ACC[opt.color]||MODELS[m].glow,v=buildShip([g0,g0],m,m===6);v.ug.visible=false;
