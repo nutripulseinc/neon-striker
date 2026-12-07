@@ -17,7 +17,7 @@ const TAU=Math.PI*2,tick=()=>new Promise(r=>setTimeout(r,0));
 let store={};try{store=JSON.parse(localStorage.getItem('rrneon')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}};
 const coarse=matchMedia('(pointer:coarse)').matches;
-const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,aLite:coarse?1:0,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
+const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,aLite:coarse?1:0,assist:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
 const opt={color:Math.min(store.color??0,5),model:Math.min(store.model??0,6),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
 const COLORS=[['#e8173c','#00e5ff'],['#1d5cff','#ff2bd6'],['#eef2f8','#00e5ff'],['#ffc61a','#ff2bd6'],['#14c47a','#b6ff3c'],['#8b2dff','#00e5ff']];
 const AINAMES=['Vortex','Nyx','Kaida','Blitz','Orion'];
@@ -711,12 +711,14 @@ function drive(c,dt,inp){const racing=state==='race',st=c.st;
   if(!racing)c.spd=0;else if(!ctrl)c.spd*=Math.exp(-2*dt);
   else{if(inp.brake)c.spd=Math.max(inp.hold?0:-15,c.spd-(c.spd>0?50:12)*dt);else if(c.spd<max)c.spd=Math.min(max,c.spd+(c.boostT>0?60:(26+16*(1-Math.max(0,c.spd)/max))*st.acc)*(ARENA?.55:1)*dt);else c.spd=Math.max(max,c.spd-25*dt)}
   c.steer=lerp(c.steer,ctrl?inp.steer:0,1-Math.exp(-10*dt));
-  if(racing){const g=clamp(Math.abs(c.spd)/20,0,1)*Math.sign(c.spd||1),y0=yawAt(c.s);c.dh+=c.steer*1.55*st.turn*g*(c.air?.5:1)*(ARENA?2.1:1)*dt;
+  const AS=c===player&&!c.fin&&racing&&!ARENA?[0,1,1.8][opt.assist]:0;
+  if(racing){const g=clamp(Math.abs(c.spd)/20,0,1)*Math.sign(c.spd||1),y0=yawAt(c.s);c.dh+=c.steer*1.55*st.turn*g*(c.air?.5:1)*(ARENA?2.1:1)*(AS?1-.22*clamp(c.spd/BASE,0,1):1)*dt;
+    if(AS){const free=1-Math.min(1,Math.abs(inp.steer)*1.6);c.dh*=Math.exp(-AS*2.4*free*dt);if(!inTun(c.s)){const toward=-Math.sin(c.dh)*Math.sign(c.lat)>0,edge=Math.abs(c.lat)-(LATMAX-3.2);if(toward&&edge>0)c.dh*=Math.exp(-AS*(2+edge*1.5)*dt)}}
     const ds=c.spd*Math.cos(c.dh)*dt,ps=c.s;c.s=ws(c.s+ds);c.lat-=c.spd*Math.sin(c.dh)*dt;c.dh-=wrapA(yawAt(c.s)-y0)*.82;c.dh=ARENA?wrapA(c.dh):clamp(c.dh,-1.4,1.4);
     if(ps>L*.8&&c.s<L*.2){c.lap++;onLap(c)}else if(ps<L*.2&&c.s>L*.8)c.lap--}
   if(ARENA){if(racing)arenaCollide(c)}else{{const ex=Math.abs(c.lat)-HW,tn=inTun(c.s);if(ex>0&&!c.air&&racing&&!tn){const t=Math.min(ex/RW,TMAX);c.lat-=Math.sign(c.lat)*Math.sin(t)*13*dt*(1-clamp(c.spd/BASE,0,1)*.7);if(c===player&&ex>RW*.5&&Math.random()<.25)sparks(c.pos,0x7ff3ff,1)}}
   if(inTun(c.s)){if(c.lat>PHALF)c.lat-=2*PHALF;else if(c.lat<-PHALF)c.lat+=2*PHALF;const rem=tunRem(c.s);if(rem<75){const ex2=Math.abs(c.lat)-(LATMAX-1.2);if(ex2>0)c.lat-=Math.sign(c.lat)*Math.min(ex2,(26+Math.max(0,c.spd)*.3)*dt)}}
-  else{const lim=LATMAX-.7;if(Math.abs(c.lat)>lim){const s=Math.sign(c.lat);c.lat=s*lim;if(c.bump<=0){c.bump=.3;c.spd*=.9;drain(c,5/st.arm);if(c===player){shake=Math.max(shake,.3);sfx('wall',1,s*.8)}}c.dh=c.dh*.3+s*.1;sparks(c.pos,0x7ff3ff,4)}}}
+  else{const lim=LATMAX-.7;if(Math.abs(c.lat)>lim){const s=Math.sign(c.lat);c.lat=s*lim;if(c.bump<=0){c.bump=.3;c.spd*=AS?.95:.9;drain(c,(AS?2.5:5)/st.arm);if(c===player){shake=Math.max(shake,.3);sfx('wall',1,s*.8)}}c.dh=c.dh*.3+s*.1;sparks(c.pos,0x7ff3ff,4)}}}
   if(c.bump>0)c.bump-=dt;if(c.obsCD>0)c.obsCD-=dt;
   if(racing&&c.obsCD<=0&&c.h<2&&!(c.inv>0))for(const o of obstacles){let ds=ws(c.s-o.s);if(ds>L/2)ds-=L;if(Math.abs(ds)<2.4&&Math.abs(c.lat-o.lat)<o.w/2+1.1){c.obsCD=.7;if(c.shieldT>0){c.shieldT=0;sfx('shield');sparks(c.pos,0x00e5ff,12)}else{hit(c,'obst');if(c===player)sfx('obst');sparks(c.pos,0xff3040,14)}if(ds<0)c.s=ws(o.s-2.6);break}}
   if(racing&&!c.air&&c.en<100&&inPit(c)){c.en=Math.min(100,c.en+38*(c.me&&solo()?1+.15*UP.bat:1)*dt);if(c===player&&(c.rcT=(c.rcT||0)-dt)<0){c.rcT=.16;sfx('recharge',c.en/100)}if(Math.random()<.4)emit(true,c.pos.x,c.pos.y+.5,c.pos.z,{vy:rnd(1,3),life:.5,s0:.8,s1:.1,c:0x3cff9a,i:3})}
@@ -874,7 +876,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEvent
   for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{tp[k]=false;b.classList.remove('on')})});
 addEventListener('contextmenu',e=>e.preventDefault());
 let tiltV=0;addEventListener('deviceorientation',e=>{if(!opt.tilt||e.beta==null)return;const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;let v=a===90?-e.beta:a===270||a===-90?e.beta:-e.gamma;v=Math.abs(v)<2.5?0:v-Math.sign(v)*2.5;tiltV=clamp(v/18,-1,1)});
-function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=opt.tilt?tiltV:0;if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;for(const v of steerPtr.values())s+=v;return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake),jump:jumpQ}}
+const tSm={v:0,t:0};function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=opt.tilt?tiltV:0;if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;let tr=0;for(const v of steerPtr.values())tr+=v;tr=clamp(tr,-1,1);{const n=performance.now(),dt=Math.min(.05,(n-(tSm.t||n))/1000);tSm.t=n;if(tr===0||Math.sign(tr)!==Math.sign(tSm.v))tSm.v=tr===0?0:tr*.25;else tSm.v+=(tr-tSm.v)*(1-Math.exp(-(opt.assist?5:12)*dt));s+=tSm.v}return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake),jump:jumpQ}}
 
 // ================= AUDIO =================
 const SB={},SFXN=['boom','boom_s','boost','emp','impact','laser','mine','pass','pick','plasma','rocket','scrape','shield','tick'],SRAW={};
@@ -1068,7 +1070,7 @@ const OPTS=[
  ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],'AUTO ajuste la résolution pour rester fluide. 4K est très gourmand.'],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
    ['shadow','Ombres','seg',[[1,'OUI'],[0,'NON']]],['vig','Assombrir les bords','seg',[[1,'OUI'],[0,'NON']]],['ca','Effet de vitesse en turbo','seg',[[1,'OUI'],[0,'NON']]],['fps30','Limiter à 30 images/s','seg',[[0,'NON'],[1,'OUI']],'Économise la batterie et chauffe moins.'],['showFps','Afficher les images/s','seg',[[0,'NON'],[1,'OUI']]]]],
  ['SON',[['vMaster','Volume général','range'],['vMus','Musique','range'],['vSfx','Bruitages','range'],['vEng','Moteur','range'],['aLite','Son allégé · effet au redémarrage','seg',[[0,'NON'],[1,'OUI']]]]],
- ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : penche le téléphone (en paysage) pour tourner. Les flèches restent utilisables.'],['sens','Sensibilité de la direction','range',[50,150]],
+ ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : penche le téléphone (en paysage) pour tourner. Les flèches restent utilisables.'],['assist','Aide au pilotage','seg',[[0,'NON'],[1,'NORMALE'],[2,'FORTE']]],['sens','Sensibilité de la direction','range',[50,150]],
    ['btn','Taille des boutons','seg',[[0,'PETITS'],[1,'MOYENS'],[2,'GRANDS']]],['lefty','Disposition','seg',[[0,'NORMALE'],[1,'INVERSÉE']],'Inversée : tir et saut à gauche, direction à droite.'],['vib','Vibrations','seg',[[1,'OUI'],[0,'NON']]]]],
  ['AFFICHAGE',[['cam','Caméra','seg',[[0,'PROCHE'],[1,'NORMALE'],[2,'LOIN']]],['fov','Champ de vision','seg',[[0,'ÉTROIT'],[1,'NORMAL'],[2,'LARGE']]],['shake','Tremblements de l’écran','seg',[[1,'OUI'],[0,'NON']]],
    ['map','Mini-carte','seg',[[0,'AUCUNE'],[1,'NORMALE'],[2,'GRANDE']]],['board','Classement à l’écran','seg',[[1,'OUI'],[0,'NON']]],['unit','Vitesse en','seg',[[0,'KM/H'],[1,'MPH']]]]],
