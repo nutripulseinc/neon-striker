@@ -779,7 +779,7 @@ const NET={on:false,rm:null,code:'',me:null,jt:0,peers:[],cfg:null,sel:{trk:'cit
 let ROOMNS=null;
 const nickOk=s=>String(s||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
-const SB_URL='',SB_KEY='';
+const SB_URL='https://cxpdbndlgfrqnyndtsam.supabase.co',SB_KEY='sb_publishable_-UGwCGwf_pqhBS2I69-0Zg_eUxeFiNV';
 async function getRoom(){if(ROOMNS)return ROOMNS;try{if(window.claude&&typeof window.claude.use==='function')ROOMNS=await window.claude.use('room')}catch(e){ROOMNS=null}
   if(!ROOMNS&&SB_URL&&SB_KEY){try{ROOMNS=await supaRoom()}catch(e){ROOMNS=null}}return ROOMNS}
 // Supabase Realtime adapter exposing the same small API as Claude's room capability (join → presence/onPeers/leave)
@@ -788,7 +788,8 @@ async function supaRoom(){const{createClient}=await import('https://cdn.jsdelivr
   return{join:async name=>{const ch=sb.channel('ns-'+name,{config:{broadcast:{self:false,ack:false},presence:{key:me}}});const peers=new Map(),seen=new Map(),subs=[];let mine={},queued=false,pend={j:[],l:[]};
     const P=(id,pr,isMe)=>Object.freeze({peer:id,by:null,isMe,sameTab:isMe,kind:'viewer',guest:false,presence:Object.freeze(pr||{}),updatedAt:Date.now()});peers.set(me,P(me,mine,true));
     const fire=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;const ch2={peers:Object.freeze([...peers.values()]),joined:pend.j,left:pend.l,updated:[]};pend={j:[],l:[]};for(const f of subs)try{f(ch2)}catch(_){}})};
-    const send=()=>ch.send({type:'broadcast',event:'p',payload:{id:me,pr:mine}}).catch(()=>{});
+    let lastS=0,trail=0;const send0=()=>{lastS=performance.now();ch.send({type:'broadcast',event:'p',payload:{id:me,pr:mine}}).catch(()=>{})};
+    const send=()=>{const w=95-(performance.now()-lastS);if(w<=0)send0();else if(!trail)trail=setTimeout(()=>{trail=0;send0()},w)};
     ch.on('broadcast',{event:'p'},({payload})=>{if(!payload||typeof payload.id!=='string'||payload.id===me)return;const isNew=!peers.has(payload.id),p=P(payload.id,payload.pr,false);peers.set(payload.id,p);seen.set(payload.id,Date.now());if(isNew){pend.j.push(p);send()}fire()});
     ch.on('presence',{event:'join'},()=>send());
     ch.on('presence',{event:'leave'},({key})=>{const p=peers.get(key);if(p&&key!==me){peers.delete(key);seen.delete(key);pend.l.push(p);fire()}});
