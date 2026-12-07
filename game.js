@@ -357,6 +357,12 @@ function makeEnv(th){const envS=new THREE.Scene();envS.add(new THREE.Mesh(new TH
   const pg=new THREE.PlaneGeometry(40,6);for(let k=0;k<14;k++){const a=k/14*TAU,m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:hdr(k%3===0?th.c1:k%3===1?th.c2:0xffffff,k%3===2?2:3),side:THREE.DoubleSide}));m.position.set(Math.cos(a)*80,rnd(-10,25),Math.sin(a)*80);m.lookAt(0,m.position.y,0);envS.add(m)}
   const top=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:hdr(0x6a7dff,.6),side:THREE.DoubleSide}));top.position.y=70;top.rotation.x=Math.PI/2;envS.add(top);
   const pm=new THREE.PMREMGenerator(renderer);if(envTex)envTex.dispose();envTex=pm.fromScene(envS,.04).texture;pm.dispose();scene.environment=envTex;scene.environmentIntensity=.55;envS.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+// Android may drop the WebGL context when the app goes to background: GPU-generated textures (environment reflections) come back black
+let ctxLost=false;
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ctxLost=true},false);
+renderer.domElement.addEventListener('webglcontextrestored',()=>{setTimeout(restoreGL,50)},false);
+function restoreGL(){ctxLost=false;try{if(TH)makeEnv(TH)}catch(e){}try{resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}catch(e){}try{prewarm()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{const gl=renderer.getContext();if(!gl.isContextLost()&&(ctxLost||true))restoreGL()},400)});
 function applyTheme(th){const u=skyMat.uniforms,s=th.sky;for(const k of['B0','B1','Hz','Hz2','N1','N2','N3'])u['u'+k].value.copy(v3c(s[k]));u.uNeb.value=s.neb;u.uBelow.value=s.below;u.uStarK.value=s.star;u.uSun.value.set(...s.sun);
   u.uSC1.value.copy(v3c(th.sc1||[1,.9,.4]));u.uSC2.value.copy(v3c(th.sc2||[1,.2,.6]));
   scene.fog.color.set(th.fog[0]);scene.fog.density=th.fog[1];hemi.color.set(th.hemi[0]);hemi.groundColor.set(th.hemi[1]);hemi.intensity=th.hemi[2];moon.color.set(th.moon[0]);moon.intensity=th.moon[1];makeEnv(th)}
