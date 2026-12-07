@@ -17,7 +17,7 @@ const TAU=Math.PI*2,tick=()=>new Promise(r=>setTimeout(r,0));
 let store={};try{store=JSON.parse(localStorage.getItem('rrneon')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}};
 const coarse=matchMedia('(pointer:coarse)').matches;
-const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
+const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
 const opt={color:Math.min(store.color??0,5),model:Math.min(store.model??0,6),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
 const COLORS=[['#e8173c','#00e5ff'],['#1d5cff','#ff2bd6'],['#eef2f8','#00e5ff'],['#ffc61a','#ff2bd6'],['#14c47a','#b6ff3c'],['#8b2dff','#00e5ff']];
 const AINAMES=['Vortex','Nyx','Kaida','Blitz','Orion'];
@@ -45,13 +45,13 @@ const Sanitize={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;
   fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(any(isnan(c))||any(isinf(c)))c=vec4(0.,0.,0.,1.);gl_FragColor=min(c,vec4(40.));}'};
 function setupPost(){if(composer){composer.renderTarget1.dispose();composer.renderTarget2.dispose();composer=null}bloomPass=null;
   const sz=renderer.getDrawingBufferSize(new THREE.Vector2());
-  composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(sz.x,sz.y,{type:THREE.HalfFloatType,samples:opt.q>=2?4:0}));
+  composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(sz.x,sz.y,{type:THREE.HalfFloatType,samples:opt.q===4?(coarse?0:4):opt.q>=2?4:0}));
   composer.addPass(new RenderPass(scene,camera));composer.addPass(new ShaderPass(Sanitize));
   bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth*BS(),innerHeight*BS()),[0,.32,.6,.95][opt.bloom],.45,1.05);bloomPass.enabled=opt.bloom>0;composer.addPass(bloomPass);
   composer.addPass(new OutputPass());gradePass=new ShaderPass(Grade);gradePass.uniforms.vig.value=opt.vig?.55:0;composer.addPass(gradePass);
   if(opt.q===1){smaa=new SMAAPass(sz.x,sz.y);composer.addPass(smaa)}else smaa=null}
-let smaa=null,dynPR=1.5,frameAcc=0,frameN=0;const BS=()=>[.3,.5,.6,.75,.6][opt.q];
-const maxPR=()=>[.9,1.3,1.75,3,Math.min(devicePixelRatio,2.25)][opt.q];
+let smaa=null,dynPR=1.5,frameAcc=0,frameN=0,lowN=0,highN=0,prCeil=9;const BS=()=>[.3,.5,.6,.75,coarse?.45:.6][opt.q];
+const maxPR=()=>[.9,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.6:2.25)][opt.q];
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer){composer.setSize(innerWidth,innerHeight);bloomPass.resolution.set(innerWidth*BS(),innerHeight*BS())}}
 addEventListener('resize',resize);
 function applyQuality(){dynPR=opt.q===4?Math.min(maxPR(),1.6):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
@@ -156,10 +156,10 @@ function prof(lat,s){if(ARENA)return[lat,0,0];const a=Math.abs(lat);if(a<=HW)ret
   if(a<=HW+LIPL||s===undefined||!inTun(s)){const t=Math.min((a-HW)/RW,TMAX);return[sg*(HW+RW*Math.sin(t)),RW*(1-Math.cos(t)),sg*t]}
   const th=archTh(Math.min(a-HW-LIPL,ARCH.half)),ct=Math.cos(th),st=Math.sin(th),nx=-ct/ARCH.ax,ny=-st/ARCH.b,aa=Math.atan2(-nx,ny);return[sg*ARCH.ax*ct,YMAX+ARCH.b*st,sg*aa]}
 function surfAt(s,lat,h,out){const[x,y,a]=prof(lat,s);frame(s,F1);const ca=Math.cos(a),sa=Math.sin(a);return out.copy(F1.p).addScaledVector(F1.r,x-sa*h).addScaledVector(F1.u,y+ca*h)}
-const _u=new V3(),_r=new V3();
+const _u=new V3(),_r=new V3(),_fw0=new V3(),_lf0=new V3();
 function orientSurf(s,dh,lat,q){const a=prof(lat,s)[2];frame(s,F1);const ca=Math.cos(a),sa=Math.sin(a);_u.copy(F1.u).multiplyScalar(ca).addScaledVector(F1.r,-sa);_r.copy(F1.r).multiplyScalar(ca).addScaledVector(F1.u,sa);
-  const fw=F1.t.clone().multiplyScalar(Math.cos(dh)).addScaledVector(_r,-Math.sin(dh)),left=new V3().crossVectors(_u,fw);basisM.makeBasis(left,_u,fw);return q.setFromRotationMatrix(basisM)}
-function orientAt(s,dh,q){frame(s,F1);const c=Math.cos(dh),sn=Math.sin(dh);const fw=F1.t.clone().multiplyScalar(c).addScaledVector(F1.r,-sn),left=new V3().crossVectors(F1.u,fw);basisM.makeBasis(left,F1.u,fw);return q.setFromRotationMatrix(basisM)}
+  const fw=_fw0.copy(F1.t).multiplyScalar(Math.cos(dh)).addScaledVector(_r,-Math.sin(dh)),left=_lf0.crossVectors(_u,fw);basisM.makeBasis(left,_u,fw);return q.setFromRotationMatrix(basisM)}
+function orientAt(s,dh,q){frame(s,F1);const c=Math.cos(dh),sn=Math.sin(dh);const fw=_fw0.copy(F1.t).multiplyScalar(c).addScaledVector(F1.r,-sn),left=_lf0.crossVectors(F1.u,fw);basisM.makeBasis(left,F1.u,fw);return q.setFromRotationMatrix(basisM)}
 function strip3(o1,o2,u1,u2,vLen,mat,shadow=true,uSpan=[0,1]){const pos=new Float32Array((N+1)*6),uv=new Float32Array((N+1)*4),idx=[],rep=Math.max(1,Math.round(L/vLen));
   for(let i=0;i<=N;i++){const k=i%N,p=P[k],r=Rb[k],u=Ub[k],v=i/N*rep;pos.set([p.x+r.x*o1+u.x*u1,p.y+r.y*o1+u.y*u1,p.z+r.z*o1+u.z*u1,p.x+r.x*o2+u.x*u2,p.y+r.y*o2+u.y*u2,p.z+r.z*o2+u.z*u2],i*6);uv.set([uSpan[0],v,uSpan[1],v],i*4);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=shadow;WG.add(m);return m}
@@ -528,6 +528,11 @@ function fbMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:fa
 for(let i=0;i<8;i++){const m=new THREE.Mesh(fbGeo,fbMat());m.visible=false;m.frustumCulled=false;scene.add(m);FB.push({m,t:9,dur:1,size:1})}
 {const dg=new THREE.TetrahedronGeometry(.28,0),dm=new THREE.MeshStandardMaterial({color:0x1a1f2e,metalness:.9,roughness:.3,emissive:0xff2bd6,emissiveIntensity:.6});for(let i=0;i<40;i++){const m=new THREE.Mesh(dg,dm);m.visible=false;scene.add(m);DEB.push({m,v:new V3(),w:new V3(),t:0})}}
 let fbi=0,dbi=0;
+function prewarm(){try{const tmp=[],cp=camera.position,fwd=new V3();camera.getWorldDirection(fwd);const at=cp.clone().addScaledVector(fwd,12);
+  for(const f of FB){f.m.visible=true;f.m.position.copy(at)}for(const d of DEB){d.m.visible=true;d.m.position.copy(at)}
+  const r=mkRocket(true),r2=mkRocket(false),pl=new THREE.Mesh(new THREE.PlaneGeometry(6,6),plasmaM),bm=mkBomb(),sh=new THREE.Mesh(shockG,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})),bl=new THREE.Mesh(laserG,laserM);
+  for(const o of[r,r2,pl,bm,sh,bl]){o.position.copy(at);scene.add(o);tmp.push(o)}renderer.compile(scene,camera);
+  for(const o of tmp)scene.remove(o);for(const f of FB)f.m.visible=false;for(const d of DEB)d.m.visible=false}catch(e){}}
 function updFX(dt){for(const f of FB){if(f.t>f.dur){f.m.visible=false;continue}f.t+=dt;const a=f.t/f.dur;f.m.visible=a<1;f.m.material.uniforms.uA.value=a;f.m.scale.setScalar(f.size*(1+3.4*(1-Math.exp(-a*5))));f.m.rotation.y+=dt*.6}
   for(const d of DEB){if(d.t<=0)continue;d.t-=dt;d.v.y-=22*dt;d.m.position.addScaledVector(d.v,dt);d.m.rotation.x+=d.w.x*dt;d.m.rotation.y+=d.w.y*dt;if(d.t<=0)d.m.visible=false}}
 function boom(pos,size=1,col=0xff2bd6){const{x,y,z}=pos;
@@ -768,13 +773,30 @@ const NET={on:false,rm:null,code:'',me:null,jt:0,peers:[],cfg:null,sel:{trk:'cit
 let ROOMNS=null;
 const nickOk=s=>String(s||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
-async function getRoom(){if(ROOMNS)return ROOMNS;try{if(window.claude&&typeof window.claude.use==='function')ROOMNS=await window.claude.use('room')}catch(e){ROOMNS=null}return ROOMNS}
+const SB_URL='',SB_KEY='';
+async function getRoom(){if(ROOMNS)return ROOMNS;try{if(window.claude&&typeof window.claude.use==='function')ROOMNS=await window.claude.use('room')}catch(e){ROOMNS=null}
+  if(!ROOMNS&&SB_URL&&SB_KEY){try{ROOMNS=await supaRoom()}catch(e){ROOMNS=null}}return ROOMNS}
+// Supabase Realtime adapter exposing the same small API as Claude's room capability (join → presence/onPeers/leave)
+async function supaRoom(){const{createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:40}}});
+  const me='p'+Math.random().toString(36).slice(2,10);
+  return{join:async name=>{const ch=sb.channel('ns-'+name,{config:{broadcast:{self:false,ack:false},presence:{key:me}}});const peers=new Map(),seen=new Map(),subs=[];let mine={},queued=false,pend={j:[],l:[]};
+    const P=(id,pr,isMe)=>Object.freeze({peer:id,by:null,isMe,sameTab:isMe,kind:'viewer',guest:false,presence:Object.freeze(pr||{}),updatedAt:Date.now()});peers.set(me,P(me,mine,true));
+    const fire=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;const ch2={peers:Object.freeze([...peers.values()]),joined:pend.j,left:pend.l,updated:[]};pend={j:[],l:[]};for(const f of subs)try{f(ch2)}catch(_){}})};
+    const send=()=>ch.send({type:'broadcast',event:'p',payload:{id:me,pr:mine}}).catch(()=>{});
+    ch.on('broadcast',{event:'p'},({payload})=>{if(!payload||typeof payload.id!=='string'||payload.id===me)return;const isNew=!peers.has(payload.id),p=P(payload.id,payload.pr,false);peers.set(payload.id,p);seen.set(payload.id,Date.now());if(isNew){pend.j.push(p);send()}fire()});
+    ch.on('presence',{event:'join'},()=>send());
+    ch.on('presence',{event:'leave'},({key})=>{const p=peers.get(key);if(p&&key!==me){peers.delete(key);seen.delete(key);pend.l.push(p);fire()}});
+    await new Promise((res,rej)=>{const to=setTimeout(()=>rej({code:'upstream_error'}),12000);ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(to);ch.track({t:Date.now()}).catch(()=>{});res()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(to);rej({code:'upstream_error'})}})});
+    const hb=setInterval(()=>{send();const now=Date.now();for(const[id,t]of seen)if(now-t>12000){const p=peers.get(id);peers.delete(id);seen.delete(id);if(p){pend.l.push(p);fire()}}},2500);
+    return{name,presence:async patch=>{mine={...mine,...patch};for(const k in mine)if(mine[k]===null)delete mine[k];peers.set(me,P(me,mine,true));send();fire()},
+      onPeers:(f,onErr)=>{subs.push(f);setTimeout(()=>f({peers:Object.freeze([...peers.values()]),joined:[...peers.values()],left:[],updated:[]}),0);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
+      peers:()=>[...peers.values()],connected:()=>true,leave:async()=>{clearInterval(hb);try{await sb.removeChannel(ch)}catch(_){}}}}}}
 const humans=()=>NET.peers.filter(p=>p.kind==='viewer'&&p.presence&&p.presence.jt).slice().sort((a,b)=>a.presence.jt-b.presence.jt||(a.peer<b.peer?-1:1));
 const hostPeer=()=>humans()[0]||null,isHost=()=>{const h=hostPeer();return!!h&&h.peer===NET.me};
 function netMsg(t){$('onMsg').textContent=t}
 async function netJoin(code,create){code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(code.length<4){netMsg('Le code fait 4 caractères.');return}
   const nick=nickOk($('nick').value);if(!nick){netMsg('Choisis un pseudo d’abord.');$('nick').focus();return}store.nick=nick;save();
-  netMsg('Connexion…');const R=await getRoom();if(!R){netMsg('Le jeu en ligne n’est disponible que dans Claude, connecté à ton compte. Tes amis doivent ouvrir ce même jeu partagé.');return}
+  netMsg('Connexion…');const R=await getRoom();if(!R){netMsg('Le jeu en ligne n’est pas disponible pour l’instant (pas de connexion au serveur de jeu).');return}
   try{NET.rm=await R.join('ns-'+code.toLowerCase())}catch(e){netMsg(e&&e.code==='not_permitted'?'Ton compte n’a pas accès au jeu en ligne ici.':'Connexion impossible, réessaie.');return}
   Object.assign(NET,{on:true,code,jt:Date.now()+(create?0:5),me:null,peers:[],cfg:null,lastGo:0,racing:false,seen:{}});
   NET.unsub.push(NET.rm.onPeers(ch=>{NET.peers=ch.peers;for(const p of ch.peers)if(p.sameTab)NET.me=p.peer;onNetPeers(ch)},()=>{netMsg('Connexion perdue.');netLeave();toMain()}));
@@ -1012,7 +1034,7 @@ function showResults0(){state='done';ui('results');ranks();const arr=cars.slice(
   $('resBody').innerHTML=arr.map(c=>`<tr class="${c.me?'me':''}"><td>${c.rank}</td><td><span style="background:${c.me?'#00e5ff':c.col[0]}"></span>${esc(c.name.toUpperCase())} · ${MODELS[c.model].n}</td><td>${c.fin?(c===win?fmt(c.ftime):'+'+(c.ftime-win.ftime).toFixed(2)):'—'}</td></tr>`).join('')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx('ui');toMain()});
 $('goRace').onclick=()=>{sfx('ui');toTracks()};$('goTunnel').onclick=()=>startTunnel();$('gRace').onclick=()=>startRace();
-async function ensureWorld(def){if(loadedId===def.id)return;$('busy').hidden=false;await tick();await tick();await loadWorld(def);makeCars();resetCars();setCarsVisible(false);$('busy').hidden=true}
+async function ensureWorld(def){if(loadedId===def.id)return;$('busy').hidden=false;await tick();await tick();await loadWorld(def);makeCars();resetCars();setCarsVisible(false);prewarm();$('busy').hidden=true}
 const raceTracks=TRACKS.filter(t=>!t.arena);
 function trackSvg(t){const c=new THREE.CatmullRomCurve3(expandCP(t.cp).map(p=>new V3(...p)),true,'centripetal').getSpacedPoints(90);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of c){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}
   const k=Math.min(130/(x1-x0),56/(z1-z0)),d=c.map((p,i)=>(i?'L':'M')+(70+(p.x-(x0+x1)/2)*k).toFixed(1)+' '+(32+(p.z-(z0+z1)/2)*k).toFixed(1)).join('')+'Z';return`<svg viewBox="0 0 140 64"><path d="${d}" fill="none" stroke="${THEMES[t.theme].c1}" stroke-width="3" stroke-linejoin="round"/></svg>`}
@@ -1242,7 +1264,10 @@ function frameLoop(now){requestAnimationFrame(frameLoop);if(opt.fps30&&now-lastD
   updParts(dt);updFX(dt);boomL.intensity*=Math.exp(-9*dt);shake*=Math.exp(-5*dt);flashA*=Math.exp(-5*dt);$('flash').style.opacity=flashA.toFixed(3);
   if(NET.on&&!NET.racing)netTick(dt);if(!TUN.on)updCam(dt,now);else if(state==='tunnel')updEngine();
   gradePass.uniforms.ca.value=opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0;composer.render(dt);
-  if(opt.q===4&&dt>0){frameAcc+=dt;frameN++;if(frameAcc>1.5){const fps=frameN/frameAcc;frameAcc=0;frameN=0;let np=dynPR;if(fps<48)np=Math.max(.8,dynPR-.15);else if(fps>57&&dynPR<maxPR())np=Math.min(maxPR(),dynPR+.1);if(Math.abs(np-dynPR)>.01){dynPR=np;renderer.setPixelRatio(dynPR);resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}}}}
+  if(opt.q===4&&dt>0&&(state==='race'||state==='tunnel'||state==='count')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
+    if(fps<tgt*.8){lowN++;highN=0}else if(fps>tgt*.97){highN++;lowN=0}else{lowN=0;highN=0}
+    let np=dynPR;if(lowN>=2){np=Math.max(.75,dynPR-.15);prCeil=Math.min(prCeil,dynPR-.05);lowN=0}else if(highN>=4&&dynPR+.1<=prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
+    if(Math.abs(np-dynPR)>.01){dynPR=np;renderer.setPixelRatio(dynPR);resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}}}}
 
 // ================= BOOT =================
 (async()=>{
@@ -1251,7 +1276,7 @@ function frameLoop(now){requestAnimationFrame(frameLoop);if(opt.fps30&&now-lastD
   ldLabel='Chargement des vaisseaux';ldB=.5;showLd();shipMats();await loadShips(p=>{ldB=.5+.35*p;showLd()});
   try{const buf=await idbDo('readonly',s=>s.get('ship'));if(buf){await loadCustom(buf,store.crot);addCustomModel()}}catch(_){}if(opt.model===6&&!custom){opt.model=0;store.model=0;save()}glbUI();
   await step('Mise en grille',.9,()=>{makeCars();resetCars();setCarsVisible(false)});
-  state='title';updCam(0,0);renderer.compile(scene,camera);ldB=1;ldLabel='Prêt';showLd();requestAnimationFrame(frameLoop);
+  state='title';updCam(0,0);prewarm();ldB=1;ldLabel='Prêt';showLd();requestAnimationFrame(frameLoop);
   $('tap').hidden=false;$('loader').classList.add('ready');
   const go=()=>{initAudio();$('loader').classList.add('out');setTimeout(()=>$('loader').hidden=true,600);toMain();
     if(coarse){const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen)?.call(d);p&&p.catch&&p.catch(()=>{});screen.orientation?.lock?.('landscape').catch(()=>{})}catch(_){}}};
