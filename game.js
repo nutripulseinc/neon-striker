@@ -17,7 +17,7 @@ const TAU=Math.PI*2,tick=()=>new Promise(r=>setTimeout(r,0));
 let store={};try{store=JSON.parse(localStorage.getItem('rrneon')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}};
 const coarse=matchMedia('(pointer:coarse)').matches;
-const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
+const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,aLite:coarse?1:0,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:40,vSfx:40,vEng:20,tilt:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
 const opt={color:Math.min(store.color??0,5),model:Math.min(store.model??0,6),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
 const COLORS=[['#e8173c','#00e5ff'],['#1d5cff','#ff2bd6'],['#eef2f8','#00e5ff'],['#ffc61a','#ff2bd6'],['#14c47a','#b6ff3c'],['#8b2dff','#00e5ff']];
 const AINAMES=['Vortex','Nyx','Kaida','Blitz','Orion'];
@@ -709,7 +709,7 @@ function drive(c,dt,inp){const racing=state==='race',st=c.st;
   let max=BASE*c.skill*st.spd;if(ARENA)max*=[.36,.44,.54][opt.aspd];if(c.boostT>0)max*=1.35;if(c.slowT>0)max*=.6;
   const ctrl=c.hitT<=0&&c.spinT<=0;
   if(!racing)c.spd=0;else if(!ctrl)c.spd*=Math.exp(-2*dt);
-  else{if(inp.brake)c.spd=Math.max(-15,c.spd-(c.spd>0?50:12)*dt);else if(c.spd<max)c.spd=Math.min(max,c.spd+(c.boostT>0?60:(26+16*(1-Math.max(0,c.spd)/max))*st.acc)*(ARENA?.55:1)*dt);else c.spd=Math.max(max,c.spd-25*dt)}
+  else{if(inp.brake)c.spd=Math.max(inp.hold?0:-15,c.spd-(c.spd>0?50:12)*dt);else if(c.spd<max)c.spd=Math.min(max,c.spd+(c.boostT>0?60:(26+16*(1-Math.max(0,c.spd)/max))*st.acc)*(ARENA?.55:1)*dt);else c.spd=Math.max(max,c.spd-25*dt)}
   c.steer=lerp(c.steer,ctrl?inp.steer:0,1-Math.exp(-10*dt));
   if(racing){const g=clamp(Math.abs(c.spd)/20,0,1)*Math.sign(c.spd||1),y0=yawAt(c.s);c.dh+=c.steer*1.55*st.turn*g*(c.air?.5:1)*(ARENA?2.1:1)*dt;
     const ds=c.spd*Math.cos(c.dh)*dt,ps=c.s;c.s=ws(c.s+ds);c.lat-=c.spd*Math.sin(c.dh)*dt;c.dh-=wrapA(yawAt(c.s)-y0)*.82;c.dh=ARENA?wrapA(c.dh):clamp(c.dh,-1.4,1.4);
@@ -874,19 +874,19 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEvent
   for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{tp[k]=false;b.classList.remove('on')})});
 addEventListener('contextmenu',e=>e.preventDefault());
 let tiltV=0;addEventListener('deviceorientation',e=>{if(!opt.tilt||e.beta==null)return;const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;let v=a===90?-e.beta:a===270||a===-90?e.beta:-e.gamma;v=Math.abs(v)<2.5?0:v-Math.sign(v)*2.5;tiltV=clamp(v/18,-1,1)});
-function playerInput(){let s=opt.tilt?tiltV:0;if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;for(const v of steerPtr.values())s+=v;return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake),jump:jumpQ}}
+function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=opt.tilt?tiltV:0;if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;for(const v of steerPtr.values())s+=v;return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake),jump:jumpQ}}
 
 // ================= AUDIO =================
 const SB={},SFXN=['boom','boom_s','boost','emp','impact','laser','mine','pass','pick','plasma','rocket','scrape','shield','tick'],SRAW={};
 for(const n of SFXN)fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{SRAW[n]=b;decS()}).catch(()=>{});
 function decS(){if(!AC)return;for(const n in SRAW){const b=SRAW[n];delete SRAW[n];AC.decodeAudioData(b).then(buf=>{SB[n]=buf;}).catch(()=>{})}}
-function playS(n,vol=1,pan=0,rate=1,rev=.25,t=AC.currentTime){const b=SB[n];if(!b)return false;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(.96+Math.random()*.08);const d=out(pan,rev,vol);s.connect(d);s.start(t);return s}
+let voices=0;function playS(n,vol=1,pan=0,rate=1,rev=.25,t=AC.currentTime){const b=SB[n];if(!b)return false;if(voices>=(opt.aLite?10:24))return false;voices++;const s=AC.createBufferSource();s.onended=()=>{voices--};if(opt.aLite)rev*=.6;s.buffer=b;s.playbackRate.value=rate*(.96+Math.random()*.08);const d=out(pan,rev,vol);s.connect(d);s.start(t);return s}
 let AC=null,master=null,sfxBus=null,musBus=null,revIn=null,eng=null,nbuf=null;
 function mkIR(sec,dec){const r=AC.sampleRate,l=r*sec|0,b=AC.createBuffer(2,l,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<l;i++){lp=lp*.6+(Math.random()*2-1)*.4;d[i]=lp*Math.pow(1-i/l,dec)*(i<r*.012?i/(r*.012):1)}}return b}
-function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{const LA=opt.aLite;AC=new(window.AudioContext||window.webkitAudioContext)(LA?{latencyHint:'playback'}:{});
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;comp.connect(AC.destination);
   master=AC.createGain();master.gain.value=opt.vMaster/100;master.connect(comp);sfxBus=AC.createGain();sfxBus.gain.value=opt.vSfx/90;sfxBus.connect(master);
-  const conv=AC.createConvolver();conv.buffer=mkIR(2.6,2.8);const wet=AC.createGain();wet.gain.value=.38;conv.connect(wet);wet.connect(master);revIn=AC.createGain();revIn.connect(conv);
+  const conv=AC.createConvolver();conv.buffer=LA?mkIR(.9,3.2):mkIR(2.6,2.8);const wet=AC.createGain();wet.gain.value=.38;conv.connect(wet);wet.connect(master);revIn=AC.createGain();revIn.connect(conv);
   musBus=AC.createGain();musBus.gain.value=opt.vMus/100;musBus.connect(master);
   nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   eng=buildEngine();decS();mus.next=AC.currentTime+.1;tryMusic()}catch(e){AC=null}}
@@ -925,14 +925,14 @@ function sfx(k,v=1,pan=0){if(!AC||v<=.02)return;const t=AC.currentTime;try{
   case'finish':{const d=out(0,.55,v);[523,659,784,1046,1318].forEach((f,i)=>{osc(t+i*.11,.55,'sine',f,f,.15,d,.005);osc(t+i*.11,.55,'triangle',f*2,f*2,.03,d,.005)});break}}}catch(e){}}
 function buildEngine(){const bus=AC.createGain();bus.gain.value=0;bus.connect(sfxBus);const rs=AC.createGain();rs.gain.value=.1;bus.connect(rs);rs.connect(revIn);
   const src=AC.createGain(),dry=AC.createGain(),wet=AC.createGain();dry.gain.value=.7;wet.gain.value=.7;src.connect(dry);dry.connect(bus);
-  const ph=[0,1,2,3,4,5].map(()=>{const f=AC.createBiquadFilter();f.type='allpass';f.frequency.value=1200;f.Q.value=.5;return f});for(let i=0;i<5;i++)ph[i].connect(ph[i+1]);src.connect(ph[0]);ph[5].connect(wet);wet.connect(bus);
+  const ph=(opt.aLite?[0,1]:[0,1,2,3,4,5]).map(()=>{const f=AC.createBiquadFilter();f.type='allpass';f.frequency.value=1200;f.Q.value=.5;return f});for(let i=0;i<ph.length-1;i++)ph[i].connect(ph[i+1]);src.connect(ph[0]);ph[ph.length-1].connect(wet);wet.connect(bus);
   const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.3;lg.gain.value=900;lfo.connect(lg);for(const f of ph)lg.connect(f.frequency);
-  const wg=AC.createGain();wg.gain.value=0;wg.connect(src);const oscs=[['sine',1,.6],['sine',2.004,.25],['triangle',3.01,.08],['sine',.5,.12]].map(([ty,m,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;g.gain.value=a;o.connect(g);g.connect(wg);return{o,m}});
+  const wg=AC.createGain();wg.gain.value=0;wg.connect(src);const oscs=(opt.aLite?[['sine',1,.65],['sine',2.004,.3]]:[['sine',1,.6],['sine',2.004,.25],['triangle',3.01,.08],['sine',.5,.12]]).map(([ty,m,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;g.gain.value=a;o.connect(g);g.connect(wg);return{o,m}});
   const an=AC.createBufferSource(),abp=AC.createBiquadFilter(),ag=AC.createGain();an.buffer=nbuf;an.loop=true;abp.type='bandpass';abp.Q.value=.8;abp.frequency.value=900;ag.gain.value=0;an.connect(abp);abp.connect(ag);ag.connect(src);
   const rn=AC.createBufferSource(),rlp=AC.createBiquadFilter(),rg=AC.createGain();rn.buffer=nbuf;rn.loop=true;rn.playbackRate.value=.73;rlp.type='lowpass';rlp.frequency.value=160;rg.gain.value=.05;rn.connect(rlp);rlp.connect(rg);rg.connect(bus);
   const bn=AC.createBufferSource(),bhp=AC.createBiquadFilter(),bg=AC.createGain();bn.buffer=nbuf;bn.loop=true;bn.playbackRate.value=1.21;bhp.type='bandpass';bhp.Q.value=.5;bhp.frequency.value=2200;bg.gain.value=0;bn.connect(bhp);bhp.connect(bg);bg.connect(src);
   for(const n of[lfo,an,rn,bn,...oscs.map(x=>x.o)])n.start(AC.currentTime,0);return{bus,oscs,wg,abp,ag,rg,rlp,bg,bhp,lfo}}
-function updEngine(){if(!eng)return;const t=AC.currentTime,on=player&&(state==='race'||state==='count'||state==='done'||(state==='tunnel'&&TUN.count<=0))&&!paused&&!(player.dead>0),s=on?Math.abs(player.spd):0,k=clamp(s/BASE,0,1.5),b=on&&player.boostT>0,air=player&&player.air;
+let engT=0;function updEngine(){if(!eng)return;if(opt.aLite){const n=performance.now();if(n-engT<60)return;engT=n}const t=AC.currentTime,on=player&&(state==='race'||state==='count'||state==='done'||(state==='tunnel'&&TUN.count<=0))&&!paused&&!(NET.on&&!$('pause').hidden)&&!(player.dead>0),s=on?Math.abs(player.spd):0,k=clamp(s/BASE,0,1.5),b=on&&player.boostT>0,air=player&&player.air;
   eng.bus.gain.setTargetAtTime(on?(state==='done'?.3:.85)*opt.vEng/70:0,t,.2);const f=460+k*1250+(b?260:0)+(air?90:0);for(const o of eng.oscs)o.o.frequency.setTargetAtTime(f*o.m,t,.12);
   eng.wg.gain.setTargetAtTime(.05+k*.05,t,.15);eng.abp.frequency.setTargetAtTime(600+k*2600,t,.15);eng.ag.gain.setTargetAtTime(.04+k*.13+(b?.08:0),t,.15);eng.rg.gain.setTargetAtTime(.03+k*.04,t,.2);
   eng.bg.gain.setTargetAtTime(b?.16:0,t,.1);eng.bhp.frequency.setTargetAtTime(b?3200:1500,t,.2);eng.lfo.frequency.setTargetAtTime(.22+k*.45+(b?.4:0),t,.3)}
@@ -1031,7 +1031,7 @@ function toOptions(){state='options';ui('options');shipView=false;renderOpts();g
 function startRace(keep){initAudio();LAPS=NET.on?3:opt.laps;BATTLE_T=NET.on?180:opt.battle*60;clearWorld();if(keep!==true){if(NET.on)return;makeCars();resetCars()}$('restartB').hidden=NET.on;setCarsVisible(false);state='count';countT=4.4;raceT=0;resT=0;paused=false;lastCount=6;
   ui('hud');showItem();$('lights').hidden=false;$('lights').querySelectorAll('i').forEach(i=>i.className='');$('wrong').hidden=true;
   frame(player.s,FC);camPos.set(0,0,0).addScaledVector(FC.t,-7.5).addScaledVector(FC.u,2.4);camLook.set(0,0,0).addScaledVector(FC.t,7).addScaledVector(FC.u,.9);camUp.copy(FC.u);sfx('ui')}
-function togglePause(){if(state!=='race'&&state!=='count'&&state!=='tunnel')return;if(NET.on){$('pause').hidden=!$('pause').hidden;return}paused=!paused;ui(...(paused?['hud','pause']:['hud']));if(eng)eng.bus.gain.value=0}
+function togglePause(){if(state!=='race'&&state!=='count'&&state!=='tunnel')return;if(NET.on){$('pause').hidden=!$('pause').hidden;steerPtr.clear();tp.brake=false;return}paused=!paused;ui(...(paused?['hud','pause']:['hud']));if(eng)eng.bus.gain.value=0;if(AC){if(paused)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})}}
 function showResults(){$('resGain').hidden=true;showResults0();if(ARENA)awardArena();else awardRace(/RECORD/.test($('resSub').textContent))}
 function showResults0(){state='done';ui('results');ranks();const arr=cars.slice().sort((a,b)=>a.rank-b.rank),win=arr[0];
   $('resT').textContent=player.rank===1?'VICTOIRE':`${player.rank}E PLACE`;
@@ -1067,7 +1067,7 @@ const OPTS=[
    ['battle','Durée du combat en arène','seg',[[2,'2 MIN'],[3,'3 MIN'],[5,'5 MIN']]],['aspd','Vitesse dans l’arène','seg',[[0,'LENTE'],[1,'NORMALE'],[2,'RAPIDE']]],['aim','Aide à la visée (arène)','seg',[[1,'ACTIVÉE'],[0,'COUPÉE']],'Tes roquettes s’orientent un peu vers l’adversaire visé.']]],
  ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],'AUTO ajuste la résolution pour rester fluide. 4K est très gourmand.'],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
    ['shadow','Ombres','seg',[[1,'OUI'],[0,'NON']]],['vig','Assombrir les bords','seg',[[1,'OUI'],[0,'NON']]],['ca','Effet de vitesse en turbo','seg',[[1,'OUI'],[0,'NON']]],['fps30','Limiter à 30 images/s','seg',[[0,'NON'],[1,'OUI']],'Économise la batterie et chauffe moins.'],['showFps','Afficher les images/s','seg',[[0,'NON'],[1,'OUI']]]]],
- ['SON',[['vMaster','Volume général','range'],['vMus','Musique','range'],['vSfx','Bruitages','range'],['vEng','Moteur','range']]],
+ ['SON',[['vMaster','Volume général','range'],['vMus','Musique','range'],['vSfx','Bruitages','range'],['vEng','Moteur','range'],['aLite','Son allégé · effet au redémarrage','seg',[[0,'NON'],[1,'OUI']]]]],
  ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : penche le téléphone (en paysage) pour tourner. Les flèches restent utilisables.'],['sens','Sensibilité de la direction','range',[50,150]],
    ['btn','Taille des boutons','seg',[[0,'PETITS'],[1,'MOYENS'],[2,'GRANDS']]],['lefty','Disposition','seg',[[0,'NORMALE'],[1,'INVERSÉE']],'Inversée : tir et saut à gauche, direction à droite.'],['vib','Vibrations','seg',[[1,'OUI'],[0,'NON']]]]],
  ['AFFICHAGE',[['cam','Caméra','seg',[[0,'PROCHE'],[1,'NORMALE'],[2,'LOIN']]],['fov','Champ de vision','seg',[[0,'ÉTROIT'],[1,'NORMAL'],[2,'LARGE']]],['shake','Tremblements de l’écran','seg',[[1,'OUI'],[0,'NON']]],
@@ -1094,7 +1094,7 @@ $('oBody').addEventListener('change',e=>{if(e.target.matches('input[type=range]'
 $('resetRec').onclick=()=>{store.recs={};delete store.best;delete store.bestLap;save();$('resetRec').textContent='RECORDS EFFACÉS';refreshMain()};
 $('resetCfg').onclick=()=>{store.cfg={};Object.assign(opt,CFG_DEF);store.q2=4;store.diff=1;save();applyOpt();renderOpts();$('resetCfg').textContent='RÉGLAGES RÉINITIALISÉS'};
 $('resB').onclick=togglePause;$('pauseB').onclick=togglePause;$('restartB').onclick=()=>{if(TUN.on){paused=false;startTunnel()}else startRace()};$('quitB').onclick=()=>NET.on?toLobby():toMain();$('againB').onclick=()=>TUN.on?startTunnel():NET.on?toLobby():startRace();$('resMenu').onclick=()=>{if(NET.on)netLeave();toMain()};$('resGar').onclick=()=>{if(NET.on)netLeave();toMain();toGarage()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race'&&!paused&&!NET.on)togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race'&&!paused&&!NET.on)togglePause();if(AC){if(document.hidden)AC.suspend().catch(()=>{});else if(!paused)AC.resume().catch(()=>{})}});
 const gltf=new GLTFLoader();
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('rrneon',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function idbDo(mode,fn){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
