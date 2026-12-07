@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Neon Striker</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon192.png"><link rel="apple-touch-icon" href="icon180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0820"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Neon Striker">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: anti-gravity racing at night, electric, sleek, premium console-game finish
+   IDEA: the front-end of a futuristic racer: holo title card, hangar showroom, cockpit HUD
+   PICTURE: the live 3D neon city and hover ships behind every screen
+   COLOUR and TYPE: deep night glass, cyan #00e5ff, magenta #ff2bd6, white; Orbitron + Rajdhani
+   LAYOUT: full-bleed canvas, menus on the left third, HUD in corners, thumb pads at the bottom edges */
+:root{color-scheme:dark;--or:#00e5ff;--bone:#eef6ff;--red:#ff2bd6;--mut:#8fa3c7;--glass:rgba(6,10,24,.72);--line:rgba(120,200,255,.16)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b09;color:var(--bone);font:600 16px/1.35 Rajdhani,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:.01em}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.T{font-family:Orbitron,sans-serif;font-weight:600;line-height:.9}
+.screen{position:fixed;inset:0;padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#loader{display:grid;place-items:center;z-index:50;transition:opacity .6s,background .9s;overflow:hidden;background:radial-gradient(ellipse 60% 40% at 50% 38%,rgba(139,45,255,.28),transparent 70%),radial-gradient(ellipse 45% 30% at 66% 62%,rgba(255,43,214,.16),transparent 70%),radial-gradient(ellipse 50% 35% at 30% 70%,rgba(0,229,255,.10),transparent 70%),linear-gradient(180deg,#05030f 0%,#0b0620 55%,#05030f 100%)}
+#ldStars{position:absolute;inset:0;width:100%;height:100%;transition:opacity .9s}
+#loader.ready{background:radial-gradient(ellipse 80% 60% at 50% 45%,rgba(5,3,15,.15),rgba(5,3,15,.55) 75%),linear-gradient(180deg,rgba(5,3,15,.25) 0%,rgba(5,3,15,0) 35%,rgba(5,3,15,.75) 100%)}
+#loader.ready #ldStars{opacity:0}
+.ldw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lg{width:min(86vw,640px,100vh);height:auto;animation:lgf 5s ease-in-out infinite;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 22px rgba(160,60,255,.35))}
+@keyframes lgf{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.ldw .ld{width:min(360px,70vw);margin-top:10px;transition:opacity .4s}.ldw .bar{height:3px;border-radius:2px}.ldt{font-size:13px}
+#loader.ready .ld{opacity:0;height:0;margin:0;overflow:hidden}
+#loader #tap{margin-top:18px;padding:14px 30px 12px;font:700 15px Orbitron,sans-serif;letter-spacing:.28em;color:#e9f8ff;background:rgba(6,10,24,.55);border:1px solid rgba(0,229,255,.55);box-shadow:0 0 24px rgba(0,229,255,.35),inset 0 0 18px rgba(0,229,255,.12);text-shadow:0 0 10px rgba(0,229,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:tapP 2s ease-in-out infinite}
+@keyframes tapP{50%{box-shadow:0 0 40px rgba(0,229,255,.6),inset 0 0 26px rgba(0,229,255,.25);border-color:#7ff3ff}}
+@media (orientation:portrait){.ldw{margin-top:-18vh}}
+.mlogo{width:min(400px,58vw);height:auto;margin-left:-8px}
+#loader.out{opacity:0;pointer-events:none}
+.logo{display:flex;flex-direction:column;align-items:flex-start}
+.logo .a{font:900 clamp(40px,7.6vw,92px)/.9 Orbitron,sans-serif;color:var(--bone);letter-spacing:.04em;text-shadow:0 0 18px rgba(0,229,255,.75),0 0 2px #fff}
+.logo .b{font:700 clamp(15px,2.4vw,26px)/1 Orbitron,sans-serif;color:#fff;background:linear-gradient(90deg,var(--red),#7a2bff);padding:7px 16px 6px;box-shadow:0 0 22px rgba(255,43,214,.6);margin-top:4px;letter-spacing:.32em;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.ld{width:min(420px,80vw);margin-top:28px}
+.bar{height:6px;background:rgba(243,234,216,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--or));box-shadow:0 0 12px var(--or);transition:width .25s}
+.ldt{display:flex;justify-content:space-between;margin-top:8px;color:var(--mut);font-size:15px;text-transform:uppercase;letter-spacing:.08em}
+#tap{margin-top:26px;font:700 16px Orbitron,sans-serif;letter-spacing:.24em;color:var(--or);text-shadow:0 0 14px var(--or);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+<section id="loader" class="screen">
+  <canvas id="ldStars"></canvas>
+  <div class="ldw">
+    <img class="lg" src="logo.png" alt="Neon Striker">
+    <div class="ld"><div class="bar"><i id="ldBar"></i></div><div class="ldt"><span id="ldTxt">Chargement</span><span id="ldPct">0 %</span></div></div>
+    <button id="tap" hidden>TOUCHE POUR DÉMARRER</button>
+  </div>
+</section>
+<script>
+(()=>{const c=document.getElementById('ldStars'),g=c.getContext('2d'),L=document.getElementById('loader');let W,H,D=Math.min(2,devicePixelRatio||1);
+const fit=()=>{W=c.width=innerWidth*D;H=c.height=innerHeight*D};fit();addEventListener('resize',fit);
+const S=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),r:Math.pow(Math.random(),3)*1.6+.35,p:Math.random()*6.3,v:.4+Math.random()*1.6,c:Math.random()<.18?'255,170,240':Math.random()<.3?'150,230,255':'235,240,255'}));
+function f(now){if(L.hidden||L.classList.contains('ready'))return;requestAnimationFrame(f);g.clearRect(0,0,W,H);const t=now*.001;
+  for(const s of S){const a=.35+.65*(.5+.5*Math.sin(t*s.v+s.p)),x=((s.x+t*.004*s.r)%1)*W,y=s.y*H;g.fillStyle=`rgba(${s.c},${a})`;g.beginPath();g.arc(x,y,s.r*D,0,6.283);g.fill()}}
+requestAnimationFrame(f)})();
+</script>
+
+<style>
+.side{position:absolute;inset:0 auto 0 0;width:min(470px,62vw);background:linear-gradient(90deg,rgba(4,6,16,.9) 0%,rgba(4,6,16,.66) 70%,rgba(4,6,16,0) 100%);padding:inherit;display:flex;flex-direction:column;justify-content:center}
+.nav{display:flex;flex-direction:column;gap:8px;margin-top:clamp(16px,4vh,34px)}
+.nb{display:flex;align-items:center;gap:14px;width:min(340px,100%);padding:12px 18px 10px;font:700 clamp(18px,2.6vw,24px)/1 Orbitron,sans-serif;letter-spacing:.12em;color:var(--bone);background:rgba(120,200,255,.06);border-left:2px solid rgba(0,229,255,.5);clip-path:polygon(0 0,100% 0,94% 100%,0 100%);transition:background .15s,transform .15s,color .15s;text-align:left}
+.nb small{font:600 14px Rajdhani,sans-serif;color:var(--mut);letter-spacing:.04em;margin-left:auto}
+.nb:hover,.nb:focus-visible{background:var(--or);color:#04101a;transform:translateX(6px);outline:none;box-shadow:0 0 24px rgba(0,229,255,.55)}
+.nb:hover small,.nb:focus-visible small{color:#0a3a48}
+.nb.main{background:var(--or);color:#04101a;box-shadow:0 0 24px rgba(0,229,255,.45)}.nb.main small{color:#0a3a48}
+.foot{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));color:var(--mut);font-size:13px;max-width:440px}
+.rec{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));text-align:right;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.rec b{display:block;font:700 26px/1.1 Orbitron,sans-serif;color:var(--bone);letter-spacing:.02em}
+</style>
+<section id="main" class="screen" hidden>
+  <div class="side">
+    <img class="mlogo" src="logo.png" alt="Neon Striker">
+    <div class="nav">
+      <button class="nb main" id="goRace">COURSE<small id="mTrk">Néo-léman · 3 tours</small></button>
+      <button class="nb" id="goArena">ARÈNE<small>Combat · 3 min</small></button>
+      <button class="nb" id="goTunnel">TUNNEL<small id="mTun">Survie · distance</small></button>
+      <button class="nb" id="goOnline">EN LIGNE<small>Avec tes amis</small></button>
+      <button class="nb" id="goGarage">GARAGE<small id="mModel">Falcon</small></button>
+      <button class="nb" id="goShop">ATELIER<small>Améliorations</small></button>
+      <button class="nb" id="goOpt">OPTIONS<small id="mDiff">Normal</small></button>
+    </div>
+  </div>
+  <div class="foot">Bande-son par Jeff · réglages dans Options</div>
+  <div class="rec" id="rec"></div><div class="crb" id="mCr">0 ◈</div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:14px}
+.back{width:48px;height:48px;display:grid;place-items:center;background:var(--glass);clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+.top h2{margin:0;font:900 28px/1 Orbitron,sans-serif;letter-spacing:.14em;text-shadow:0 0 14px rgba(0,229,255,.6)}
+.gp{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 44px));background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 18px;border-left:4px solid var(--or)}
+.gsel{display:flex;align-items:center;gap:10px}
+.gsel h3{flex:1;margin:0;font:900 24px/1 Orbitron,sans-serif;letter-spacing:.08em;text-align:center}
+.arr{width:44px;height:44px;display:grid;place-items:center;background:rgba(243,234,216,.08)}
+.arr:active{background:var(--or)}
+#gDesc{color:var(--mut);margin:4px 0 12px;font-size:16px}
+.stat{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:10px;margin:6px 0;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.stat .t{height:6px;background:rgba(243,234,216,.1)}.stat .t i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--or));box-shadow:0 0 8px var(--or);transition:width .3s}
+.sws{display:flex;gap:8px;margin-top:14px}
+.sw{width:40px;height:40px;border:2px solid transparent;box-shadow:inset 0 -8px 0 rgba(0,0,0,.25)}
+.sw.sel{border-color:var(--bone)}
+.gbtm{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}
+.cta{padding:14px 28px 12px;font:900 20px/1 Orbitron,sans-serif;letter-spacing:.14em;background:var(--or);color:#04101a;box-shadow:0 0 24px rgba(0,229,255,.55);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);min-height:52px}
+.cta:active{filter:brightness(1.2)}
+</style>
+<section id="garage" class="screen" hidden>
+  <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>GARAGE</h2></div>
+  <div class="gp">
+    <div class="gsel"><button class="arr" id="gPrev" aria-label="Précédent"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h3 id="gName">Falcon</h3><button class="arr" id="gNext" aria-label="Suivant"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button></div>
+    <p id="gDesc"></p>
+    <div id="gStats"></div>
+    <div class="sws" id="colors"></div>
+  </div>
+  <div class="gbtm"><button class="ghost" id="gShop" style="margin-right:8px">ATELIER</button><button class="cta" id="gRace">COURSE</button></div>
+</section>
+
+<style>
+.opt{position:absolute;left:max(22px,env(safe-area-inset-left));top:84px;bottom:16px;width:min(520px,calc(100vw - 44px));overflow-y:auto;touch-action:pan-y;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 18px 16px;border-left:4px solid var(--or)}
+.orow{padding:12px 0;border-bottom:1px solid var(--line)}
+.orow>span{display:block;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:10px 12px;min-height:42px;font:700 14px/1 Orbitron,sans-serif;letter-spacing:.08em;background:rgba(243,234,216,.07);color:var(--mut)}
+.seg button.sel{background:var(--or);color:#04101a;box-shadow:0 0 14px rgba(0,229,255,.5)}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 0}
+.ghost{padding:12px 16px;min-height:44px;font:700 14px/1 Orbitron,sans-serif;letter-spacing:.1em;background:rgba(120,200,255,.08);border:1px solid rgba(0,229,255,.35)}
+</style>
+
+<style>
+.tcards{position:absolute;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 66px);display:flex;gap:10px;overflow-x:auto;touch-action:pan-x;padding:4px 2px}
+.tc{flex:0 0 168px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);text-align:left}
+.tc svg{width:100%;height:58px;margin-bottom:4px;filter:drop-shadow(0 0 6px rgba(0,229,255,.5))}
+.tc b{font:900 14px/1.1 Orbitron,sans-serif;letter-spacing:.06em}.tc small{color:var(--mut);font-size:14px}
+.tc.sel{border-color:var(--or);box-shadow:0 0 18px rgba(0,229,255,.45),inset 0 0 0 1px var(--or)}
+input.tx{font:700 18px/1 Orbitron,sans-serif;letter-spacing:.06em;background:rgba(243,234,216,.07);color:var(--bone);border:1px solid var(--line);padding:10px 12px;min-height:46px;width:100%;user-select:text;-webkit-user-select:text;touch-action:manipulation;outline:none}
+input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
+#code{width:130px;letter-spacing:.32em;text-transform:uppercase}
+.jrow{display:flex;gap:8px;align-items:stretch}
+.bigcode{font:900 46px/1 Orbitron,sans-serif;letter-spacing:.32em;color:var(--or);text-shadow:0 0 18px rgba(0,229,255,.8)}
+.plist{list-style:none;margin:0;padding:0}.plist li{display:flex;align-items:center;gap:8px;padding:6px 0;font:700 17px Orbitron,sans-serif;letter-spacing:.04em}
+.plist li span{width:6px;height:18px}.plist li small{margin-left:auto;font:600 14px Rajdhani,sans-serif;color:var(--mut)}
+#busy{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,5,12,.72);z-index:45;font:700 18px Orbitron,sans-serif;letter-spacing:.24em;color:var(--or);text-shadow:0 0 14px var(--or)}
+#busy div{animation:pulse 1.2s ease-in-out infinite}
+@media (max-height:480px){.tc{flex-basis:150px;padding:8px 10px}.tc svg{height:44px}.bigcode{font-size:34px}}
+</style>
+<section id="tracks" class="screen" hidden>
+  <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>CIRCUITS</h2></div>
+  <div class="tcards" id="tCards"></div>
+  <div class="gbtm"><button class="cta" id="tGo">COURSE</button></div>
+</section>
+<section id="online" class="screen" hidden>
+  <div class="top"><button class="back" id="onBack" aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>EN LIGNE</h2></div>
+  <div class="opt" id="onA">
+    <div class="orow"><span>Ton pseudo</span><input class="tx" id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="PILOTE"></div>
+    <div class="orow"><span>Nouvelle partie</span><button class="cta" id="onCreate">CRÉER UNE PARTIE</button><p class="hint">Tu reçois un code à 4 caractères à donner à tes amis.</p></div>
+    <div class="orow"><span>Rejoindre un ami</span><div class="jrow"><input class="tx" id="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CODE"><button class="cta" id="onJoin">REJOINDRE</button></div></div>
+    <p class="hint" id="onMsg" role="status"></p>
+  </div>
+  <div class="opt" id="onB" hidden>
+    <div class="orow"><span>Code de la partie</span><div class="bigcode" id="onCode">----</div><p class="hint">Tes amis ouvrent le jeu, touchent EN LIGNE et tapent ce code.</p></div>
+    <div class="orow"><span>Pilotes</span><ul class="plist" id="onList"></ul></div>
+    <div class="orow" id="onHostOpts"><span>Circuit</span><div class="seg" id="onTrk"></div><span style="margin-top:12px">Bots</span><div class="seg" id="onBots"><button data-v="0">0</button><button data-v="2">2</button><button data-v="4">4</button></div></div>
+    <p class="hint" id="onWait"></p>
+    <div class="btns" style="margin:12px 0 6px"><button class="cta" id="onGo">LANCER</button><button class="ghost" id="onLeave">QUITTER</button></div>
+  </div>
+</section>
+<div id="busy" hidden><div>CHARGEMENT DU CIRCUIT…</div></div>
+
+<style>
+.otabs{position:absolute;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));top:76px;display:flex;gap:4px;overflow-x:auto;touch-action:pan-x}
+.otabs button{flex:0 0 auto;padding:10px 14px;min-height:42px;font:700 13px/1 Orbitron,sans-serif;letter-spacing:.1em;background:rgba(6,10,24,.75);color:var(--mut);border-bottom:2px solid transparent}
+.otabs button.sel{color:var(--bone);border-bottom-color:var(--or);background:rgba(0,229,255,.14);text-shadow:0 0 10px rgba(0,229,255,.6)}
+.opt.opt2{top:126px;width:min(620px,calc(100vw - 44px))}
+.rng{display:flex;align-items:center;gap:12px}.rng b{font:700 15px Orbitron,sans-serif;min-width:56px;text-align:right}
+.rng input{flex:1;-webkit-appearance:none;appearance:none;height:6px;background:linear-gradient(90deg,var(--red),var(--or));border-radius:3px;outline:none;touch-action:manipulation}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#eef6ff;box-shadow:0 0 12px var(--or);border:3px solid var(--or)}
+.rng input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#eef6ff;border:3px solid var(--or)}
+#lp{transform:scale(var(--bs,1));transform-origin:left bottom}#rp{transform:scale(var(--bs,1));transform-origin:right bottom}
+#hud.lefty #lp{left:auto;right:max(12px,env(safe-area-inset-right));transform-origin:right bottom}#hud.lefty #rp{right:auto;left:max(12px,env(safe-area-inset-left));transform-origin:left bottom}
+#fps{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:700 12px Orbitron,sans-serif;color:var(--mut);background:rgba(4,6,16,.6);padding:3px 8px}
+@media (max-height:480px){.otabs{top:66px}.opt.opt2{top:112px}}
+</style>
+<style>
+.rng .rl{font:700 12px Orbitron,sans-serif;letter-spacing:.1em;color:var(--mut);min-width:74px}
+.opt.opt2.shipmode{width:min(400px,46vw)}
+@media (orientation:portrait){.opt.opt2.shipmode{width:auto;right:max(22px,env(safe-area-inset-right));top:auto;bottom:14px;max-height:46%}
+ .nb small{white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}.side{width:100%;background:linear-gradient(90deg,rgba(4,6,16,.88),rgba(4,6,16,.4))}
+ #hud #hSpd{bottom:226px;transform:translateX(-50%) scale(.8);transform-origin:center bottom}}
+</style>
+<style>
+#hud.tunnel #hPos,#hud.tunnel #hLap,#hud.tunnel #hBoard,#hud.tunnel #hMap,#hud.tunnel #jumpB{display:none!important}
+#tHud{position:absolute;left:max(14px,env(safe-area-inset-left));top:12px;padding:8px 14px 8px 12px;border-left:4px solid var(--or);background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#tHud .tD b{font:900 44px/.95 Orbitron,sans-serif;text-shadow:0 0 16px rgba(0,229,255,.6);font-variant-numeric:tabular-nums}#tHud .tD i{font:700 18px Orbitron,sans-serif;font-style:normal;color:var(--or);margin-left:6px}
+#tHud .tS{font:600 13px Rajdhani,sans-serif;color:var(--mut);letter-spacing:.1em;margin-top:2px}#tHud .tL{font-size:26px;color:#ff2bd6;text-shadow:0 0 10px #ff2bd6;letter-spacing:.1em;margin-top:2px}
+.nav .nb{padding-top:10px;padding-bottom:8px}@media (max-height:480px){.nav{gap:4px}.nb{padding:8px 14px 6px!important;font-size:15px}}
+</style>
+<style>
+.crb{position:absolute;right:max(22px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));padding:8px 14px;font:900 20px/1 Orbitron,sans-serif;color:#ffd02b;text-shadow:0 0 12px rgba(255,208,43,.7);background:var(--glass);border:1px solid rgba(255,208,43,.35)}
+#shop .top .crb{position:static;margin-left:auto}
+.shopL{width:min(560px,calc(100vw - 44px))!important;top:84px!important}
+.upg{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.upg .ui{flex:1;display:flex;flex-direction:column;gap:3px}
+.upg b{font:900 16px Orbitron,sans-serif;letter-spacing:.08em}.upg small{color:var(--mut);font-size:14px}.upg em{font-style:normal;font-size:14px;color:var(--or)}
+.pips{display:flex;gap:4px;margin:3px 0}.pips i{width:22px;height:6px;background:rgba(243,234,216,.14)}.pips i.on{background:linear-gradient(90deg,var(--red),var(--or));box-shadow:0 0 8px var(--or)}
+.upg button{min-width:118px;font-size:14px;padding:10px 12px}.upg button.ghost[disabled]{opacity:.5}
+.gain{margin:-4px 0 12px;padding:10px 12px;background:rgba(255,208,43,.08);border-left:3px solid #ffd02b;font-size:15px}.gain .gt{font:900 15px Orbitron,sans-serif;letter-spacing:.1em;margin-bottom:4px}.gain .gt b{color:#ffd02b;margin-left:8px}
+.gain div{display:flex;justify-content:space-between}.gain i{font-style:normal;color:#ffd02b}.gain .gs{color:var(--mut);font-size:13px;margin-top:4px;display:block}
+@media (orientation:portrait){.shopL{top:auto!important;bottom:14px;max-height:56%;right:max(22px,env(safe-area-inset-right))}}
+</style>
+<section id="shop" class="screen" hidden>
+  <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>ATELIER</h2><div class="crb" id="sCr">0 ◈</div></div>
+  <div class="opt opt2 shopL" id="shopList"></div>
+</section>
+<section id="options" class="screen" hidden>
+  <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>OPTIONS</h2></div>
+  <div class="otabs" id="oTabs" role="tablist"></div>
+  <div class="opt opt2" id="optPanel">
+    <div id="oBody"></div>
+    <div id="paneShip" hidden><div class="orow"><span>Vaisseau importé (.glb)</span><div class="seg"><button class="ghost" id="glbB">IMPORTER</button><button class="ghost" id="rotB" hidden>TOURNER</button><button class="ghost" id="flipB" hidden>RETOURNER</button><button class="ghost" id="delB" hidden>RETIRER</button></div><input type="file" id="glbIn" accept=".glb,model/gltf-binary" hidden><div id="adjB" hidden><div class="rng" style="margin-top:12px"><span class="rl">HAUTEUR</span><input type="range" id="cdy" min="-15" max="15" step="1" value="0" aria-label="Hauteur"><b id="cdyV">0.0 m</b></div><div class="rng" style="margin-top:8px"><span class="rl">TAILLE</span><input type="range" id="csc" min="70" max="140" step="5" value="100" aria-label="Taille"><b id="cscV">100%</b></div></div><p class="hint" id="glbMsg">Exporte un vaisseau Meshy en .glb avec textures : il remplace le tien.</p></div>
+    <div class="orow"><span>Couleur et modèle</span><p class="hint" style="margin:0">Choisis ton vaisseau et la couleur de ses réacteurs dans le GARAGE.</p></div></div>
+    <div id="paneHelp" hidden><div class="orow"><span>Commandes</span><p class="hint" style="margin:0">Évite les murs rouges coulissants et les pylônes. Ton énergie baisse à chaque choc : recharge-la sur la bande verte après la ligne de départ, sinon ton vaisseau explose. Téléphone : flèches à gauche, FEU / SAUT / FREIN à droite. En l'air, SAUT = tonneau, turbo à l'atterrissage. Clavier : flèches, Espace, F, ↓, Échap.</p></div>
+    <div class="orow"><span>Arène</span><p class="hint" style="margin:0">3 minutes de combat libre : tourne dans tous les sens, cache-toi derrière les blocs (ils arrêtent les tirs), ramasse les boîtes « ? » et recharge-toi sur les zones vertes. Le plus de destructions gagne.</p></div>
+<div class="orow"><span>Réinitialiser</span><div class="seg"><button class="ghost" id="resetCfg">RÉGLAGES PAR DÉFAUT</button><button class="ghost" id="resetRec">EFFACER LES RECORDS</button></div></div></div>
+  </div>
+</section>
+
+<style>
+#hud{pointer-events:none}
+.hp{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#hPos{position:absolute;left:max(14px,env(safe-area-inset-left));top:12px;display:flex;align-items:flex-end;gap:2px;padding:6px 14px 0 12px;border-left:4px solid var(--or)}
+#hPos b{font:900 52px/.9 Orbitron,sans-serif;text-shadow:0 0 16px rgba(0,229,255,.6)}
+#hPos i{font:700 18px/1 Orbitron,sans-serif;font-style:normal;color:var(--or);margin-bottom:10px}
+#hPos small{font:700 18px/1 Orbitron,sans-serif;color:var(--mut);margin:0 0 10px 6px}
+#hLap{position:absolute;left:max(14px,env(safe-area-inset-left));top:86px;padding:6px 12px 4px;min-width:140px}
+#hLap .k{font-size:12px;color:var(--mut);letter-spacing:.12em}
+#hLap .v{font:700 20px/1.1 Orbitron,sans-serif}
+#hTime{font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px}
+.en{height:6px;background:rgba(255,255,255,.12);margin:3px 0 4px}.en i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3cff9a,#00e5ff);box-shadow:0 0 8px #3cff9a;transition:width .15s}.en.low i{background:#ff2040;box-shadow:0 0 10px #ff2040;animation:pulse .5s infinite}
+#hBoard{position:absolute;left:max(14px,env(safe-area-inset-left));top:186px;list-style:none;margin:0;padding:4px 10px;font-size:14px;line-height:1.5}
+#hBoard li{display:flex;gap:6px;align-items:center;white-space:nowrap}#hBoard li b{width:12px;color:var(--mut)}#hBoard li span{width:4px;height:12px}
+#hBoard li.me{color:var(--or)}
+#hSlot{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:186px;width:58px;height:58px;display:grid;place-items:center;border:2px solid rgba(120,200,255,.3)}
+#hSlot.has{border-color:var(--red);box-shadow:0 0 22px rgba(255,43,214,.6)}
+#hSlot svg{width:38px;height:38px}#hSlot:empty{opacity:.35}
+#hIname{display:none;position:absolute;left:50%;top:94px;transform:translateX(-50%);font:700 13px/1 Orbitron,sans-serif;letter-spacing:.12em;letter-spacing:.06em;white-space:nowrap;text-shadow:0 2px 6px #000}
+#hMapW{position:absolute;right:max(14px,env(safe-area-inset-right));top:12px;display:flex;gap:8px;align-items:flex-start}
+#hMap{width:128px;height:128px;display:block}
+#pauseB{pointer-events:auto;width:46px;height:46px;font:900 16px Orbitron,sans-serif}
+#hSpd{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:200px;height:112px}
+#hSpd svg{position:absolute;inset:0}
+#hSpd .n{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:900 34px/1 Orbitron,sans-serif;text-shadow:0 0 14px rgba(0,229,255,.7);font-variant-numeric:tabular-nums}
+#hSpd .u{position:absolute;left:0;right:0;bottom:8px;font-family:Orbitron,sans-serif;font-size:10px;text-align:center;font-size:12px;color:var(--mut);letter-spacing:.14em}
+#hMsg{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 clamp(34px,7vw,80px)/1 Orbitron,sans-serif;letter-spacing:.1em;color:var(--bone);text-shadow:0 0 22px rgba(0,229,255,.9),0 0 4px #fff;opacity:0;transform:scale(.8);transition:opacity .18s,transform .25s cubic-bezier(.2,1.5,.4,1)}
+#hMsg.on{opacity:1;transform:scale(1)}#hMsg.small{font-size:clamp(20px,3.6vw,38px)}#hMsg.hot{color:#ffd6f6;text-shadow:0 0 24px var(--red),0 0 4px #fff}
+#lights{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;gap:12px;padding:12px 16px;background:rgba(4,6,16,.8);border:1px solid var(--line)}
+#lights i{width:34px;height:34px;border-radius:50%;background:#161a2e;box-shadow:inset 0 -4px 0 rgba(0,0,0,.4)}
+#lights i.r{background:#ff2bd6;box-shadow:0 0 22px #ff2bd6}#lights i.g{background:#00e5ff;box-shadow:0 0 26px #00e5ff}
+#lp{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:12px;display:flex;gap:10px;pointer-events:auto;touch-action:none}
+#rp{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;display:grid;grid-template-columns:auto auto;gap:10px;align-items:end;pointer-events:auto}
+.pad{display:grid;place-items:center;background:rgba(6,10,24,.45);border:2px solid rgba(0,229,255,.45);box-shadow:0 0 14px rgba(0,229,255,.2),inset 0 0 14px rgba(0,229,255,.15);font:700 12px/1 Orbitron,sans-serif;letter-spacing:.08em;touch-action:none;transition:transform .06s,background .06s}
+.pad.on{transform:scale(.93);background:rgba(0,229,255,.35)}
+.st{width:92px;height:92px;border-radius:50%}.st svg{width:36px;height:36px}
+#fireB{width:104px;height:104px;border-radius:50%;background:rgba(255,43,214,.45);border-color:#ff8ff0;box-shadow:0 0 26px rgba(255,43,214,.55),inset 0 0 18px rgba(255,43,214,.4);grid-row:1/3;grid-column:2;font-size:16px}
+#jumpB{width:74px;height:74px;border-radius:50%}
+#brakeB{width:64px;height:64px;border-radius:50%;font-size:10px}
+#flash{position:fixed;inset:0;background:#cff6ff;opacity:0;pointer-events:none}
+#wrong{position:absolute;left:50%;top:44%;transform:translateX(-50%);padding:10px 18px;background:var(--red);box-shadow:0 0 24px var(--red);font:900 18px/1 Orbitron,sans-serif;letter-spacing:.14em}
+@media (max-height:480px){.mlogo{width:min(250px,38vw)}.side .logo .a{font-size:36px!important}.logo .b{font-size:13px}.nb{font-size:17px;padding:10px 16px 8px}.nav{margin-top:12px;gap:6px}.foot{display:none}#gDesc{display:none}.stat{margin:3px 0}.sws{margin-top:8px}.sw{width:34px;height:34px}.gp{padding:12px 14px}.gsel h3{font-size:30px}.opt{top:70px}}
+@media (max-height:430px){#hSlot{bottom:166px;width:52px;height:52px}.st{width:80px;height:80px}#fireB{width:92px;height:92px}#jumpB{width:64px;height:64px}#brakeB{width:56px;height:56px}#hBoard{display:none}#hMap{width:104px;height:104px}#hSpd{transform:translateX(-50%) scale(.85);transform-origin:bottom}#hPos b{font-size:52px}#hLap{top:74px}}
+</style>
+<section id="hud" class="screen" hidden>
+  <div id="hPos" class="hp"><b>6</b><i>E</i><small>/ 6</small></div>
+  <div id="hLap" class="hp"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="k" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
+  <ol id="hBoard" class="hp"></ol>
+  <div id="hSlot" class="hp"></div><div id="hIname"></div>
+  <div id="hMapW"><canvas id="hMap" class="hp"></canvas><button id="pauseB" class="hp" aria-label="Pause">II</button></div>
+  <div id="hSpd"><svg viewBox="0 0 200 112"><path d="M18 104 A82 82 0 0 1 182 104" fill="none" stroke="rgba(120,200,255,.15)" stroke-width="10"/><path id="spdArc" d="M18 104 A82 82 0 0 1 182 104" fill="none" stroke="#00e5ff" stroke-width="10" stroke-dasharray="258" style="filter:drop-shadow(0 0 6px #00e5ff)" stroke-dashoffset="258"/><path id="bstArc" d="M30 104 A70 70 0 0 1 170 104" fill="none" stroke="#ff2bd6" stroke-width="3" stroke-dasharray="220" stroke-dashoffset="220"/></svg><div class="n" id="hKmh">0</div><div class="u" id="hUnit">KM/H</div></div>
+  <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="hMsg"></div><div id="tHud" hidden><div class="tD"><b id="tDist">0</b><i>M</i></div><div class="tS">RECORD <span id="tBest">0</span> M</div><div class="tL" id="tLives">♥♥♥</div></div><div id="fps" hidden></div>
+  <div id="wrong" hidden>MAUVAIS SENS</div>
+  <div id="lp"><div class="pad st" id="leftB"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad st" id="rightB"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+  <div id="rp"><button class="pad" id="jumpB" data-k="jump">SAUT</button><button class="pad" id="fireB" data-k="fire">FEU</button><button class="pad" id="brakeB" data-k="brake">FREIN</button></div>
+</section>
+<div id="flash"></div>
+
+<style>
+.panel{position:absolute;left:max(22px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:min(500px,calc(100vw - 44px));max-height:calc(100% - 30px);overflow-y:auto;touch-action:pan-y;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:18px 20px;border-left:4px solid var(--or)}
+.panel h2{margin:0 0 6px;font:900 34px/1 Orbitron,sans-serif;letter-spacing:.08em;text-shadow:0 0 18px rgba(0,229,255,.7)}
+.panel .sub{color:var(--mut);margin:0 0 12px;font-size:16px}
+.res{width:100%;border-collapse:collapse;font-size:18px;margin-bottom:12px}
+.res td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.res td:first-child{font:900 18px/1 Orbitron,sans-serif;width:34px;color:var(--mut)}
+.res td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.res tr.me td{color:var(--or)}
+.res span{display:inline-block;width:4px;height:14px;margin-right:8px;vertical-align:-1px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section id="pause" class="screen" hidden><div class="panel"><h2>PAUSE</h2><p class="sub">Neon Striker</p><div class="btns"><button class="cta" id="resB">REPRENDRE</button><button class="ghost" id="restartB">RECOMMENCER</button><button class="ghost" id="quitB">MENU</button></div></div></section>
+<section id="results" class="screen" hidden><div class="panel"><h2 id="resT">VICTOIRE</h2><p class="sub" id="resSub"></p><table class="res"><tbody id="resBody"></tbody></table><div class="gain" id="resGain" hidden></div><div class="btns"><button class="cta" id="againB">REJOUER</button><button class="ghost" id="resGar">GARAGE</button><button class="ghost" id="resMenu">MENU</button></div></div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>window.addEventListener('error',e=>{const l=document.getElementById('ldTxt');if(l)l.textContent='Erreur : '+(e.message||'chargement');});</script>
+<script type="module" src="game.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
