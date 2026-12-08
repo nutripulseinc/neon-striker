@@ -172,6 +172,27 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 .amc{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 14px;color:#fff;background:linear-gradient(90deg,rgba(0,229,255,.14),rgba(255,255,255,.03));border:1px solid rgba(0,229,255,.4);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
 .amc b{font:900 16px Orbitron,sans-serif;letter-spacing:.08em}.amc small{font:500 13px/1.3 Rajdhani,sans-serif;color:#c8d3f0}
 .amc.pr{background:linear-gradient(90deg,rgba(43,140,255,.22),rgba(255,43,60,.18));border-color:rgba(255,255,255,.35)}.amc:active{transform:scale(.98)}
+
+#rank{background:radial-gradient(ellipse at 30% 20%,rgba(30,10,60,.85),rgba(2,3,12,.95))}
+#rank .rkt{display:flex;align-items:center;gap:12px}#rank h2{margin:0;font:800 clamp(18px,4vh,28px) Orbitron,sans-serif;letter-spacing:.14em;background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(0,229,255,.45))}
+#rank .rkb{position:absolute;inset:calc(max(14px,env(safe-area-inset-top)) + 52px) max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr 1.15fr;gap:16px;min-height:0}
+.rkl,.rkr{display:flex;flex-direction:column;min-height:0;padding:10px 12px;background:linear-gradient(160deg,rgba(6,12,34,.85),rgba(6,8,24,.7));border:1px solid rgba(0,229,255,.28);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.rkh{font:700 11px Orbitron,sans-serif;letter-spacing:.3em;color:#7ff3ff;margin-bottom:4px}
+.vit{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:0}.vt{display:flex;flex-direction:column;align-items:center;min-height:0;text-align:center}.vt canvas{flex:1;width:100%;min-height:60px}
+.vt b{font:800 clamp(9px,1.9vh,12px) Orbitron,sans-serif;letter-spacing:.06em;color:#fff}.vt small{font:600 clamp(10px,2vh,13px) Rajdhani,sans-serif;color:#9fb0d0}
+.rkn{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 11px Orbitron,sans-serif;letter-spacing:.2em;color:#7ff3ff}.rkn input{flex:1;min-width:0;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.4);color:#fff;font:700 15px Rajdhani,sans-serif;padding:6px 8px}
+.rktabs{display:flex;gap:6px}.rktabs button,.rktr button{flex:1;padding:7px 4px;background:rgba(255,255,255,.04);border:1px solid rgba(0,229,255,.25);color:#9fb0d0;font:700 11px Orbitron,sans-serif;letter-spacing:.12em}.rktabs button.on,.rktr button.on{color:#02040c;background:linear-gradient(90deg,#00f0ff,#7ff3ff);border-color:transparent}
+.rktr{display:flex;gap:5px;margin-top:6px;overflow-x:auto}.rktr button{flex:0 0 auto;padding:5px 9px;font-size:10px}
+.rkl2{flex:1;overflow-y:auto;margin-top:8px;min-height:0;-webkit-overflow-scrolling:touch}
+.rr{display:grid;grid-template-columns:30px 1fr auto auto;align-items:center;gap:8px;padding:6px 8px;margin-bottom:3px;background:rgba(255,255,255,.03);border-left:2px solid rgba(0,229,255,.25);font:600 15px Rajdhani,sans-serif;color:#dfe7ff}
+.rr i{font:800 13px Orbitron,sans-serif;font-style:normal;color:#7ff3ff}.rr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr u{text-decoration:none;font:700 13px Orbitron,sans-serif;color:#fff}
+.rr.top1{border-left-color:#00f0ff;background:linear-gradient(90deg,rgba(0,240,255,.18),rgba(255,43,214,.08))}.rr.top1 i{color:#00f0ff;text-shadow:0 0 8px #00f0ff}.rr.top2{border-left-color:#9b6bff}.rr.top2 i{color:#b99bff}.rr.top3{border-left-color:#3dffb0}.rr.top3 i{color:#3dffb0}
+.rr.me{outline:1px solid #ff2bd6;background:rgba(255,43,214,.12)}
+.tc{display:flex;gap:6px}.tc em{font:700 12px Orbitron,sans-serif;font-style:normal;padding-left:13px;position:relative}.tc em::before{content:'';position:absolute;left:0;top:50%;width:9px;height:9px;transform:translateY(-50%) rotate(45deg);border:1.5px solid currentColor}
+.tc .c1{color:#00f0ff}.tc .c2{color:#9b6bff}.tc .c3{color:#3dffb0}
+.rkmsg{padding:18px 8px;text-align:center;color:#9fb0d0;font:600 15px Rajdhani,sans-serif}
+.tro{display:flex;align-items:center;gap:10px;padding:4px 10px;background:linear-gradient(90deg,rgba(0,240,255,.1),rgba(255,43,214,.06));border-left:2px solid #00f0ff}
+.tro canvas{width:clamp(80px,26vh,130px);height:clamp(80px,26vh,130px);flex:0 0 auto}.tro b{display:block;font:800 clamp(13px,2.8vh,18px) Orbitron,sans-serif;letter-spacing:.08em;background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;color:transparent}.tro small{font:600 clamp(12px,2.4vh,15px) Rajdhani,sans-serif;color:#c8d3f0}
 </style>
 </head>
 <body>
@@ -241,6 +262,7 @@ requestAnimationFrame(f)})();
       <button class="nb" id="goOnline">EN LIGNE<small>Avec tes amis</small></button>
       <button class="nb" id="goGarage">GARAGE<small id="mModel">Falcon</small></button>
       <button class="nb" id="goShop">ATELIER<small>Améliorations</small></button>
+      <button class="nb" id="goRank">CLASSEMENT<small>Mondial · coupes</small></button>
       <button class="nb" id="goOpt">OPTIONS<small id="mDiff">Normal</small></button>
     </div>
   </div>
@@ -481,7 +503,11 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section id="pause" class="screen" hidden><div class="panel"><h2>PAUSE</h2><p class="sub">Neon Striker</p><div class="btns"><button class="cta" id="resB">REPRENDRE</button><button class="ghost" id="restartB">RECOMMENCER</button><button class="ghost" id="quitB">MENU</button></div></div></section>
-<section id="results" class="screen" hidden><div class="rbox"><div class="rcol"><div class="rhead"><h2 id="resT">VICTOIRE</h2><p class="sub" id="resSub"></p></div><table class="res"><tbody id="resBody"></tbody></table></div><div class="rcol2"><div class="gain" id="resGain" hidden></div><div class="btns"><button class="cta" id="againB">REJOUER</button><div class="b2"><button class="ghost" id="resGar">GARAGE</button><button class="ghost" id="resMenu">MENU</button></div></div></div></div></section><div id="glitch"></div>
+<section id="rank" class="screen" hidden>
+  <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>CLASSEMENT MONDIAL</h2></div>
+  <div class="rkb"><div class="rkl"><div class="rkh">TA VITRINE</div><div class="vit" id="rkVit"></div><label class="rkn">PSEUDO <input id="rkNick" maxlength="12" autocomplete="off"></label></div>
+  <div class="rkr"><div class="rktabs" id="rkTabs"><button data-t="world" class="on">TOP MONDIAL</button><button data-t="rec">RECORDS</button></div><div class="rktr" id="rkTr" hidden></div><div class="rkl2" id="rkList"></div></div></div></section>
+<section id="results" class="screen" hidden><div class="rbox"><div class="rcol"><div class="rhead"><h2 id="resT">VICTOIRE</h2><p class="sub" id="resSub"></p></div><table class="res"><tbody id="resBody"></tbody></table></div><div class="rcol2"><div class="tro" id="resTro" hidden><canvas id="troC"></canvas><div><b id="troN"></b><small id="troS"></small></div></div><div class="gain" id="resGain" hidden></div><div class="btns"><button class="cta" id="againB">REJOUER</button><div class="b2"><button class="ghost" id="resGar">GARAGE</button><button class="ghost" id="resMenu">MENU</button></div></div></div></div></section><div id="glitch"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>window.addEventListener('error',e=>{const l=document.getElementById('ldTxt');if(l)l.textContent='Erreur : '+(e.message||'chargement');});</script>

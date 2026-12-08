@@ -1243,7 +1243,7 @@ function drawCar(c,dt,now){placeCar(c,now);const v=c.v;{const h=v.body.userData.
   v.sh.visible=c.shieldT>0;if(c.shieldT>0){v.sh.scale.setScalar(1+Math.sin(now*.01)*.04);v.sh.material.opacity=c.shieldT<2?(Math.sin(now*.03)>0?.2:.05):.18}}
 
 // ================= SCREENS & FLOW =================
-const SCREENS=['loader','main','garage','options','hud','pause','results','tracks','online','shop','bout'];
+const SCREENS=['loader','main','garage','options','hud','pause','results','tracks','online','shop','bout','rank'];
 function ui(...on){for(const s of SCREENS)$(s).hidden=!on.includes(s)}
 function clearWorld(){for(const o of projs)scene.remove(o.m);projs.length=0;for(const o of hazards)scene.remove(o.m);hazards.length=0;for(const b of boxes){b.t=0;b.m.visible=true}}
 function setCarsVisible(onlyMe){for(const c of cars){c.hid=onlyMe&&!c.me;c.v.g.visible=!c.hid;c.v.ug.visible=c.v.g.visible}}
@@ -1287,7 +1287,61 @@ function startRace(keep){hudR=0;sphEndT=0;if(keep!==true&&!NET.on)fixModel();ini
   ui('hud');showItem();$('lights').hidden=false;$('lights').querySelectorAll('i').forEach(i=>i.className='');$('wrong').hidden=true;
   frameC(player,FC);camPos.set(0,0,0).addScaledVector(FC.t,-7.5).addScaledVector(FC.u,2.4);camLook.set(0,0,0).addScaledVector(FC.t,7).addScaledVector(FC.u,.9);camUp.copy(FC.u);sfx('ui')}
 function togglePause(){if(state!=='race'&&state!=='count'&&state!=='tunnel')return;if(NET.on){$('pause').hidden=!$('pause').hidden;steerPtr.clear();tp.brake=false;return}paused=!paused;ui(...(paused?['hud','pause']:['hud']));if(eng)eng.bus.gain.value=0;if(AC){if(paused)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})}}
-function showResults(){$('resGain').hidden=true;showResults0();if(ARENA)awardArena();else awardRace(/RECORD/.test($('resSub').textContent))}
+
+// ================= TROPHÉES HOLOGRAPHIQUES + CLASSEMENT MONDIAL =================
+const TRO=[null,{n:'COUPE PRISMA',s:'1re place',c:['#00f0ff','#ff2bd6']},{n:'COUPE ORBITALE',s:'2e place',c:['#9b6bff','#4da3ff']},{n:'COUPE NOYAU',s:'3e place',c:['#3dffb0','#00c8ff']}];
+function troGeo(k,t){const L=[],ring=(r,y,n,a0=0)=>{const p=[];for(let i=0;i<=n;i++){const a=a0+i/n*TAU;p.push([Math.cos(a)*r,y,Math.sin(a)*r])}L.push(p)},
+  lathe=(pr,n,a0=0)=>{for(const[r,y]of pr)ring(r,y,n,a0);for(let i=0;i<n;i++){const a=a0+i/n*TAU;L.push(pr.map(([r,y])=>[Math.cos(a)*r,y,Math.sin(a)*r]))}},
+  octa=(cx,cy,cz,r,sp)=>{const v=[[r,0,0],[-r,0,0],[0,r*1.5,0],[0,-r*1.5,0],[0,0,r],[0,0,-r]].map(([x,y,z])=>{const c=Math.cos(sp),s2=Math.sin(sp);return[cx+x*c-z*s2,cy+y,cz+x*s2+z*c]});for(const[a,b]of[[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3],[0,4],[4,1],[1,5],[5,0]])L.push([v[a],v[b]])};
+  if(k===1){lathe([[1,0],[1,.14],[.7,.22],[.24,.38],[.16,.95],[.32,1.08],[.6,1.2],[.98,1.62],[1.16,2.18],[1.22,2.34]],10);
+    for(const sx of[-1,1]){const p=[];for(let i=0;i<=14;i++){const a=-1.9+i/14*3.8;p.push([sx*(1.12+Math.cos(a)*.38),1.78+Math.sin(a)*.38,0])}L.push(p)}
+    const cr=[];for(let i=0;i<=10;i++){const a=i/10*TAU,up=i%2===0;cr.push([Math.cos(a)*(up?1.22:1.05),up?2.34:2.8,Math.sin(a)*(up?1.22:1.05)])}for(let i=0;i<5;i++){const a=(i*2+1)/10*TAU;L.push([[Math.cos(a-.31)*1.22,2.34,Math.sin(a-.31)*1.22],[Math.cos(a)*.95,2.95,Math.sin(a)*.95],[Math.cos(a+.31)*1.22,2.34,Math.sin(a+.31)*1.22]])}
+    octa(0,3.45+Math.sin(t*2)*.08,0,.26,t*2.2)}
+  else if(k===2){lathe([[.85,0],[.85,.12],[.32,.26],[.14,.85],[.55,1.08],[.92,1.75],[.66,2.35],[.22,2.62]],6,.3);L.push([[0,2.62,0],[0,3.3,0]]);octa(0,3.35,0,.13,t*3);
+    for(const[tl,sp]of[[.55,1],[-.55,-1.4]]){const p=[];for(let i=0;i<=40;i++){const a=i/40*TAU+t*sp;let x=Math.cos(a)*1.45,y=0,z=Math.sin(a)*1.45;const c=Math.cos(tl),s2=Math.sin(tl);p.push([x*c-y*s2,1.65+x*s2+y*c,z])}L.push(p)}}
+  else{ring(.95,0,12);ring(.95,.14,12);ring(.6,.14,12);for(let i=0;i<3;i++){const a=i/3*TAU;L.push([[Math.cos(a)*.85,.14,Math.sin(a)*.85],[Math.cos(a)*.3,1.35,Math.sin(a)*.3],[Math.cos(a)*.7,2.1,Math.sin(a)*.7],[Math.cos(a+.5)*.62,2.75,Math.sin(a+.5)*.62]])}
+    for(let j=1;j<5;j++){const ph=j/5*Math.PI;ring(Math.sin(ph)*.62,2.05-Math.cos(ph)*.62,12)}for(let i=0;i<6;i++){const a=i/6*Math.PI+t*.6,p=[];for(let j=0;j<=10;j++){const ph=j/10*Math.PI;p.push([Math.cos(a)*Math.sin(ph)*.62,2.05-Math.cos(ph)*.62,Math.sin(a)*Math.sin(ph)*.62])}L.push(p)}
+    const p=[];for(let i=0;i<=30;i++){const a=i/30*TAU-t*2;p.push([Math.cos(a)*.95,2.05+Math.sin(a*3)*.08,Math.sin(a)*.95])}L.push(p)}
+  return L}
+function troDraw(cv,k,t,big){const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==W*dpr|0){cv.width=W*dpr|0;cv.height=H*dpr|0}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const T=TRO[k],[c1,c2]=T.c,cx=W/2,base=H*.86,sc=H/4.6,ry=t*1.15,tl=.24,cr=Math.cos(ry),sr=Math.sin(ry),ct=Math.cos(tl),st=Math.sin(tl);
+  const g=x.createLinearGradient(cx,base,cx,base-H*.8);g.addColorStop(0,c1+'55');g.addColorStop(1,c1+'00');x.fillStyle=g;x.beginPath();x.moveTo(cx-W*.16,base);x.lineTo(cx+W*.16,base);x.lineTo(cx+W*.34,base-H*.78);x.lineTo(cx-W*.34,base-H*.78);x.fill();
+  x.globalCompositeOperation='lighter';for(let i=0;i<3;i++){x.strokeStyle=c1;x.globalAlpha=.55-i*.15;x.lineWidth=1.2;x.beginPath();x.ellipse(cx,base+2,W*(.17+i*.05),H*(.035+i*.012),0,0,TAU);x.stroke()}
+  const fl=Math.random()<.04?.35:1,P=([X,Y,Z])=>{const x1=X*cr-Z*sr,z1=X*sr+Z*cr,y1=Y-1.5,y2=y1*ct-z1*st,z2=y1*st+z1*ct,f=7/(7+z2);return[cx+x1*sc*f,base-(y2+1.5)*sc*f-H*.02,z2]};
+  const lines=troGeo(k,t);for(const pass of[0,1]){x.lineWidth=pass?(big?1.5:1.2):(big?6:4.5);x.lineJoin='round';for(const l of lines){const pp=l.map(P),z=pp.reduce((a,p)=>a+p[2],0)/pp.length,yy=pp.reduce((a,p)=>a+p[1],0)/pp.length,hh=clamp((base-yy)/(H*.75),0,1);x.strokeStyle=hh>.5?c2:c1;x.globalAlpha=(pass?.95:.13)*fl*clamp(.75-z*.18,.3,1);x.beginPath();pp.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}}
+  x.globalAlpha=.9;x.fillStyle='#fff';for(let i=0;i<14;i++){const ph=(t*.35+i*.137)%1,a=i*2.4;x.globalAlpha=(1-ph)*.7;x.fillRect(cx+Math.cos(a+t)*W*.22*(1-ph*.4),base-ph*H*.85,1.6,1.6)}
+  x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.22)';const so=(t*40)%4;for(let y=so;y<H;y+=4)x.fillRect(0,y,W,1.2)}
+const TROC=new Set();let troRaf=0;
+function troTick(){troRaf=0;const t=performance.now()/1000;let any=false;for(const e of TROC){if(!e.cv.isConnected||e.cv.offsetParent===null)continue;any=true;troDraw(e.cv,e.k,t+e.o,e.big)}if(any)troRaf=requestAnimationFrame(troTick)}
+function troShow(cv,k,big){for(const e of TROC)if(e.cv===cv)TROC.delete(e);TROC.add({cv,k,o:Math.random()*5,big});if(!troRaf)troRaf=requestAnimationFrame(troTick)}
+const myPid=()=>store.pid||(store.pid=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16))),save(),store.pid);
+const myNick=()=>nickOk(store.nick)||'Pilote';
+const PPTS=[25,18,15,12,10,8,6,4,3,2,1,1];
+const SBH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
+async function lbPost(row){const r=await fetch(SB_URL+'/rest/v1/ns_results',{method:'POST',headers:{...SBH(),Prefer:'return=minimal'},body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,80))}
+async function lbFlush(){const q=store.lbq||[];if(!q.length)return;const left=[];for(const row of q){try{await lbPost(row)}catch(e){if(!/too fast|check|violates/i.test(e.message))left.push(row);break}}store.lbq=left.concat(q.slice(q.indexOf(left[0])+1>0?q.indexOf(left[0])+1:q.length));save()}
+function lbSubmit(row){store.lbq=(store.lbq||[]).slice(-9);store.lbq.push({pid:myPid(),nick:myNick(),...row});save();setTimeout(()=>lbFlush().catch(()=>{}),300)}
+function endTrophy(){if(!player)return;const field=cars.filter(c=>!c.left).length;let place=player.rank,mode=PRIS?'prison':ARENA?'arena':'race';
+  if(PRIS)place=PRIS.win===player.team?1:PRIS.win==='='?2:9;else if(!ARENA&&!player.fin)place=99;
+  const pts=PRIS?(place===1?20:place===2?10:5):place<=12?Math.round(PPTS[place-1]*(field<4?.6:1)):0;
+  if(field>=2)lbSubmit({mode,track:String(TR.id||'arena').slice(0,24),place:Math.min(12,place),field:Math.min(12,Math.max(2,field)),time_ms:mode==='race'&&player.fin&&player.ftime>15?Math.round(player.ftime*1000):null,pts:Math.min(30,pts)});
+  if(place<=3&&field>=3&&!(PRIS&&place!==1)){store.tro=store.tro||{};store.tro[place]=(store.tro[place]||0)+1;save();const T=TRO[place];$('troN').textContent=T.n;$('troS').textContent=`${T.s} · ×${store.tro[place]} dans ta vitrine`;$('resTro').hidden=false;troShow($('troC'),place,false);sfx('free')}}
+let rkTab='world',rkTrack=null;
+function rkVitrine(){const tr=store.tro||{};$('rkVit').innerHTML=[1,2,3].map(k=>`<div class="vt"><canvas data-k="${k}"></canvas><b>${TRO[k].n}</b><small>${TRO[k].s} · ×${tr[k]||0}</small></div>`).join('');$('rkVit').querySelectorAll('canvas').forEach(c=>troShow(c,+c.dataset.k,true));$('rkNick').value=myNick()}
+async function rkLoad(){const L=$('rkList');L.innerHTML='<div class="rkmsg">Connexion au serveur…</div>';
+  try{await lbFlush().catch(()=>{});const me=myPid();
+    if(rkTab==='world'){const r=await fetch(SB_URL+'/rest/v1/ns_board?select=pid,nick,pts,t1,t2,t3,games&order=pts.desc,t1.desc&limit=100',{headers:SBH()});if(!r.ok)throw new Error(r.status);const d=await r.json();
+      L.innerHTML=d.length?d.map((p,i)=>`<div class="rr${p.pid===me?' me':''}${i<3?' top'+(i+1):''}"><i>${i+1}</i><b>${esc(p.nick)}</b><span class="tc"><em class="c1">${p.t1}</em><em class="c2">${p.t2}</em><em class="c3">${p.t3}</em></span><u>${p.pts} pts</u></div>`).join('')+(d.some(p=>p.pid===me)?'':'<div class="rkmsg">Termine une course pour entrer au classement.</div>'):'<div class="rkmsg">Personne encore… sois le premier numéro 1 mondial !</div>'}
+    else{const tk=rkTrack||TRACKS.find(t=>!t.arena).id;const r=await fetch(SB_URL+`/rest/v1/ns_results?select=pid,nick,time_ms&mode=eq.race&track=eq.${encodeURIComponent(tk)}&time_ms=not.is.null&order=time_ms.asc&limit=300`,{headers:SBH()});if(!r.ok)throw new Error(r.status);const d=await r.json(),seen=new Set(),best=d.filter(x=>!seen.has(x.pid)&&seen.add(x.pid)).slice(0,50);
+      L.innerHTML=best.length?best.map((p,i)=>`<div class="rr${p.pid===me?' me':''}${i<3?' top'+(i+1):''}"><i>${i+1}</i><b>${esc(p.nick)}</b><u>${fmt(p.time_ms/1000)}</u></div>`).join(''):'<div class="rkmsg">Aucun temps sur ce circuit pour l’instant.</div>'}}
+  catch(e){L.innerHTML='<div class="rkmsg">Classement indisponible pour le moment.<br><small>Tes résultats sont gardés et seront envoyés dès que possible.</small></div>'}}
+function rkTracks(){$('rkTr').hidden=rkTab!=='rec';$('rkTr').innerHTML=TRACKS.filter(t=>!t.arena).map(t=>`<button data-tk="${t.id}" class="${t.id===(rkTrack||TRACKS.find(x=>!x.arena).id)?'on':''}">${esc(t.n||t.name||t.id).toUpperCase()}</button>`).join('');$('rkTr').querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx('ui');rkTrack=b.dataset.tk;rkTracks();rkLoad()})}
+$('goRank').onclick=()=>{sfx('ui');ui('rank');rkVitrine();rkTracks();rkLoad()};
+document.querySelectorAll('#rkTabs button').forEach(b=>b.onclick=()=>{sfx('ui');rkTab=b.dataset.t;document.querySelectorAll('#rkTabs button').forEach(x=>x.classList.toggle('on',x===b));rkTracks();rkLoad()});
+$('rkNick').onchange=()=>{const n=nickOk($('rkNick').value);if(n){store.nick=n;save()}$('rkNick').value=myNick()};
+setTimeout(()=>lbFlush().catch(()=>{}),4000);
+
+function showResults(){$('resGain').hidden=true;$('resTro').hidden=true;showResults0();if(ARENA)awardArena();else awardRace(/RECORD/.test($('resSub').textContent));try{endTrophy()}catch(e){console.warn(e)}}
 function showResults0(){$('results').classList.toggle('win',!!player&&player.rank===1);state='done';ui('results');ranks();const arr=cars.slice().sort((a,b)=>a.rank-b.rank),win=arr[0];
   $('resT').textContent=player.rank===1?'VICTOIRE':`${player.rank}E PLACE`;
   if(PRIS){const w=PRIS.win;$('results').classList.toggle('win',w===player.team);$('resT').textContent=w==='='?'ÉGALITÉ':w===player.team?'VICTOIRE':'DÉFAITE';$('resSub').textContent=`Bleus ${PRIS.sc.b} – ${PRIS.sc.r} Rouges · `+(w==='='?'égalité':w==='b'?'les bleus gagnent':'les rouges gagnent')+` · ${player.caps||0} capture${(player.caps||0)>1?'s':''} · ${player.frees||0} libéré${(player.frees||0)>1?'s':''}`;$('resBody').innerHTML=arr.map(c=>`<tr class="${c.me?'me':''}"><td>${c.rank}</td><td><span style="background:${c.team==='b'?'#2b8cff':'#ff2b3c'}"></span>${esc(c.name.toUpperCase())}</td><td>${c.caps||0} ⛓ · ${c.frees||0} ✦</td></tr>`).join('');return}
