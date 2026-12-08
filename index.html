@@ -213,6 +213,21 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 .hvec{display:flex;align-items:center;gap:6px;margin-top:5px}.hvec i{width:14px;height:14px;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:linear-gradient(135deg,#fff,#00e5ff);box-shadow:0 0 8px #00e5ff}
 .hvec b{font:800 16px Orbitron,sans-serif;color:#bff9ff;text-shadow:0 0 8px #00e5ff}.hvec small{font:700 9px Orbitron,sans-serif;letter-spacing:.18em;color:#7ff3ff;opacity:.8}
 .hvec.pop b{animation:vpop .25s ease-out}@keyframes vpop{0%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
+
+#mHolo{position:absolute;left:44%;right:2%;top:17%;bottom:20%;width:54%;height:63%;pointer-events:none}
+#pilots{background:radial-gradient(ellipse at 50% 30%,rgba(20,10,50,.85),rgba(2,3,12,.95))}#pilots h2{margin:0;font:800 clamp(18px,4vh,28px) Orbitron,sans-serif;letter-spacing:.14em;background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;color:transparent}
+.plg{position:absolute;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 56px);bottom:74px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.plc{display:flex;flex-direction:column;align-items:center;min-height:0;padding:6px 6px 8px;background:linear-gradient(170deg,rgba(6,12,34,.85),rgba(6,8,24,.7));border:1px solid rgba(255,255,255,.12);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));color:#fff}
+.plc canvas{flex:1;width:100%;min-height:0}.plc b{font:900 clamp(13px,3vh,18px) Orbitron,sans-serif;letter-spacing:.12em;color:var(--pc);text-shadow:0 0 10px var(--pc)}.plc small{font:600 clamp(11px,2.2vh,13px) Rajdhani,sans-serif;color:#9fb0d0;text-align:center}.plc em{font:800 12px Orbitron,sans-serif;font-style:normal;color:#ffd02b;margin-top:2px}
+.plc.sel{border-color:var(--pc);box-shadow:inset 0 0 24px color-mix(in srgb,var(--pc) 35%,transparent)}.plc.lock canvas{opacity:.45;filter:grayscale(.6)}
+.plb{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:12px}
+#pilots .rkt{display:flex;align-items:center;gap:12px}#pilots .plg{top:calc(max(14px,env(safe-area-inset-top)) + 62px)}
+
+#results .rcol2{gap:7px!important;overflow:hidden}
+#results .tro{padding:2px 8px}#results .tro canvas{width:clamp(54px,17vh,104px)!important;height:clamp(54px,17vh,104px)!important}
+#results .gain{padding:7px 12px!important;font-size:clamp(11px,2.2vh,14px)!important}#results .gain .gt{margin-bottom:2px!important}#results .gain .gt b{font-size:clamp(20px,4.2vh,32px)!important}
+#results .gain div{padding:0!important}#results .gain .gs{margin-top:2px!important;font-size:11px!important}
+#results .btns{gap:6px!important}#results .btns .cta{padding:clamp(6px,1.5vh,12px)!important;font-size:clamp(14px,2.7vh,19px)!important}#results .b2 button{padding:clamp(5px,1.2vh,10px) 6px!important}
 </style>
 </head>
 <body>
@@ -281,7 +296,8 @@ requestAnimationFrame(f)})();
       <button class="nb" id="goTunnel">TUNNEL<small id="mTun">Survie · distance</small></button>
       <button class="nb" id="goOnline">EN LIGNE<small>Avec tes amis</small></button>
       <button class="nb" id="goGarage">GARAGE<small id="mModel">Falcon</small></button>
-            <button class="nb" id="goRank">CLASSEMENT<small>Mondial · coupes</small></button>
+            <button class="nb" id="goPil">PILOTES<small id="mPil">KAEL</small></button>
+      <button class="nb" id="goRank">CLASSEMENT<small>Mondial · coupes</small></button>
       <button class="nb" id="goOpt">OPTIONS<small id="mDiff">Normal</small></button>
     </div>
   </div>
@@ -289,7 +305,7 @@ requestAnimationFrame(f)})();
   <button class="amc" id="amSurv"><b>DERNIER SURVIVANT</b><small>Chacun pour soi · armes · 4 points de blindage · le dernier en vie gagne</small></button>
   <button class="amc pr" id="amPris"><b>CHASSEURS &amp; PRISONNIERS</b><small>Bleus contre rouges · sans armes · chaque capture au contact = 1 point · la première équipe à 3 points gagne · fonce sur la prison adverse pour libérer tes alliés</small></button></div></div>
   <div class="foot">Bande-son par Jeff · réglages dans Options</div>
-  <div class="rec" id="rec"></div><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
+  <canvas id="mHolo"></canvas><div class="rec" id="rec"></div><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
 </section>
 
 <style>
@@ -522,6 +538,9 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section id="pause" class="screen" hidden><div class="panel"><h2>PAUSE</h2><p class="sub">Neon Striker</p><div class="btns"><button class="cta" id="resB">REPRENDRE</button><button class="ghost" id="restartB">RECOMMENCER</button><button class="ghost" id="quitB">MENU</button></div></div></section>
+<section id="pilots" class="screen" hidden>
+  <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>PILOTES</h2><div class="crb" id="plCr" style="margin-left:auto"></div></div>
+  <div class="plg" id="plGrid"></div><div class="plb"><button class="cta" id="plBuy">CHOISIR</button></div></section>
 <section id="rank" class="screen" hidden>
   <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>CLASSEMENT MONDIAL</h2></div>
   <div class="rkb"><div class="rkl"><div class="rkh">TA VITRINE</div><div class="vit" id="rkVit"></div><label class="rkn">PSEUDO <input id="rkNick" maxlength="12" autocomplete="off"></label></div>
