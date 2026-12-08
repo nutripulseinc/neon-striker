@@ -291,6 +291,7 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 .bp-in{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;background:linear-gradient(120deg,rgba(4,14,30,.94),rgba(30,6,40,.94));border:1px solid rgba(0,229,255,.6);box-shadow:0 0 30px rgba(0,229,255,.35),0 0 60px rgba(255,43,214,.25);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}.bp-in small{font:700 9px Orbitron,sans-serif;letter-spacing:.3em;color:#ffd21a}.bp-in b{display:block;font:800 16px Orbitron,sans-serif;color:#fff;letter-spacing:.08em;text-shadow:0 0 10px #00e5ff}.bp-in p{margin:2px 0 0;font:600 13px Rajdhani,sans-serif;color:#bfe8ff}
 .dayP{font:600 13px Rajdhani,sans-serif;color:#bfe8ff;margin:4px 0 10px}.dayRow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;margin-bottom:12px}.dc{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}.dc small{font:700 7px Orbitron,sans-serif;letter-spacing:.14em;color:#7f9ab8}.dc b{font:800 15px Orbitron,sans-serif;color:#dfe7ff}.dc i{font-style:normal;color:#ffd21a;font-size:11px}.dc.done{opacity:.45}.dc.done b{text-decoration:line-through}.dc.now{border-color:#ffd21a;background:rgba(255,210,26,.12);box-shadow:0 0 16px rgba(255,210,26,.4);animation:pulse 1.2s infinite}
 .crh{margin-top:10px;text-align:center;color:#bfe8ff}.crh b{color:#ffd21a}
+#bdgBox,#dayBox{position:fixed;z-index:60}
 </style>
 </head>
 <body>
@@ -366,9 +367,6 @@ requestAnimationFrame(f)})();
   </div>
   <div class="armode" id="quitBox" hidden><div class="amb" style="width:min(420px,90vw);align-items:center;text-align:center"><div class="amh" style="width:100%;justify-content:center">QUITTER NEON STRIKER ?</div><div style="display:flex;gap:10px;margin-top:6px"><button class="ghost" id="quitNo">ANNULER</button><button class="cta" id="quitYes">QUITTER</button></div></div></div>
 <div id="bye" hidden><b>À BIENTÔT, PILOTE</b><small>Glisse l’appli vers le haut pour la fermer · touche pour revenir</small></div>
-<div class="armode" id="bdgBox" hidden><div class="amb" style="width:min(680px,94vw)"><div class="amh">BADGES HOLOGRAPHIQUES<button class="amx" id="bdgX" aria-label="Fermer">✕</button></div><div class="bdgGrid" id="bdgGrid"></div></div></div>
-<div class="armode" id="dayBox" hidden><div class="amb" style="width:min(560px,94vw);align-items:center;text-align:center"><div class="amh">RÉCOMPENSE DU JOUR</div><p class="dayP">Reviens chaque jour : la récompense grimpe jusqu’au 7ᵉ jour.</p><div class="dayRow" id="dayRow"></div><button class="cta gold" id="dayOk">RÉCUPÉRER <span id="dayAmt"></span></button></div></div>
-<div id="bdgPop" hidden></div>
 <div class="armode" id="arMode" hidden><div class="amb"><div class="amh">MODE D’ARÈNE<button class="amx" id="amX" aria-label="Fermer">✕</button></div>
   <button class="amc" id="amSurv"><b>DERNIER SURVIVANT</b><small>Chacun pour soi · armes · 4 points de blindage · le dernier en vie gagne</small></button>
   <button class="amc pr" id="amPris"><b>CHASSEURS &amp; PRISONNIERS</b><small>Bleus contre rouges · sans armes · chaque capture au contact = 1 point · la première équipe à 3 points gagne · fonce sur la prison adverse pour libérer tes alliés</small></button></div></div>
@@ -672,6 +670,9 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 .hyp i{height:10px!important}
 #bout,#garage,#shop{touch-action:none}#bout .bgrid,#bout #bGrid,#bout .btabs{touch-action:pan-y}#bout .btabs{touch-action:pan-x}
 </style>
+<div class="armode" id="bdgBox" hidden><div class="amb" style="width:min(680px,94vw)"><div class="amh">BADGES HOLOGRAPHIQUES<button class="amx" id="bdgX" aria-label="Fermer">✕</button></div><div class="bdgGrid" id="bdgGrid"></div></div></div>
+<div class="armode" id="dayBox" hidden><div class="amb" style="width:min(560px,94vw);align-items:center;text-align:center"><div class="amh">RÉCOMPENSE DU JOUR</div><p class="dayP">Reviens chaque jour : la récompense grimpe jusqu’au 7ᵉ jour.</p><div class="dayRow" id="dayRow"></div><button class="cta gold" id="dayOk">RÉCUPÉRER <span id="dayAmt"></span></button></div></div>
+<div id="bdgPop" hidden></div>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
