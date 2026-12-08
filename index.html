@@ -228,6 +228,20 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #results .gain{padding:7px 12px!important;font-size:clamp(11px,2.2vh,14px)!important}#results .gain .gt{margin-bottom:2px!important}#results .gain .gt b{font-size:clamp(20px,4.2vh,32px)!important}
 #results .gain div{padding:0!important}#results .gain .gs{margin-top:2px!important;font-size:11px!important}
 #results .btns{gap:6px!important}#results .btns .cta{padding:clamp(6px,1.5vh,12px)!important;font-size:clamp(14px,2.7vh,19px)!important}#results .b2 button{padding:clamp(5px,1.2vh,10px) 6px!important}
+
+.mhud{position:absolute;left:47%;right:max(18px,env(safe-area-inset-right));top:19%;bottom:27%;display:flex;flex-direction:column;padding:8px 12px 8px;background:linear-gradient(160deg,rgba(4,16,34,.5),rgba(10,4,26,.42));border:1px solid rgba(95,232,255,.32);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));pointer-events:none;overflow:hidden}
+.mhud::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(95,232,255,.05) 0 1px,transparent 1px 4px),linear-gradient(90deg,rgba(95,232,255,.06) 1px,transparent 1px) 0 0/28px 28px;pointer-events:none}
+.mhud::after{content:'';position:absolute;left:0;right:0;height:30%;top:-30%;background:linear-gradient(180deg,transparent,rgba(95,232,255,.08),transparent);animation:mhScan 4s linear infinite}
+@keyframes mhScan{to{top:100%}}
+.mh-h{display:flex;align-items:center;gap:8px;font:700 clamp(8px,1.7vh,11px) Orbitron,sans-serif;letter-spacing:.28em;color:#7ff3ff;opacity:.85}.mh-h i{flex:1;height:1px;background:linear-gradient(90deg,rgba(95,232,255,.6),transparent)}
+.mh-b{flex:1;display:grid;grid-template-columns:1.55fr 1fr;min-height:0}.mh-ship{min-height:0}
+.mh-pil{position:relative;min-height:0;display:flex;align-items:flex-end;justify-content:center}.mh-pil img{height:100%;max-width:100%;object-fit:contain;animation:holoFlick 5s infinite,holoFloat 4s ease-in-out infinite;opacity:.92}
+.mh-f{display:grid;grid-template-columns:1.55fr 1fr;border-top:1px solid rgba(95,232,255,.22);padding-top:4px}.mh-f div{display:flex;flex-direction:column;align-items:center}.mh-f small{font:700 8px Orbitron,sans-serif;letter-spacing:.3em;color:#7f9ab8}.mh-f b{font:800 clamp(10px,2.2vh,14px) Orbitron,sans-serif;letter-spacing:.12em;color:#bff9ff}
+@keyframes holoFlick{0%,92%,100%{opacity:.92;filter:none}93%{opacity:.5;filter:hue-rotate(20deg)}94%{opacity:.95}96%{opacity:.6;transform:translateX(1px)}97%{opacity:.92;transform:none}}
+@keyframes holoFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.plc .pimg{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative}.plc .pimg img{height:100%;max-width:100%;object-fit:contain;animation:holoFlick 6s infinite,holoFloat 4.5s ease-in-out infinite}
+.plc .pimg::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
+.plc.lock .pimg img{opacity:.4;filter:grayscale(.7)}
 </style>
 </head>
 <body>
@@ -305,7 +319,8 @@ requestAnimationFrame(f)})();
   <button class="amc" id="amSurv"><b>DERNIER SURVIVANT</b><small>Chacun pour soi · armes · 4 points de blindage · le dernier en vie gagne</small></button>
   <button class="amc pr" id="amPris"><b>CHASSEURS &amp; PRISONNIERS</b><small>Bleus contre rouges · sans armes · chaque capture au contact = 1 point · la première équipe à 3 points gagne · fonce sur la prison adverse pour libérer tes alliés</small></button></div></div>
   <div class="foot">Bande-son par Jeff · réglages dans Options</div>
-  <canvas id="mHolo"></canvas><div class="rec" id="rec"></div><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
+  <div class="mhud" id="mHud"><div class="mh-h"><span>HANGAR · PRÊT AU DÉPART</span><i></i></div><div class="mh-b"><div class="mh-ship" id="mhShip"></div><div class="mh-pil"><img id="mhPil" src="pil0.webp" alt=""></div></div>
+  <div class="mh-f"><div><small>VAISSEAU</small><b id="mhShipN">—</b></div><div><small>PILOTE</small><b id="mhPilN">KAEL</b></div></div></div><div class="rec" id="rec"></div><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
 </section>
 
 <style>

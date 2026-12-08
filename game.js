@@ -645,7 +645,7 @@ function losClear(a,b){const n=12;for(let i=1;i<n;i++){const t=i/n;if(coverHit(l
 const pools={add:[],nor:[]},pi={add:0,nor:0};
 for(const k of['add','nor'])for(let n=0;n<(k==='add'?380:160);n++){const m=new THREE.SpriteMaterial({map:puff,transparent:true,depthWrite:false,blending:k==='add'?THREE.AdditiveBlending:THREE.NormalBlending});const s=new THREE.Sprite(m);s.visible=false;scene.add(s);pools[k].push({s,life:0,max:1,v:new V3(),s0:1,s1:1,a:1,g:0})}
 function emit(add,x,y,z,o){const k=add?'add':'nor',pool=pools[k],p=pool[pi[k]];pi[k]=(pi[k]+1)%pool.length;p.s.visible=true;p.s.position.set(x,y,z);p.v.set(o.vx||0,o.vy||0,o.vz||0);p.life=p.max=o.life||1;p.s0=o.s0||1;p.s1=o.s1??p.s0;p.a=o.a??1;p.g=o.g||0;p.s.material.color.set(o.c??0xffffff);if(add)p.s.material.color.multiplyScalar(o.i??3);p.s.material.opacity=p.a;p.s.scale.setScalar(p.s0)}
-function updParts(dt){updPx(dt);updVec(dt);try{updVectors(dt,performance.now())}catch(e){}try{updMenuShip(dt)}catch(e){}hitCA*=Math.exp(-6*dt);for(const k in pools)for(const p of pools[k]){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.s.visible=false;continue}const t=1-p.life/p.max;p.v.y+=p.g*dt;p.s.position.addScaledVector(p.v,dt);p.s.scale.setScalar(lerp(p.s0,p.s1,t));p.s.material.opacity=p.a*(1-t)}}
+function updParts(dt){updPx(dt);updVec(dt);try{updVectors(dt,performance.now())}catch(e){}hitCA*=Math.exp(-6*dt);for(const k in pools)for(const p of pools[k]){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.s.visible=false;continue}const t=1-p.life/p.max;p.v.y+=p.g*dt;p.s.position.addScaledVector(p.v,dt);p.s.scale.setScalar(lerp(p.s0,p.s1,t));p.s.material.opacity=p.a*(1-t)}}
 const shockG=new THREE.RingGeometry(.8,1,64),shocks=[],FB=[],DEB=[];const fbGeo=new THREE.IcosahedronGeometry(1,4);
 function fbMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uA:{value:0},uS:{value:0},uC:{value:new THREE.Color()}},
   vertexShader:`uniform float uA,uS;varying float vD;varying vec3 vN,vV;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -1456,12 +1456,12 @@ function drawMenuHolo(cv,t){const C=holoCtx(cv);if(!C)return;const{x,W,H}=C,m=op
   const P2=([X,Y,Z])=>{const x1=X*cr+Z*sr,z1=-X*sr+Z*cr,f=8/(8+z1);return[px+x1*psc*f,base-Y*psc*f,z1]};holoLines(x,pilotGeo(pk,t),P2,Pl.c[0],Pl.c[1],base-4*psc,base,true);
   x.globalCompositeOperation='source-over';x.globalAlpha=.9;x.fillStyle=Pl.c[1];x.font='800 12px Orbitron,sans-serif';x.textAlign='center';x.fillText(Pl.n,px,base+16)}
 let pilSel=0;
-function renderPilots(){const cr=store.cr||0;$('plGrid').innerHTML=PILOTS.map((p,i)=>`<button class="plc${i===pilSel?' sel':''}${pilOwned(i)?'':' lock'}" data-i="${i}" style="--pc:${p.c[0]}"><canvas data-k="${i}"></canvas><b>${p.n}</b><small>${p.s}</small><em>${i===curPil()?'ÉQUIPÉ':pilOwned(i)?'POSSÉDÉ':crFmt(p.p)}</em></button>`).join('');
-  $('plGrid').querySelectorAll('canvas').forEach(c=>troShow(c,+c.dataset.k,false,(cv,k,t)=>drawPilot(cv,k,t,false)));const p=PILOTS[pilSel],b=$('plBuy');
+function renderPilots(){const cr=store.cr||0;$('plGrid').innerHTML=PILOTS.map((p,i)=>`<button class="plc${i===pilSel?' sel':''}${pilOwned(i)?'':' lock'}" data-i="${i}" style="--pc:${p.c[0]}"><div class="pimg"><img src="pil${i}.webp" alt="${p.n}"></div><b>${p.n}</b><small>${p.s}</small><em>${i===curPil()?'ÉQUIPÉ':pilOwned(i)?'POSSÉDÉ':crFmt(p.p)}</em></button>`).join('');
+  const p=PILOTS[pilSel],b=$('plBuy');
   if(pilSel===curPil()){b.textContent='ÉQUIPÉ';b.disabled=true;b.className='ghost'}else if(pilOwned(pilSel)){b.textContent='CHOISIR '+p.n;b.disabled=false;b.className='cta'}else{b.textContent=cr>=p.p?'DÉBLOQUER · '+crFmt(p.p):'IL MANQUE '+crFmt(p.p-cr);b.disabled=cr<p.p;b.className='cta gold'}}
 $('goPil').onclick=()=>{sfx('ui');pilSel=curPil();ui('pilots');state='pilots';renderPilots();refreshCr()};
 $('plGrid').onclick=e=>{const b=e.target.closest('.plc');if(!b)return;sfx('ui');pilSel=+b.dataset.i;renderPilots()};
-$('plBuy').onclick=()=>{const p=PILOTS[pilSel];if(!pilOwned(pilSel)){if((store.cr||0)<p.p)return;store.cr-=p.p;store.pils=[...new Set([...(store.pils||[]),pilSel])];sfx('pick');msg(p.n+' REJOINT TON ÉQUIPE',1600,false,true)}else sfx('shield');store.pil=pilSel;save();refreshCr();renderPilots();$('mPil').textContent=PILOTS[curPil()].n};
+$('plBuy').onclick=()=>{const p=PILOTS[pilSel];if(!pilOwned(pilSel)){if((store.cr||0)<p.p)return;store.cr-=p.p;store.pils=[...new Set([...(store.pils||[]),pilSel])];sfx('pick');msg(p.n+' REJOINT TON ÉQUIPE',1600,false,true)}else sfx('shield');store.pil=pilSel;save();refreshCr();renderPilots();menuHolo()};
 let MSH=null;const _md=new V3(),_mq=new THREE.Quaternion(),_me=new THREE.Euler();
 function updMenuShip(dt){const on=state==='main'&&!!SHIPGEO[opt.model];if(!on){if(MSH)MSH.g.visible=false;return}const m=opt.model,acc=ACC[opt.color]&&ACC[opt.color]!=='rainbow'&&ACC[opt.color]!=='pulsar'?ACC[opt.color]:MODELS[m].glow,key=m+acc;
   if(!MSH||MSH.key!==key){const hc=/^#f{6}$/i.test(acc)?'#5fe8ff':acc;if(MSH){scene.remove(MSH.g);MSH.mat.dispose();MSH.wm.dispose();MSH.eg.dispose()}const g=new THREE.Group(),mat=holoMat(hc);mat.uniforms.uA.value=.32;const mesh=new THREE.Mesh(SHIPGEO[m].g,mat);mesh.frustumCulled=false;g.add(mesh);
@@ -1470,7 +1470,16 @@ function updMenuShip(dt){const on=state==='main'&&!!SHIPGEO[opt.model];if(!on){i
     const ring2=new THREE.Mesh(new THREE.RingGeometry(3.1,3.16,48).rotateX(-Math.PI/2),ring.material);ring2.position.y=-.45;g.add(ring2);
     g.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=50}});mat.uniforms.uA.value=.2;scene.add(g);MSH={g,mat,wm,eg,key,ring}}
   MSH.g.visible=true;_md.set(.2,-.05,.5).unproject(camera).sub(camera.position).normalize();MSH.g.position.copy(camera.position).addScaledVector(_md,9.5);MSH.g.quaternion.copy(camera.quaternion).multiply(_mq.setFromEuler(_me.set(.42,SHT.value*.4,0,'XYZ')));MSH.ring.scale.setScalar(1+Math.sin(SHT.value*2)*.03)}
-function menuHolo(){$('mPil').textContent=PILOTS[curPil()].n;troShow($('mHolo'),0,true,(cv,k,t)=>drawMenuHolo(cv,t))}
+const HS={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(28,1,.1,100),g:null,key:''};HS.cam.position.set(0,2.6,7.4);HS.cam.lookAt(0,-.1,0);
+function drawMenuShip(){if(state!=='main')return;const el=$('mhShip');if(!el||el.offsetParent===null)return;const r=el.getBoundingClientRect(),cr=renderer.domElement.getBoundingClientRect();if(r.width<10)return;const m=opt.model;if(!SHIPGEO[m])return;
+  const acc0=ACC[opt.color]&&ACC[opt.color]!=='rainbow'&&ACC[opt.color]!=='pulsar'?ACC[opt.color]:MODELS[m].glow,hc=/^#f{6}$/i.test(acc0)?PILOTS[curPil()].c[0]:acc0,key=m+hc;
+  if(HS.key!==key){if(HS.g){HS.scene.remove(HS.g);HS.g.traverse(o=>{if(o.material)o.material.dispose();if(o.geometry&&o.geometry!==SHIPGEO[m].g&&o.geometry.dispose)o.geometry.dispose()})}const g=new THREE.Group(),mat=holoMat(hc);mat.uniforms.uA.value=.9;g.add(new THREE.Mesh(SHIPGEO[m].g,mat));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(SHIPGEO[m].g,38),new THREE.LineBasicMaterial({color:new THREE.Color(hc).multiplyScalar(1.3),transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false})));
+    for(const[r0,r1,o]of[[2.7,2.8,.7],[3.05,3.09,.4]]){const rg=new THREE.Mesh(new THREE.RingGeometry(r0,r1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:hc,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));rg.position.y=-.55;g.add(rg)}
+    HS.scene.add(g);HS.g=g;HS.key=key}
+  HS.g.rotation.y=SHT.value*.4;HS.g.position.y=Math.sin(SHT.value*1.3)*.08;const x=r.left-cr.left,y=cr.bottom-r.bottom;HS.cam.aspect=r.width/r.height;HS.cam.updateProjectionMatrix();
+  const ac=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.setScissorTest(true);renderer.setScissor(x,y,r.width,r.height);renderer.setViewport(x,y,r.width,r.height);renderer.clearDepth();renderer.render(HS.scene,HS.cam);renderer.setScissorTest(false);renderer.setViewport(0,0,cr.width,cr.height);renderer.autoClear=ac}
+function menuHolo(){const P=PILOTS[curPil()];$('mPil').textContent=P.n;$('mhPil').src=`pil${curPil()}.webp`;$('mhPilN').textContent=P.n;$('mhPilN').style.color=P.c[0];$('mhShipN').textContent=MODELS[opt.model].n.toUpperCase();$('mHud').style.setProperty('--pc',P.c[0])}
 
 function showResults(){$('resGain').hidden=true;$('resTro').hidden=true;showResults0();if(ARENA)awardArena();else awardRace(/RECORD/.test($('resSub').textContent));try{endTrophy()}catch(e){console.warn(e)}}
 function showResults0(){$('results').classList.toggle('win',!!player&&player.rank===1);state='done';ui('results');ranks();const arr=cars.slice().sort((a,b)=>a.rank-b.rank),win=arr[0];
@@ -1808,7 +1817,7 @@ function frameLoop(now){requestAnimationFrame(frameLoop);SHT.value=now*.001;if(R
   for(let n=shocks.length-1;n>=0;n--){const s=shocks[n];s.t+=dt;s.m.scale.setScalar(1+s.t*22*s.s);s.m.material.opacity=1-s.t/.4;s.m.lookAt(camera.position);if(s.t>.45){scene.remove(s.m);shocks.splice(n,1)}}
   updParts(dt);updFX(dt);boomL.intensity*=Math.exp(-9*dt);shake*=Math.exp(-5*dt);flashA*=Math.exp(-5*dt);$('flash').style.opacity=flashA.toFixed(3);
   if(NET.on&&!NET.racing)netTick(dt);if(!TUN.on)updCam(dt,now);else if(state==='tunnel')updEngine();
-  gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){composer.render(dt);if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
+  gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){composer.render(dt);try{drawMenuShip()}catch(e){}if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
   if(opt.q===4&&dt>0&&(state==='race'||state==='tunnel'||state==='count')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
     if(fps<tgt*.8){lowN++;highN=0}else if(fps>tgt*.97){highN++;lowN=0}else{lowN=0;highN=0}
     let np=dynPR;if(lowN>=2){np=Math.max(.75,dynPR-.15);prCeil=Math.min(prCeil,dynPR-.05);lowN=0}else if(highN>=4&&dynPR+.1<=prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
