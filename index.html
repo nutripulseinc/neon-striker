@@ -132,6 +132,39 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #bout .btabs,#bout .bact,#bout .bedit{flex:0 0 auto}#bout .bgrid{flex:1 1 auto;min-height:0}
 #bout .bpanel:has(.bedit:not([hidden])) .bgrid{flex:0 0 auto;max-height:118px}
 @media (max-height:480px){.bedit{gap:3px;padding:5px 4px}.cer{gap:8px}.cer>span{width:78px;flex-basis:78px;font-size:9px}.cer input[type=range]{height:9px}.cer input[type=range]::-webkit-slider-thumb{width:18px;height:18px}.cer .seg button,.cer .tg{padding:4px 2px;font-size:8.5px}#bout .bpanel:has(.bedit:not([hidden])) .bgrid{max-height:84px}.bact{padding-top:5px}#bBuy{padding:8px 10px}.bsel small{display:none}}
+
+/* ---------- résultats : une page, néon vectoriel ---------- */
+#results .rbox{position:absolute;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));bottom:14px;display:grid;grid-template-columns:1.35fr 1fr;gap:18px;padding:16px 20px;isolation:isolate}
+#results .rbox:before,#results .rbox:after{content:"";position:absolute;z-index:-1;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+#results .rbox:before{inset:0;background:linear-gradient(135deg,#7ff3ff,#00e5ff 35%,#9b4dff 70%,#ff2bd6)}
+#results .rbox:after{inset:1.5px;background:linear-gradient(#ff2bd6,#ff2bd6) right 16px top 10px/40px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left 10px bottom 12px/2px 30px no-repeat,repeating-linear-gradient(0deg,rgba(0,229,255,.035) 0 1px,transparent 1px 4px),linear-gradient(160deg,rgba(4,10,30,.92),rgba(4,8,24,.8))}
+#results .rcol{display:flex;flex-direction:column;min-height:0}#results .rcol2{display:flex;flex-direction:column;gap:12px;min-height:0;justify-content:space-between}
+#results .rhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+#results h2{margin:0;font:500 clamp(28px,5.2vh,44px)/1 Orbitron,sans-serif;letter-spacing:.12em;color:#fff;text-shadow:0 0 2px #fff,0 0 8px var(--nc,#00e5ff),0 0 20px var(--nc,#00e5ff),0 0 40px var(--nc2,#0077ff)}
+#results.win h2{--nc:#ffc61a;--nc2:#ff7a1a}#results .sub{margin:0;font:600 13px/1.2 Rajdhani,sans-serif;letter-spacing:.06em;color:#9fb0d0}
+#results .res{flex:1;margin:0;font-size:clamp(12px,2.6vh,16px);border-collapse:separate;border-spacing:0 3px}
+#results .res td{padding:clamp(2px,.7vh,6px) 8px;border:0;background:rgba(255,255,255,.035)}
+#results .res td:first-child{width:32px;text-align:center;font:500 clamp(14px,3vh,20px)/1 Orbitron,sans-serif;color:#7ff3ff;text-shadow:0 0 8px rgba(0,229,255,.8);clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+#results .res td:last-child{font:600 clamp(11px,2.4vh,14px) Orbitron,sans-serif;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
+#results .res tr.me td{background:linear-gradient(90deg,rgba(0,229,255,.22),rgba(255,43,214,.12));color:#fff}#results .res tr.me td:first-child{color:#fff;text-shadow:0 0 6px #fff,0 0 14px #00e5ff}
+#results .gain{margin:0;padding:12px 14px;background:linear-gradient(160deg,rgba(255,198,26,.12),rgba(255,122,26,.04));border:0;border-left:2px solid #ffc61a;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);font-size:clamp(12px,2.5vh,15px)}
+#results .gain .gt{display:flex;justify-content:space-between;align-items:baseline;font:700 12px Orbitron,sans-serif;letter-spacing:.3em;color:#ffe9a3;margin-bottom:6px}
+#results .gain .gt b{font:500 clamp(24px,5vh,36px)/1 Orbitron,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 2px #fff,0 0 8px #ffc61a,0 0 20px #ff9a1a}
+#results .gain div{display:flex;justify-content:space-between;padding:2px 0}#results .gain i{color:#ffd02b;font:600 13px Orbitron,sans-serif}#results .gain .gs{color:#9fb0d0;font-size:12px;margin-top:6px}
+#results .btns{display:flex;flex-direction:column;gap:8px;margin:0}#results .btns .cta{width:100%;font-size:clamp(15px,3vh,20px);padding:clamp(9px,2vh,14px)}#results .b2{display:flex;gap:8px}#results .b2 button{flex:1;padding:clamp(8px,1.6vh,12px) 6px}
+@media (orientation:portrait){#results .rbox{grid-template-columns:1fr;overflow-y:auto}}
+/* ---------- glitch quand on est touché ---------- */
+#glitch{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;mix-blend-mode:screen;background:repeating-linear-gradient(0deg,transparent 0 6px,rgba(255,43,214,.22) 6px 8px,transparent 8px 19px,rgba(0,229,255,.18) 19px 21px)}
+#glitch.on{animation:glt .38s steps(6,end)}
+@keyframes glt{0%{opacity:.95;transform:translateX(-8px)}20%{opacity:.7;transform:translateX(6px) skewX(-3deg)}40%{opacity:.85;transform:translateX(-3px)}60%{opacity:.45;transform:translateX(4px)}80%{opacity:.25}100%{opacity:0;transform:none}}
+/* ---------- objets : picto néon ---------- */
+#hud #hSlot{border:0;background:none;isolation:isolate}
+#hud #hSlot:before,#hud #hSlot:after{content:"";position:absolute;z-index:-1;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+#hud #hSlot:before{inset:0;background:linear-gradient(135deg,#00e5ff,#ff2bd6)}#hud #hSlot:after{inset:1.5px;background:radial-gradient(circle,rgba(0,229,255,.12),rgba(4,8,24,.88) 70%)}
+#hud #hSlot.has{box-shadow:none}#hud #hSlot.has:before{background:linear-gradient(135deg,#fff,#ff2bd6);animation:pulse 1s infinite}
+#hud #hSlot svg{width:40px;height:40px;filter:drop-shadow(0 0 3px rgba(0,229,255,.9)) drop-shadow(0 0 7px rgba(255,43,214,.6))}
+.bit u.fx{text-decoration:none;font:600 9.5px/1.2 Rajdhani,sans-serif;color:#3cff9a;text-align:center;padding:0 4px}
+#hud.tunnel #hSpd{top:max(4px,env(safe-area-inset-top));bottom:auto;transform:translateX(-50%) scale(.62);transform-origin:top center}
 </style>
 </head>
 <body>
@@ -438,7 +471,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section id="pause" class="screen" hidden><div class="panel"><h2>PAUSE</h2><p class="sub">Neon Striker</p><div class="btns"><button class="cta" id="resB">REPRENDRE</button><button class="ghost" id="restartB">RECOMMENCER</button><button class="ghost" id="quitB">MENU</button></div></div></section>
-<section id="results" class="screen" hidden><div class="panel"><h2 id="resT">VICTOIRE</h2><p class="sub" id="resSub"></p><table class="res"><tbody id="resBody"></tbody></table><div class="gain" id="resGain" hidden></div><div class="btns"><button class="cta" id="againB">REJOUER</button><button class="ghost" id="resGar">GARAGE</button><button class="ghost" id="resMenu">MENU</button></div></div></section>
+<section id="results" class="screen" hidden><div class="rbox"><div class="rcol"><div class="rhead"><h2 id="resT">VICTOIRE</h2><p class="sub" id="resSub"></p></div><table class="res"><tbody id="resBody"></tbody></table></div><div class="rcol2"><div class="gain" id="resGain" hidden></div><div class="btns"><button class="cta" id="againB">REJOUER</button><div class="b2"><button class="ghost" id="resGar">GARAGE</button><button class="ghost" id="resMenu">MENU</button></div></div></div></div></section><div id="glitch"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>window.addEventListener('error',e=>{const l=document.getElementById('ldTxt');if(l)l.textContent='Erreur : '+(e.message||'chargement');});</script>
