@@ -165,6 +165,13 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #hud #hSlot svg{width:40px;height:40px;filter:drop-shadow(0 0 3px rgba(0,229,255,.9)) drop-shadow(0 0 7px rgba(255,43,214,.6))}
 .bit u.fx{text-decoration:none;font:600 9.5px/1.2 Rajdhani,sans-serif;color:#3cff9a;text-align:center;padding:0 4px}
 #hud.tunnel #hSpd{top:max(4px,env(safe-area-inset-top));bottom:auto;transform:translateX(-50%) scale(.62);transform-origin:top center}
+
+.armode{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(2,3,10,.6)}
+.amb{width:min(560px,92vw);display:flex;flex-direction:column;gap:10px;padding:16px;background:linear-gradient(160deg,rgba(6,10,30,.96),rgba(6,8,24,.9));border:1px solid rgba(0,229,255,.35);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.amh{display:flex;justify-content:space-between;align-items:center;font:800 13px Orbitron,sans-serif;letter-spacing:.3em;color:#7ff3ff}.amx{background:none;border:0;color:#9fb0d0;font-size:18px;padding:4px 8px}
+.amc{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 14px;color:#fff;background:linear-gradient(90deg,rgba(0,229,255,.14),rgba(255,255,255,.03));border:1px solid rgba(0,229,255,.4);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.amc b{font:900 16px Orbitron,sans-serif;letter-spacing:.08em}.amc small{font:500 13px/1.3 Rajdhani,sans-serif;color:#c8d3f0}
+.amc.pr{background:linear-gradient(90deg,rgba(43,140,255,.22),rgba(255,43,60,.18));border-color:rgba(255,255,255,.35)}.amc:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -229,7 +236,7 @@ requestAnimationFrame(f)})();
     <img class="mlogo" src="logo.png" alt="Neon Striker">
     <div class="nav">
       <button class="nb main" id="goRace">COURSE<small id="mTrk">Néo-léman · 3 tours</small></button>
-      <button class="nb" id="goArena">ARÈNE<small>Combat · 3 min</small></button>
+      <button class="nb" id="goArena">ARÈNE<small>Survie · Prison</small></button>
       <button class="nb" id="goTunnel">TUNNEL<small id="mTun">Survie · distance</small></button>
       <button class="nb" id="goOnline">EN LIGNE<small>Avec tes amis</small></button>
       <button class="nb" id="goGarage">GARAGE<small id="mModel">Falcon</small></button>
@@ -237,6 +244,9 @@ requestAnimationFrame(f)})();
       <button class="nb" id="goOpt">OPTIONS<small id="mDiff">Normal</small></button>
     </div>
   </div>
+  <div class="armode" id="arMode" hidden><div class="amb"><div class="amh">MODE D’ARÈNE<button class="amx" id="amX" aria-label="Fermer">✕</button></div>
+  <button class="amc" id="amSurv"><b>DERNIER SURVIVANT</b><small>Chacun pour soi · armes · 4 points de blindage · le dernier en vie gagne</small></button>
+  <button class="amc pr" id="amPris"><b>CHASSEURS &amp; PRISONNIERS</b><small>Bleus contre rouges · sans armes · dans ta moitié tu attrapes les intrus au contact, chez l’ennemi tu es la proie · fonce sur la prison adverse pour libérer tes alliés</small></button></div></div>
   <div class="foot">Bande-son par Jeff · réglages dans Options</div>
   <div class="rec" id="rec"></div><button class="shopb" id="goBout"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></button>
 </section>
