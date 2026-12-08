@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -1524,8 +1524,14 @@ function pilObj(k){if(HOL.pl[k])return HOL.pl[k];const g=pilGeo(k);if(!g)return 
   for(const[r0,r1,op]of[[.36,.39,.9],[.46,.47,.5],[.56,.565,.3]]){const rg=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));rg.position.y=.005;o.add(rg)}
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,2.1,32,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uC:{value:new THREE.Color(c)}},vertexShader:'varying float vY;void main(){vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 uC;varying float vY;void main(){vec3 o=uC*.1*(1.-smoothstep(-1.05,1.05,vY));gl_FragColor=vec4(o,max(o.r,max(o.g,o.b)));}'}));beam.position.y=1.05;o.add(beam);
   o.userData={mat,lm,hull};HOL.scene.add(o);return HOL.pl[k]=o}
-function shipObj(){const m=opt.model;if(!SHIPGEO[m])return null;const acc0=ACC[opt.color]&&ACC[opt.color]!=='rainbow'&&ACC[opt.color]!=='pulsar'?ACC[opt.color]:MODELS[m].glow,hc=/^#f{6}$/i.test(acc0)?PILOTS[curPil()].c[0]:acc0,key=m+hc;
-  if(HOL.shipKey!==key){if(HOL.ship)HOL.scene.remove(HOL.ship);const g=new THREE.Group();g.add(holoSolid(SHIPGEO[m].g,hc,.03,78));
+let CHG=null;function customHoloGeo(){if(!custom)return null;const k=[custom.src.uuid,custom.rot,custom.flip,custom.sc,custom.dy].join('|');if(CHG&&CHG.k===k)return CHG.g;
+  const w=customModel();w.updateMatrixWorld(true);const parts=[];w.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position){let gg=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();const ng=new THREE.BufferGeometry();ng.setAttribute('position',gg.attributes.position.clone());ng.applyMatrix4(o.matrixWorld);parts.push(ng);gg.dispose()}});
+  if(!parts.length)return null;let g=mergeGeometries(parts,false);parts.forEach(x=>x.dispose());if(!g)return null;
+  const n0=g.attributes.position.count;if(n0>600000){const st=Math.ceil(n0/3/200000),a=g.attributes.position.array,o=[];for(let t=0;t<n0/3;t+=st)for(let j=0;j<9;j++)o.push(a[t*9+j]);g.dispose();g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3))}
+  g=mergeVertices(g,1e-4);g.computeVertexNormals();g.computeBoundingBox();let b=g.boundingBox;const sc=4.9/Math.max(b.max.z-b.min.z,.001);g.scale(sc,sc,sc);g.computeBoundingBox();b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y-.35,-(b.min.z+b.max.z)/2);g.computeBoundingSphere();
+  if(CHG)CHG.g.dispose();CHG={k,g};return g}
+function shipObj(){const m=opt.model,isC=m===CI&&!!custom,SGg=isC?customHoloGeo():SHIPGEO[m]&&SHIPGEO[m].g;if(!SGg)return null;const acc0=ACC[opt.color]&&ACC[opt.color]!=='rainbow'&&ACC[opt.color]!=='pulsar'?ACC[opt.color]:MODELS[m].glow,hc=/^#f{6}$/i.test(acc0)?PILOTS[curPil()].c[0]:acc0,key=m+hc+(isC?CHG.k:'');
+  if(HOL.shipKey!==key){if(HOL.ship)HOL.scene.remove(HOL.ship);const g=new THREE.Group();g.add(holoSolid(SGg,hc,.03,78));
     for(const[r0,r1,o]of[[2.7,2.8,.7],[3.05,3.09,.4]]){const rg=new THREE.Mesh(new THREE.RingGeometry(r0,r1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:hc,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));rg.position.y=-.55;g.add(rg)}
     HOL.scene.add(g);HOL.ship=g;HOL.shipKey=key}return HOL.ship}
 function holPass(el,obj,setCam){const r=el.getBoundingClientRect();if(r.width<8||r.height<8||r.bottom<0||r.top>innerHeight)return;for(const c of HOL.scene.children)c.visible=c===obj;setCam(r.width/r.height);const y=innerHeight-r.bottom;HOL.r.setViewport(r.left,y,r.width,r.height);HOL.r.setScissor(r.left,y,r.width,r.height);HOL.r.render(HOL.scene,HOL.cam)}
