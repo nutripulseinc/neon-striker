@@ -266,6 +266,20 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #jumpB.off{opacity:.28;filter:grayscale(1)}
 .rec{transition:opacity .35s,transform .35s}.rec.fade{opacity:0;transform:translateY(6px)}.rec .rk{display:block}.rec .rp{display:block;font:600 12px/1.3 Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9fdcff}.rec .rp em{font-style:normal;color:#fff;text-shadow:0 0 8px #00e5ff}.rec small{display:block;opacity:.75;font-size:11px;letter-spacing:.1em;margin-top:2px}
 .onick{width:min(260px,52vw);background:rgba(4,12,26,.8);border:1px solid rgba(0,229,255,.55);color:#fff;font:700 15px Orbitron,sans-serif;letter-spacing:.1em;padding:8px 12px;text-transform:uppercase;outline:none;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}.onick:focus{border-color:#ff2bd6;box-shadow:0 0 14px rgba(255,43,214,.5)}
+
+.rkme{display:flex;align-items:baseline;gap:12px;padding:8px 12px;margin-bottom:8px;background:linear-gradient(90deg,rgba(255,43,214,.22),rgba(0,229,255,.08));border:1px solid rgba(255,43,214,.5);font:600 13px Rajdhani,sans-serif;color:#dfe7ff;letter-spacing:.12em}.rkme b{font:800 20px Orbitron,sans-serif;color:#fff;text-shadow:0 0 10px #ff2bd6}.rkme u{text-decoration:none;margin-left:auto;font:700 14px Orbitron,sans-serif;color:#7ff3ff}
+.rr{grid-template-columns:30px 1fr auto auto}.rr .rx{font:600 12px Rajdhani,sans-serif;color:#8fa3c8;letter-spacing:.06em}
+.rr.top1 b,.rr.top2 b,.rr.top3 b{color:#fff}.rr.top1{box-shadow:inset 0 0 18px rgba(0,240,255,.18)}
+.orow.juke{grid-column:1/-1}.jbh{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.jbc{display:flex;flex-direction:column;gap:4px}.jbc small{font:700 10px Orbitron,sans-serif;letter-spacing:.2em;color:#7ff3ff}.jbc img{height:40px;width:auto;filter:drop-shadow(0 0 6px rgba(0,229,255,.7)) drop-shadow(0 0 14px rgba(255,43,214,.35))}.jbh .hint{flex:1;min-width:200px;margin:0}
+.jbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.jbr{display:flex;align-items:center;gap:10px;padding:6px 8px;background:rgba(255,255,255,.03);border-left:2px solid rgba(0,229,255,.3)}
+.jbr.play{background:linear-gradient(90deg,rgba(0,229,255,.18),rgba(255,43,214,.1));border-left-color:#ff2bd6}
+.jbp{width:34px;height:34px;flex:none;border:1px solid rgba(0,229,255,.6);background:rgba(0,229,255,.08);clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));position:relative}
+.jbp:after{content:'';position:absolute;left:12px;top:9px;border-left:12px solid #7ff3ff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.jbr.play .jbp:after{left:10px;top:10px;width:4px;height:14px;border:0;border-left:4px solid #fff;border-right:4px solid #fff;box-sizing:content-box;width:4px}
+.jbn{flex:1;min-width:0}.jbn b{display:block;font:700 13px Orbitron,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jbn small{font:600 11px Rajdhani,sans-serif;color:#8fa3c8;letter-spacing:.08em}
+.jbt{flex:none;font:700 9px Orbitron,sans-serif;letter-spacing:.1em;padding:6px 8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#8fa3c8}.jbt.on{border-color:#3dffb0;color:#3dffb0;background:rgba(61,255,176,.08)}.jbt.fix{color:#b99bff;border-color:rgba(185,155,255,.4)}
+.jbr.play .jbn b{animation:jbg 1.2s ease-in-out infinite}@keyframes jbg{50%{text-shadow:0 0 10px #00e5ff}}
 </style>
 </head>
 <body>
@@ -344,7 +358,7 @@ requestAnimationFrame(f)})();
 <div class="armode" id="arMode" hidden><div class="amb"><div class="amh">MODE D’ARÈNE<button class="amx" id="amX" aria-label="Fermer">✕</button></div>
   <button class="amc" id="amSurv"><b>DERNIER SURVIVANT</b><small>Chacun pour soi · armes · 4 points de blindage · le dernier en vie gagne</small></button>
   <button class="amc pr" id="amPris"><b>CHASSEURS &amp; PRISONNIERS</b><small>Bleus contre rouges · sans armes · chaque capture au contact = 1 point · la première équipe à 3 points gagne · fonce sur la prison adverse pour libérer tes alliés</small></button></div></div>
-  <div class="foot">Bande-son par Jeff · réglages dans Options</div>
+  <div class="foot">Bande-son par WaRTeK · réglages dans Options</div>
   <div class="mhud" id="mHud"><div class="mh-h"><span>HANGAR · PRÊT AU DÉPART</span><i></i></div><div class="mh-b"><div class="mh-ship" id="mhShip"></div><div class="mh-pil" id="mhPil"></div></div>
   <div class="mh-f"><div><small>VAISSEAU</small><b id="mhShipN">—</b></div><div><small>PILOTE</small><b id="mhPilN">KAEL</b></div></div></div><div class="rec" id="rec"></div><button class="qbtn" id="goQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
 </section>
@@ -590,7 +604,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 <section id="rank" class="screen" hidden>
   <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>CLASSEMENT MONDIAL</h2></div>
   <div class="rkb"><div class="rkl"><div class="rkh">TA VITRINE</div><div class="vit" id="rkVit"></div><label class="rkn">PSEUDO <input id="rkNick" maxlength="12" autocomplete="off"></label></div>
-  <div class="rkr"><div class="rktabs" id="rkTabs"><button data-t="world" class="on">TOP MONDIAL</button><button data-t="rec">RECORDS</button></div><div class="rktr" id="rkTr" hidden></div><div class="rkl2" id="rkList"></div></div></div></section>
+  <div class="rkr"><div class="rktabs" id="rkTabs"><button data-t="world" class="on">TOP MONDIAL</button><button data-t="rec">RECORDS</button><button data-t="arena">ARÈNE</button><button data-t="tunnel">TUNNEL</button></div><div class="rktr" id="rkTr" hidden></div><div class="rkl2" id="rkList"></div></div></div></section>
 <section id="results" class="screen" hidden><div class="rbox"><div class="rcol"><div class="rhead"><h2 id="resT">VICTOIRE</h2><p class="sub" id="resSub"></p></div><table class="res"><tbody id="resBody"></tbody></table></div><div class="rcol2"><div class="tro" id="resTro" hidden><canvas id="troC"></canvas><div><b id="troN"></b><small id="troS"></small></div></div><div class="gain" id="resGain" hidden></div><div class="btns"><button class="cta" id="againB">REJOUER</button><div class="b2"><button class="ghost" id="resGar">GARAGE</button><button class="ghost" id="resMenu">MENU</button></div></div></div></div></section><div id="glitch"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
