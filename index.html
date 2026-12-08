@@ -336,12 +336,14 @@ requestAnimationFrame(f)})();
       <button class="nb" id="goOpt">OPTIONS<small id="mDiff">Normal</small></button>
     </div>
   </div>
-  <div class="armode" id="arMode" hidden><div class="amb"><div class="amh">MODE D’ARÈNE<button class="amx" id="amX" aria-label="Fermer">✕</button></div>
+  <div class="armode" id="quitBox" hidden><div class="amb" style="width:min(420px,90vw);align-items:center;text-align:center"><div class="amh" style="width:100%;justify-content:center">QUITTER NEON STRIKER ?</div><div style="display:flex;gap:10px;margin-top:6px"><button class="ghost" id="quitNo">ANNULER</button><button class="cta" id="quitYes">QUITTER</button></div></div></div>
+<div id="bye" hidden><b>À BIENTÔT, PILOTE</b><small>Glisse l’appli vers le haut pour la fermer · touche pour revenir</small></div>
+<div class="armode" id="arMode" hidden><div class="amb"><div class="amh">MODE D’ARÈNE<button class="amx" id="amX" aria-label="Fermer">✕</button></div>
   <button class="amc" id="amSurv"><b>DERNIER SURVIVANT</b><small>Chacun pour soi · armes · 4 points de blindage · le dernier en vie gagne</small></button>
   <button class="amc pr" id="amPris"><b>CHASSEURS &amp; PRISONNIERS</b><small>Bleus contre rouges · sans armes · chaque capture au contact = 1 point · la première équipe à 3 points gagne · fonce sur la prison adverse pour libérer tes alliés</small></button></div></div>
   <div class="foot">Bande-son par Jeff · réglages dans Options</div>
   <div class="mhud" id="mHud"><div class="mh-h"><span>HANGAR · PRÊT AU DÉPART</span><i></i></div><div class="mh-b"><div class="mh-ship" id="mhShip"></div><div class="mh-pil" id="mhPil"></div></div>
-  <div class="mh-f"><div><small>VAISSEAU</small><b id="mhShipN">—</b></div><div><small>PILOTE</small><b id="mhPilN">KAEL</b></div></div></div><div class="rec" id="rec"></div><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
+  <div class="mh-f"><div><small>VAISSEAU</small><b id="mhShipN">—</b></div><div><small>PILOTE</small><b id="mhPilN">KAEL</b></div></div></div><div class="rec" id="rec"></div><button class="qbtn" id="goQuit" aria-label="Quitter"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button class="shopb" id="goBout"><span class="sbi"><svg viewBox="0 0 48 48"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 3l18 10v22L24 45 6 35V13z" fill="none" stroke="url(#sbg)" stroke-width="2.4"/><path d="M24 12l9 6-9 18-9-18z" fill="rgba(0,240,255,.18)" stroke="#bff9ff" stroke-width="1.8"/><path d="M15 18h18M24 12v24" stroke="#bff9ff" stroke-width="1" opacity=".7"/></svg></span><span class="sbt"><span class="sbk">BOUTIQUE</span><span class="sbc" id="mCr">0 ◈</span></span></button>
 </section>
 
 <style>
@@ -620,6 +622,11 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #gDesc{font-size:13px!important;margin:6px 0!important;color:#9fb0d0}
 /* pilots perk */
 .plc .pfx{font:600 clamp(8.5px,1.8vh,11px)/1.15 Rajdhani,sans-serif;font-style:normal;color:#9ff0c4;text-align:center;margin-top:2px}
+
+.qbtn{position:absolute;top:max(18px,env(safe-area-inset-top));right:calc(max(22px,env(safe-area-inset-right)) + 210px);width:46px;height:46px;display:grid;place-items:center;color:#ff8ff0;background:rgba(6,12,34,.85);border:1px solid rgba(255,43,214,.45);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));filter:drop-shadow(0 0 6px rgba(255,43,214,.5))}
+#bye{position:fixed;inset:0;z-index:80;background:#02030a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}#bye b{font:800 22px Orbitron,sans-serif;letter-spacing:.2em;background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;color:transparent}#bye small{font:600 14px Rajdhani,sans-serif;color:#7f9ab8}
+.tcards .tc{display:flex!important;flex-direction:column;align-items:flex-start}.tcards .tc .tm{margin-top:auto!important;padding-top:6px}
+#hud.hyper::after{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(0,229,255,0) 0deg 3.5deg,rgba(127,243,255,.2) 4deg 4.6deg,rgba(0,0,0,0) 5deg 8deg)!important}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
