@@ -118,6 +118,20 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 .bit.pk{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;text-align:left}
 .bit.pk .pkt{display:flex;flex-direction:column;gap:4px;min-width:0}.bit.pk .pkt b{font:900 13px Orbitron,sans-serif;letter-spacing:.08em;min-height:0;justify-content:flex-start}.bit.pk .pkt small{color:#9fb0d0;font:400 11px/1.3 Rajdhani,sans-serif;white-space:normal}.bit.pk .pkt em{position:static;font:800 12px Orbitron,sans-serif;color:#ffd02b;opacity:1}
 .bit.pk{border-left:3px solid var(--pc,#00e5ff)}.bit.deal{border:1px solid #ffd02b;background:linear-gradient(90deg,rgba(255,208,43,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 20px rgba(255,208,43,.15)}.bit.deal .pkt b{color:#ffd02b}.bit.deal s{color:#9aa3b8;margin-right:6px}
+
+.bh{grid-column:1/-1;font:800 10px Orbitron,sans-serif;letter-spacing:.3em;color:#7ff3ff;padding:6px 2px 0;border-top:1px solid rgba(0,229,255,.15)}
+.bedit{display:flex;flex-direction:column;gap:7px;padding:8px 6px;border-top:1px solid rgba(0,229,255,.2)}
+.cer{display:flex;align-items:center;gap:10px}.cer>span{width:92px;flex:0 0 92px;font:700 10px Orbitron,sans-serif;letter-spacing:.14em;color:#9fb0d0}
+.cer input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);outline:0}
+.cer input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #05060e;box-shadow:0 0 10px #00e5ff}
+#ce_sw{width:30px;height:22px;flex:0 0 30px;border:1px solid rgba(255,255,255,.3)}
+.cer .seg{display:flex;gap:4px;flex:1}.cer .seg button,.cer .tg{flex:1;padding:6px 2px;font:700 9.5px Orbitron,sans-serif;letter-spacing:.05em;color:#9fb0d0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.cer .seg button.on,.cer .tg.on{color:#05060e;background:#00e5ff;border-color:#00e5ff}.cer .tg{flex:0 0 auto;padding:6px 10px}.h2w{flex:1;display:flex}.h2w[hidden]{display:none}
+#bout .bgrid{min-height:120px}
+
+#bout .btabs,#bout .bact,#bout .bedit{flex:0 0 auto}#bout .bgrid{flex:1 1 auto;min-height:0}
+#bout .bpanel:has(.bedit:not([hidden])) .bgrid{flex:0 0 auto;max-height:118px}
+@media (max-height:480px){.bedit{gap:3px;padding:5px 4px}.cer{gap:8px}.cer>span{width:78px;flex-basis:78px;font-size:9px}.cer input[type=range]{height:9px}.cer input[type=range]::-webkit-slider-thumb{width:18px;height:18px}.cer .seg button,.cer .tg{padding:4px 2px;font-size:8.5px}#bout .bpanel:has(.bedit:not([hidden])) .bgrid{max-height:84px}.bact{padding-top:5px}#bBuy{padding:8px 10px}.bsel small{display:none}}
 </style>
 </head>
 <body>
@@ -320,6 +334,13 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
   <div class="bpanel">
     <div class="btabs" id="bTabs"><button data-t="paint" class="on">PEINTURE</button><button data-t="pat">MOTIF</button><button data-t="mod">MODULES</button><button data-t="neon">NÉON</button><button data-t="flame">RÉACTEUR</button><button data-t="pack">PACKS</button><button data-t="crate">CAISSE</button></div>
     <div class="bgrid" id="bGrid"></div>
+    <div class="bedit" id="bEdit" hidden>
+      <div class="cer"><span>TEINTE</span><input type="range" id="ce_h" min="0" max="360"><i id="ce_sw"></i></div>
+      <div class="cer"><span>SATURATION</span><input type="range" id="ce_s" min="0" max="100"></div>
+      <div class="cer"><span>LUMIÈRE</span><input type="range" id="ce_l" min="8" max="92"></div>
+      <div class="cer"><span>FINITION</span><div class="seg" id="ce_f"><button data-f="0">MAT</button><button data-f="1">SATINÉ</button><button data-f="2">BRILLANT</button><button data-f="3">MÉTAL</button><button data-f="4">CHROME</button></div></div>
+      <div class="cer"><span>DÉGRADÉ</span><button class="tg" id="ce_g">2 COULEURS</button><div id="ce_h2w" class="h2w"><input type="range" id="ce_h2" min="0" max="360"></div></div>
+    </div>
     <div class="bact"><div class="bsel"><b id="bName"></b><small id="bInfo"></small></div><button class="cta" id="bBuy">ÉQUIPER</button></div>
   </div>
   <div class="breveal" id="bReveal" hidden><div class="rv"><div class="rvt" id="bRvT">…</div><div class="rvn" id="bRvN">?</div><div class="rvp" id="bRvP"></div><div class="rvb"><button class="ghost" id="bRvNo">PLUS TARD</button><button class="cta" id="bRvOk">ÉQUIPER</button></div></div></div>
