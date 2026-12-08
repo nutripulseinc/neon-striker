@@ -209,6 +209,10 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 .tc .tm{display:flex;align-items:center;gap:6px;margin-top:4px;min-height:40px;width:100%}.tc .tm canvas{width:40px;height:40px;flex:0 0 auto}
 .tc .tm em{font:700 12px Rajdhani,sans-serif;font-style:normal;color:#9fb0d0}.tc .tm em.m1{font:800 13px Orbitron,sans-serif;color:#00f0ff;text-shadow:0 0 8px #00f0ff}.tc .tm em.m2{font:800 13px Orbitron,sans-serif;color:#b99bff}.tc .tm em.m3{font:800 13px Orbitron,sans-serif;color:#3dffb0}
 .tc.lock{opacity:.55;filter:grayscale(.7)}.tc.lock svg{filter:none;opacity:.5}.tc .tm em.lk{color:#ffb0c8;font-size:11px;line-height:1.15}
+
+.hvec{display:flex;align-items:center;gap:6px;margin-top:5px}.hvec i{width:14px;height:14px;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:linear-gradient(135deg,#fff,#00e5ff);box-shadow:0 0 8px #00e5ff}
+.hvec b{font:800 16px Orbitron,sans-serif;color:#bff9ff;text-shadow:0 0 8px #00e5ff}.hvec small{font:700 9px Orbitron,sans-serif;letter-spacing:.18em;color:#7ff3ff;opacity:.8}
+.hvec.pop b{animation:vpop .25s ease-out}@keyframes vpop{0%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -492,7 +496,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 </style>
 <section id="hud" class="screen" hidden>
   <div id="hPos" class="hp"><b>6</b><i>E</i><small>/ 6</small></div>
-  <div id="hLap" class="vf"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
+  <div id="hLap" class="vf"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="hvec" id="hVecW"><i></i><b id="hVec">0</b><small>VECTORS</small></div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
   <ol id="hBoard" class="hp"></ol>
   <div id="tiltInd" hidden><i></i></div><div id="hSlot" class="hp"></div><div id="hIname"></div>
   <div id="hMapW"><div class="vf" id="hMapF"><canvas id="hMap"></canvas></div><button id="pauseB" class="vf" aria-label="Pause"><span>II</span></button></div>
