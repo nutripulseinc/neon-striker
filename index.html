@@ -91,6 +91,33 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 @keyframes nflick{0%{opacity:.2}12%{opacity:1}22%{opacity:.35}34%{opacity:1}48%{opacity:.6}58%,100%{opacity:1}}
 #hud #hLap{top:92px}
 .btabs button{font-size:10.5px;letter-spacing:.06em;padding:9px 2px}
+
+/* ---------- cadres vectoriels néon ---------- */
+#hud .vf{position:absolute;isolation:isolate;background:none;border:0;box-shadow:none}
+#hud .vf:before,#hud .vf:after{content:"";position:absolute;z-index:-1;pointer-events:none;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#hud .vf:before{inset:0;background:linear-gradient(135deg,#7ff3ff,#00e5ff 40%,#9b4dff 75%,#ff2bd6)}
+#hud .vf:after{inset:1.5px;background:linear-gradient(#ff2bd6,#ff2bd6) right 10px top 7px/18px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left 7px bottom 8px/2px 12px no-repeat,repeating-linear-gradient(0deg,rgba(0,229,255,.045) 0 1px,transparent 1px 4px),linear-gradient(160deg,rgba(4,10,30,.86),rgba(4,8,24,.62))}
+#hud #hLap{padding:9px 18px 11px 14px;min-width:150px}
+#hud #hLap:before{left:0;top:0;width:auto;height:auto;box-shadow:none}
+#hud #hMapF{position:relative;padding:3px}
+#hud #hMapF canvas{display:block;background:repeating-linear-gradient(0deg,rgba(0,229,255,.05) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,rgba(0,229,255,.05) 0 1px,transparent 1px 12px);border:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+#hud #pauseB{position:relative;width:46px;height:46px;color:#bff6ff;padding:0}#hud #pauseB span{font:900 15px Orbitron,sans-serif;letter-spacing:.1em;text-shadow:0 0 8px #00e5ff}
+#hud #pauseB:before,#hud #pauseB:after{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+/* ---------- compteur réacteur ---------- */
+#hud #hSpd{width:230px;height:135px}
+#hud #spdC{position:absolute;inset:0;width:100%;height:100%}
+#hud #hSpd .n{bottom:30px;font:italic 800 36px/1 Orbitron,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 2px #fff,0 0 8px #00e5ff,0 0 20px rgba(0,229,255,.7)}
+#hud #hSpd .n .z{color:rgba(127,243,255,.16);text-shadow:none}
+#hud #hSpd .u{bottom:14px;font:700 10px/1 Orbitron,sans-serif;letter-spacing:.45em;color:#7ff3ff}
+#hud #hSpd .od{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:800 9px/1 Orbitron,sans-serif;letter-spacing:.5em;color:#fff;text-shadow:0 0 8px #ff2bd6,0 0 16px #ff2bd6;opacity:0;transition:opacity .2s}
+#hud #hSpd.over .od{opacity:1;animation:pulse .35s infinite}
+/* ---------- boutique+ ---------- */
+.btabs{overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.btabs::-webkit-scrollbar{display:none}.btabs button{flex:0 0 auto;min-width:84px;padding:9px 8px}
+.bcol{margin-left:14px;font:700 11px Orbitron,sans-serif;letter-spacing:.18em;color:#7ff3ff;opacity:.85}
+.bit .sl{position:absolute;top:5px;left:7px;font:700 8px Orbitron,sans-serif;letter-spacing:.1em;color:#7ff3ff;opacity:.8;font-style:normal}
+.bit.pk{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;text-align:left}
+.bit.pk .pkt{display:flex;flex-direction:column;gap:4px;min-width:0}.bit.pk .pkt b{font:900 13px Orbitron,sans-serif;letter-spacing:.08em;min-height:0;justify-content:flex-start}.bit.pk .pkt small{color:#9fb0d0;font:400 11px/1.3 Rajdhani,sans-serif;white-space:normal}.bit.pk .pkt em{position:static;font:800 12px Orbitron,sans-serif;color:#ffd02b;opacity:1}
+.bit.pk{border-left:3px solid var(--pc,#00e5ff)}.bit.deal{border:1px solid #ffd02b;background:linear-gradient(90deg,rgba(255,208,43,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 20px rgba(255,208,43,.15)}.bit.deal .pkt b{color:#ffd02b}.bit.deal s{color:#9aa3b8;margin-right:6px}
 </style>
 </head>
 <body>
@@ -270,7 +297,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
  #hud #hSpd{bottom:226px;transform:translateX(-50%) scale(.8);transform-origin:center bottom}}
 </style>
 <style>
-#hud.tunnel #hPos,#hud.tunnel #hLap,#hud.tunnel #hBoard,#hud.tunnel #hMap,#hud.tunnel #jumpB{display:none!important}
+#hud.tunnel #hPos,#hud.tunnel #hLap,#hud.tunnel #hBoard,#hud.tunnel #hMap,#hud.tunnel #hMapF,#hud.tunnel #jumpB{display:none!important}
 #tHud{position:absolute;left:max(14px,env(safe-area-inset-left));top:12px;padding:8px 14px 8px 12px;border-left:4px solid var(--or);background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #tHud .tD b{font:900 44px/.95 Orbitron,sans-serif;text-shadow:0 0 16px rgba(0,229,255,.6);font-variant-numeric:tabular-nums}#tHud .tD i{font:700 18px Orbitron,sans-serif;font-style:normal;color:var(--or);margin-left:6px}
 #tHud .tS{font:600 13px Rajdhani,sans-serif;color:var(--mut);letter-spacing:.1em;margin-top:2px}#tHud .tL{font-size:26px;color:#ff2bd6;text-shadow:0 0 10px #ff2bd6;letter-spacing:.1em;margin-top:2px}
@@ -289,9 +316,9 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 @media (orientation:portrait){.shopL{top:auto!important;bottom:14px;max-height:56%;right:max(22px,env(safe-area-inset-right))}}
 </style>
 <section id="bout" class="screen" hidden>
-  <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>BOUTIQUE</h2><div class="crb" id="bCr">0 ◈</div></div>
+  <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>BOUTIQUE</h2><span class="bcol" id="bCol"></span><div class="crb" id="bCr">0 ◈</div></div>
   <div class="bpanel">
-    <div class="btabs" id="bTabs"><button data-t="paint" class="on">PEINTURE</button><button data-t="pat">MOTIF</button><button data-t="neon">NÉON</button><button data-t="flame">RÉACTEUR</button><button data-t="crate">CAISSE</button></div>
+    <div class="btabs" id="bTabs"><button data-t="paint" class="on">PEINTURE</button><button data-t="pat">MOTIF</button><button data-t="mod">MODULES</button><button data-t="neon">NÉON</button><button data-t="flame">RÉACTEUR</button><button data-t="pack">PACKS</button><button data-t="crate">CAISSE</button></div>
     <div class="bgrid" id="bGrid"></div>
     <div class="bact"><div class="bsel"><b id="bName"></b><small id="bInfo"></small></div><button class="cta" id="bBuy">ÉQUIPER</button></div>
   </div>
@@ -364,11 +391,11 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 </style>
 <section id="hud" class="screen" hidden>
   <div id="hPos" class="hp"><b>6</b><i>E</i><small>/ 6</small></div>
-  <div id="hLap" class="hp"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
+  <div id="hLap" class="vf"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
   <ol id="hBoard" class="hp"></ol>
   <div id="tiltInd" hidden><i></i></div><div id="hSlot" class="hp"></div><div id="hIname"></div>
-  <div id="hMapW"><canvas id="hMap" class="hp"></canvas><button id="pauseB" class="hp" aria-label="Pause">II</button></div>
-  <div id="hSpd"><svg viewBox="0 0 200 112"><path d="M18 104 A82 82 0 0 1 182 104" fill="none" stroke="rgba(120,200,255,.15)" stroke-width="10"/><path id="spdArc" d="M18 104 A82 82 0 0 1 182 104" fill="none" stroke="#00e5ff" stroke-width="10" stroke-dasharray="258" style="filter:drop-shadow(0 0 6px #00e5ff)" stroke-dashoffset="258"/><path id="bstArc" d="M30 104 A70 70 0 0 1 170 104" fill="none" stroke="#ff2bd6" stroke-width="3" stroke-dasharray="220" stroke-dashoffset="220"/></svg><div class="n" id="hKmh">0</div><div class="u" id="hUnit">KM/H</div></div>
+  <div id="hMapW"><div class="vf" id="hMapF"><canvas id="hMap"></canvas></div><button id="pauseB" class="vf" aria-label="Pause"><span>II</span></button></div>
+  <div id="hSpd"><canvas id="spdC" width="460" height="270"></canvas><div class="n" id="hKmh">0</div><div class="u" id="hUnit">KM/H</div><div class="od" id="hOd">OVERDRIVE</div></div>
   <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div id="hMsg"></div><div id="tHud" hidden><div class="tD"><b id="tDist">0</b><i>M</i></div><div class="tS">RECORD <span id="tBest">0</span> M</div><div class="tL" id="tLives">♥♥♥</div></div><div id="fps" hidden></div>
   <div id="wrong" hidden>MAUVAIS SENS</div>
