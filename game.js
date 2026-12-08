@@ -230,7 +230,7 @@ function buildVectors(){VEC.list.length=0;VEC.im=null;if(ARENA)return;
 const _vo=new THREE.Object3D(),_vq=new THREE.Quaternion();
 function updVectors(dt,now){if(!VEC.im||!player)return;const lapNow=player.lap|0;if(lapNow!==VEC.lap){VEC.lap=lapNow;for(const v of VEC.list){v.t=0;v.f=0}}
   const live=state==='race'&&!player.fin&&!(player.dead>0)&&!ARENA&&!TUN.on,mag=(hasMod(player,'mag2')?3.6:hasMod(player,'mag1')?2.2:1)*(1+(pilFx().mag||0)),dbl=hasMod(player,'vx2')?2:1,spin=now*.004;VEC.strT-=dt;if(VEC.strT<=0)VEC.str=0;
-  VEC.list.forEach((v,i)=>{if(v.t===1){_vo.scale.setScalar(0)}else{if(v.f>0){v.f+=dt*5;v.p.lerp(player.pos,Math.min(1,v.f*v.f));_vo.position.copy(v.p);_vo.scale.setScalar(Math.max(.01,1-v.f*.6));if(v.f>=1){v.t=1;VEC.n+=dbl;hypAdd(.022);VEC.str++;VEC.strT=1.2;playS('vec',.38,0,1+Math.min(VEC.str,10)*.05,.1);$('hVec').textContent=VEC.n;$('hVecW').classList.remove('pop');void $('hVecW').offsetWidth;$('hVecW').classList.add('pop')}}
+  VEC.list.forEach((v,i)=>{if(v.t===1){_vo.scale.setScalar(0)}else{if(v.f>0){v.f+=dt*5;v.p.lerp(player.pos,Math.min(1,v.f*v.f));_vo.position.copy(v.p);_vo.scale.setScalar(Math.max(.01,1-v.f*.6));if(v.f>=1){v.t=1;VEC.n+=dbl;hypAdd(.022);VEC.str++;VEC.strT=1.2;playS('vec7',.38,0,1+Math.min(VEC.str,10)*.05,.1);$('hVec').textContent=VEC.n;$('hVecW').classList.remove('pop');void $('hVecW').offsetWidth;$('hVecW').classList.add('pop')}}
     else{worldAt(v.s,v.lat,1.3+Math.sin(spin*1.3+i*.6)*.15,_vo.position);frame(v.s,F1);orientAt(v.s,spin+i*.35,_vo.quaternion);_vo.scale.setScalar(1);v.p.copy(_vo.position);
       if(live){let d=ws(v.s-player.s);if(d>L/2)d-=L;if(Math.abs(d)<2.6*mag&&Math.abs(v.lat-player.lat)<1.9*mag&&Math.abs(player.h||0)<4)v.f=.001}}}
     _vo.updateMatrix();VEC.im.setMatrixAt(i,_vo.matrix)});VEC.im.instanceMatrix.needsUpdate=true}
@@ -1155,7 +1155,7 @@ const tSm={v:0,t:0};addEventListener('keydown',e=>{if(e.code==='KeyH'||e.code===
 function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=opt.tilt?tiltV:0;if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;let tr=0;for(const v of steerPtr.values())tr+=v;tr=clamp(tr,-1,1);{const n=performance.now(),dt=Math.min(.05,(n-(tSm.t||n))/1000);tSm.t=n;if(tr===0||Math.sign(tr)!==Math.sign(tSm.v))tSm.v=tr===0?0:tr*.25;else tSm.v+=(tr-tSm.v)*(1-Math.exp(-(opt.assist?5:12)*dt));s+=tSm.v}return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake),jump:jumpQ}}
 
 // ================= AUDIO =================
-const SB={},SFXN=['vec','boom','boom_s','boost','emp','impact','laser','mine','pass','pick','plasma','rocket','scrape','shield','tick','cnt','go','fin','ui','hop','hitfx','catch','free'],SRAW={};
+const SB={},SFXN=['vec7','boom','boom_s','boost','emp','impact','laser','mine','pass','pick7','plasma','rocket','scrape','shield','tick7','cnt7','go7','fin','ui7','hop','hitfx','catch','free','rch7'],SRAW={};
 for(const n of SFXN)fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{SRAW[n]=b;decS()}).catch(()=>{});
 function decS(){if(!AC)return;for(const n in SRAW){const b=SRAW[n];delete SRAW[n];AC.decodeAudioData(b).then(buf=>{SB[n]=buf;}).catch(()=>{})}}
 let voices=0;function playS(n,vol=1,pan=0,rate=1,rev=.25,t=AC.currentTime){const b=SB[n];if(!b)return false;if(voices>=(opt.aLite?10:24))return false;voices++;const s=AC.createBufferSource();s.onended=()=>{voices--};if(opt.aLite)rev*=.6;s.buffer=b;s.playbackRate.value=rate*(.96+Math.random()*.08);const d=out(pan,rev,vol);s.connect(d);s.start(t);return s}
@@ -1176,9 +1176,10 @@ function osc(t,dur,type,f0,f1,vol,dst,att=.004){const o=AC.createOscillator(),g=
 function noise(dur,freq,type,vol,bus=sfxBus,t=AC.currentTime){nz(t,dur,type,freq,freq,1,vol,bus,.002)}
 function tone(f0,f1,dur,type,vol,delay=0,bus=sfxBus,t0){osc((t0??AC.currentTime)+delay,dur,type,f0,f1,vol,bus,.003)}
 function panOf(p){if(!p)return 0;const r=new V3().setFromMatrixColumn(camera.matrixWorld,0),d=p.clone().sub(camera.position);const l=d.length()||1;return clamp(d.dot(r)/l*1.3,-1,1)}
-const SMAP={fire:['rocket',.85,1,.12],gun:['laser',.5,1,.04],drop:['mine',.8,1,.1],shield:['shield',.75,1,.12],turbo:['boost',.85,1,.1],zap:['emp',.95,1,.15],pick:['pick',.6,1,.08],roll:['tick',.35,1,0],obst:['hitfx',.95,1,.12],catch:['catch',.9,1,.1],free:['free',.85,1,.15],wall:['scrape',.7,1,.08],slip:['plasma',.7,1,.1],count:['cnt',.75,1,.06],go:['go',.85,1,.12],finish:['fin',.85,1,.15],ui:['ui',.5,1,0],hop:['hop',.6,1,.06]};
+const SMAP={fire:['rocket',.85,1,.12],gun:['laser',.5,1,.04],drop:['mine',.8,1,.1],shield:['shield',.75,1,.12],turbo:['boost',.85,1,.1],zap:['emp',.95,1,.15],pick:['pick7',.5,1,.1],roll:['tick7',.3,1,0],obst:['hitfx',.95,1,.12],catch:['catch',.9,1,.1],free:['free',.85,1,.15],wall:['scrape',.7,1,.08],slip:['plasma',.7,1,.1],count:['cnt7',.62,1,.1],go:['go7',.75,1,.15],finish:['fin',.85,1,.15],ui:['ui7',.38,1,.06],hop:['hop',.6,1,.06]};
 function sfx(k,v=1,pan=0){if(!AC||v<=.02)return;const t=AC.currentTime;try{
   if(k==='boom'&&SB.boom){playS(v>.55?'boom':'boom_s',Math.min(1.1,v*1.1),pan,1,.18);return}
+  if(k==='recharge'&&SB.rch7){playS('rch7',.16,0,.85+Math.min(1,v)*.5,.03);return}
   if(k==='pass'&&SB.pass){playS('pass',v*.9,pan,1,.05);return}
   const m=SMAP[k];if(m&&SB[m[0]]){playS(m[0],m[1]*v,pan,m[2],m[3]);return}
   switch(k){
