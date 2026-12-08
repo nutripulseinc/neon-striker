@@ -1212,10 +1212,8 @@ let engT=0;function updEngine(){if(!eng)return;if(opt.aLite){const n=performance
 // soundtrack: Jeff's track, baked as a seamless 114-bar loop (138 BPM)
 const LOOP_LEN=198.260875,MUSV=.55;let track='loading',musicData=null,musicSrc=null;
 fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{musicData=b;tryMusic()}).catch(()=>{track='fail'});
-let introData=null,introDone=false;fetch('intro.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{introData=b;tryMusic()}).catch(()=>{introData='x';tryMusic()});
-function tryMusic(){if(!AC||!musicData||!introData)return;const d=musicData;musicData=null;AC.decodeAudioData(d).then(buf=>{const ch=buf.getChannelData(0);let off=0;while(off<ch.length&&Math.abs(ch[off])<1e-7)off++;const ls=off/buf.sampleRate;
-  musicSrc=AC.createBufferSource();musicSrc.buffer=buf;musicSrc.loop=true;musicSrc.loopStart=ls;musicSrc.loopEnd=Math.min(buf.duration,ls+LOOP_LEN);const go=(delay)=>{const fg=AC.createGain();musicSrc.connect(fg);fg.connect(musBus);const t0=AC.currentTime+delay;fg.gain.setValueAtTime(0,AC.currentTime);fg.gain.setValueAtTime(0,t0);fg.gain.linearRampToValueAtTime(1,t0+3.5);musicSrc.start(t0,ls);track='ok'};
-    const id=introData;introData='x';if(id&&id!=='x'&&!introDone){introDone=true;AC.decodeAudioData(id).then(ib=>{const s2=AC.createBufferSource(),g2=AC.createGain();s2.buffer=ib;g2.gain.value=.95;s2.connect(g2);g2.connect(master);s2.start(AC.currentTime+.05);go(Math.max(.5,ib.duration-2.2))}).catch(()=>go(.05))}else go(.05)}).catch(()=>{track='fail'})}
+function tryMusic(){if(!AC||!musicData)return;const d=musicData;musicData=null;AC.decodeAudioData(d).then(buf=>{const ch=buf.getChannelData(0);let off=0;while(off<ch.length&&Math.abs(ch[off])<1e-7)off++;const ls=off/buf.sampleRate;
+  musicSrc=AC.createBufferSource();musicSrc.buffer=buf;musicSrc.loop=true;musicSrc.loopStart=ls;musicSrc.loopEnd=Math.min(buf.duration,ls+LOOP_LEN);musicSrc.connect(musBus);musicSrc.start(AC.currentTime+.05,ls);track='ok'}).catch(()=>{track='fail'})}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 // fallback: procedural electro loop if the track can't load
 const mus={next:0,step:0,bpm:160,bar:0};const BASS=[45,45,57,45,48,48,60,48,43,43,55,43,50,50,52,55];const LEAD=[69,72,76,72,69,72,79,76,67,71,74,71,74,76,79,81];
