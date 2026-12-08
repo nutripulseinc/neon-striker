@@ -627,6 +627,13 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #bye{position:fixed;inset:0;z-index:80;background:#02030a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}#bye b{font:800 22px Orbitron,sans-serif;letter-spacing:.2em;background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;color:transparent}#bye small{font:600 14px Rajdhani,sans-serif;color:#7f9ab8}
 .tcards .tc{display:flex!important;flex-direction:column;align-items:flex-start}.tcards .tc .tm{margin-top:auto!important;padding-top:6px}
 #hud.hyper::after{background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(0,229,255,0) 0deg 3.5deg,rgba(127,243,255,.2) 4deg 4.6deg,rgba(0,0,0,0) 5deg 8deg)!important}
+
+#hypB{width:84px!important;height:84px!important;position:relative;background:radial-gradient(circle,rgba(4,10,24,.92) 58%,transparent 60%),conic-gradient(#00f0ff 0 calc(var(--hv,0)*100%),rgba(255,255,255,.08) 0)!important;border:0!important;color:#bff9ff;font-size:12px!important}
+#hypB::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 32.8%,#02040c 32.8% 33.6%,transparent 33.6% 66.2%,#02040c 66.2% 67%,transparent 67% 99.2%,#02040c 99.2%);pointer-events:none}
+#hypB::after{content:attr(data-n);position:absolute;right:6px;top:4px;font:900 13px Orbitron,sans-serif;color:#ff8ff0;text-shadow:0 0 6px #ff2bd6}
+#hypB:not(.off){box-shadow:0 0 22px rgba(0,229,255,.75)!important;animation:hypPulse 1.2s ease-in-out infinite}@keyframes hypPulse{50%{box-shadow:0 0 34px rgba(255,43,214,.8)}}
+#hypB.off{opacity:.75!important}
+.hyp i{height:10px!important}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
