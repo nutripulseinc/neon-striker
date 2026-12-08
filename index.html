@@ -248,6 +248,16 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 .mh-pil,.plc .pimg{perspective:700px}.mh-pil .p3d,.plc .pimg .p3d{animation:p3spin var(--d,9s) linear infinite,holoFlick 6s infinite}
 @keyframes p3spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 .mh-pil img#x{display:none}
+
+.hyp{margin-top:5px}.hyp span{display:block;font:800 8px Orbitron,sans-serif;letter-spacing:.24em;color:#7ff3ff;margin-bottom:3px}
+.hyp div{display:flex;gap:3px}.hyp i{position:relative;flex:1;height:7px;background:rgba(255,255,255,.08);transform:skewX(-22deg);overflow:hidden}
+.hyp i::after{content:'';position:absolute;inset:0;width:calc(var(--f,0)*100%);background:linear-gradient(90deg,#00e5ff,#ff2bd6)}.hyp i.full{box-shadow:0 0 8px #00e5ff}
+.hyp.near span{color:#fff;text-shadow:0 0 6px #ff2bd6}.hyp.near span::after{content:' · FRÔLEMENT';color:#ff8ff0}
+#hypB{width:70px;height:70px;border-radius:50%;font:900 11px Orbitron,sans-serif;letter-spacing:.06em;background:radial-gradient(circle,rgba(0,229,255,.45),rgba(255,43,214,.3));border-color:#7ff3ff;box-shadow:0 0 18px rgba(0,229,255,.6);grid-column:1;transition:opacity .2s}
+#hypB.off{opacity:.35;box-shadow:none}#hypB.rdy{animation:hypRdy .5s}@keyframes hypRdy{0%{transform:scale(1.25);box-shadow:0 0 30px #fff}100%{transform:scale(1)}}
+#hud.hyper::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(0,229,255,.0) 0deg 4deg,rgba(0,229,255,.10) 4.5deg 5deg,rgba(0,0,0,0) 5.5deg 9deg);-webkit-mask:radial-gradient(circle at 50% 55%,transparent 32%,#000 70%);mask:radial-gradient(circle at 50% 55%,transparent 32%,#000 70%);animation:hypLines .25s linear infinite}
+@keyframes hypLines{to{transform:rotate(3deg)}}
+.pflat{height:100%;max-width:100%;object-fit:contain;animation:holoFlick 6s infinite,holoFloat 4.5s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -533,7 +543,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 </style>
 <section id="hud" class="screen" hidden>
   <div id="hPos" class="hp"><b>6</b><i>E</i><small>/ 6</small></div>
-  <div id="hLap" class="vf"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="hvec" id="hVecW"><i></i><b id="hVec">0</b><small>VECTORS</small></div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
+  <div id="hLap" class="vf"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="hvec" id="hVecW"><i></i><b id="hVec">0</b><small>VECTORS</small></div><div class="hyp" id="hypW"><span>HYPER SPEED</span><div><i></i><i></i><i></i></div></div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
   <ol id="hBoard" class="hp"></ol>
   <div id="tiltInd" hidden><i></i></div><div id="hSlot" class="hp"></div><div id="hIname"></div>
   <div id="hMapW"><div class="vf" id="hMapF"><canvas id="hMap"></canvas></div><button id="pauseB" class="vf" aria-label="Pause"><span>II</span></button></div>
@@ -542,7 +552,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
   <div id="hMsg"></div><div id="tHud" hidden><div class="tD"><b id="tDist">0</b><i>M</i></div><div class="tS">RECORD <span id="tBest">0</span> M</div><div class="tL" id="tLives">♥♥♥</div></div><div id="fps" hidden></div>
   <div id="wrong" hidden>MAUVAIS SENS</div>
   <div id="lp"><div class="pad st" id="leftB"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad st" id="rightB"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
-  <div id="rp"><button class="pad" id="jumpB" data-k="jump">SAUT</button><button class="pad" id="fireB" data-k="fire">FEU</button><button class="pad" id="brakeB" data-k="brake">FREIN</button></div>
+  <div id="rp"><button class="pad" id="jumpB" data-k="jump">SAUT</button><button class="pad" id="fireB" data-k="fire">FEU</button><button class="pad" id="brakeB" data-k="brake">FREIN</button><button class="pad off" id="hypB">HYPER</button></div>
 </section>
 <div id="flash"></div>
 
