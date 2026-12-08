@@ -78,6 +78,19 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #hud #lights i.g{background:linear-gradient(180deg,#b9fbff,#00e5ff);box-shadow:0 0 14px #00e5ff,0 0 30px rgba(0,229,255,.6)}
 #hud #hMap{background:linear-gradient(#00e5ff,#00e5ff) left top/14px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left top/2px 14px no-repeat,linear-gradient(#ff2bd6,#ff2bd6) right bottom/14px 2px no-repeat,linear-gradient(#ff2bd6,#ff2bd6) right bottom/2px 14px no-repeat,repeating-linear-gradient(0deg,rgba(0,229,255,.05) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,rgba(0,229,255,.05) 0 1px,transparent 1px 12px),radial-gradient(circle,rgba(0,229,255,.1),rgba(6,10,30,.78) 72%);border:1px solid rgba(0,229,255,.22)}
 #hud #pauseB{background:linear-gradient(135deg,rgba(6,10,30,.88),rgba(6,10,30,.6));border:1px solid rgba(0,229,255,.35);color:#bff6ff;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+
+/* position : enseigne néon */
+#hud #hPos.np{background:none;border:0;box-shadow:none;clip-path:none;padding:0 10px 0 6px;gap:2px;align-items:flex-start}
+#hud #hPos.np:before{display:none}
+#hud #hPos.np b{font:500 64px/1 Orbitron,sans-serif;font-style:normal;background:none;color:#fff;-webkit-text-fill-color:#fff;filter:none;-webkit-text-stroke:0;letter-spacing:-.02em;text-shadow:0 0 2px #fff,0 0 6px var(--nc),0 0 14px var(--nc),0 0 28px var(--nc),0 0 48px var(--nc2)}
+#hud #hPos.np i{font:500 20px/1 Orbitron,sans-serif;font-style:normal;margin-top:8px;color:#fff;text-shadow:0 0 2px #fff,0 0 6px #ff2bd6,0 0 14px #ff2bd6,0 0 26px #ff2bd6}
+#hud #hPos.np small{align-self:flex-end;margin:0 0 9px 4px;font:400 18px/1 Orbitron,sans-serif;color:rgba(190,240,255,.85);text-shadow:0 0 6px rgba(0,229,255,.8)}
+#hud #hPos.np:after{content:"";position:absolute;left:4px;right:6px;bottom:-6px;height:2px;background:linear-gradient(90deg,var(--nc),transparent);box-shadow:0 0 8px var(--nc)}
+#hud #hPos.p1{--nc:#ffc61a;--nc2:#ff7a1a}#hud #hPos.p2{--nc:#00e5ff;--nc2:#0077ff}#hud #hPos.p4{--nc:#ff2bd6;--nc2:#9b4dff}
+#hud #hPos.fl b{animation:nflick .7s steps(1,end)}
+@keyframes nflick{0%{opacity:.2}12%{opacity:1}22%{opacity:.35}34%{opacity:1}48%{opacity:.6}58%,100%{opacity:1}}
+#hud #hLap{top:92px}
+.btabs button{font-size:10.5px;letter-spacing:.06em;padding:9px 2px}
 </style>
 </head>
 <body>
@@ -278,7 +291,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 <section id="bout" class="screen" hidden>
   <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>BOUTIQUE</h2><div class="crb" id="bCr">0 ◈</div></div>
   <div class="bpanel">
-    <div class="btabs" id="bTabs"><button data-t="paint" class="on">PEINTURES</button><button data-t="neon">NÉONS</button><button data-t="crate">CAISSE ?</button></div>
+    <div class="btabs" id="bTabs"><button data-t="paint" class="on">PEINTURE</button><button data-t="pat">MOTIF</button><button data-t="neon">NÉON</button><button data-t="flame">RÉACTEUR</button><button data-t="crate">CAISSE</button></div>
     <div class="bgrid" id="bGrid"></div>
     <div class="bact"><div class="bsel"><b id="bName"></b><small id="bInfo"></small></div><button class="cta" id="bBuy">ÉQUIPER</button></div>
   </div>
