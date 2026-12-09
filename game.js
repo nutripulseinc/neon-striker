@@ -15,12 +15,13 @@ const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const wrapA=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
 const TAU=Math.PI*2,tick=()=>new Promise(r=>setTimeout(r,0));
 let store={};try{store=JSON.parse(localStorage.getItem('rrneon')||'{}')}catch(e){}
+if(!store.ci17){if(store.model===10)store.model=17;if(store.own)store.own=store.own.filter(m=>m!==10);if(store.cfg&&store.cfg.model===10)store.cfg.model=17;store.ci17=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}
 const save=()=>{try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}};
 const coarse=matchMedia('(pointer:coarse)').matches;let pauseDrawn=0;if(coarse)document.documentElement.classList.add('coarse');
 const CFG_DEF={diff:1,laps:3,rivals:5,battle:3,aspd:1,aim:1,q:4,bloom:2,shadow:coarse?0:1,aLite:coarse?1:0,assist:1,vig:1,ca:1,fps30:0,showFps:0,vMaster:80,vMus:22,vSfx:40,vEng:20,tilt:0,tiltAmp:1,tiltInv:0,sens:100,btn:1,lefty:0,vib:1,cam:1,fov:1,shake:1,map:1,board:1,unit:0};
 if(store.cfg&&!store.musFix){if(store.cfg.vMus>25)store.cfg.vMus=22;store.musFix=1}
 if(store.model===6&&!store.m7)store.model=7;store.m7=1;if(store.model===7&&!store.m10)store.model=10;store.m10=1;if(!store.own)store.own=[0,...(store.model>0&&store.model<7?[store.model]:[])];
-const opt={color:Math.min(store.color??5,16),model:Math.min(store.model??0,10),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
+const opt={color:Math.min(store.color??5,16),model:Math.min(store.model??0,17),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
 const COLORS=[['#e8173c','#00e5ff'],['#1d5cff','#ff2bd6'],['#eef2f8','#00e5ff'],['#ffc61a','#ff2bd6'],['#14c47a','#b6ff3c'],['#8b2dff','#00e5ff']];
 const AINAMES=['Vortex','Nyx','Kaida','Blitz','Orion'];
 const MODELS=[{n:'Cygnus-7',d:'Le chasseur de référence : précis, nerveux, polyvalent.',spd:1.0,acc:1.05,turn:1.02,arm:1.0,glow:'#ff8a3c'},
@@ -32,8 +33,17 @@ const MODELS=[{n:'Cygnus-7',d:'Le chasseur de référence : précis, nerveux, po
   {n:'NS-03 Prototype',d:'Le dernier prototype de l’écurie : rapide, nerveux et bien protégé.',spd:1.06,acc:1.04,turn:1.05,arm:.95,glow:'#ff3fa8'},
   {n:'Aether Ray',d:'RARE · Raie spatiale aux ailes vivantes : la plus agile de la flotte.',spd:1.07,acc:1.06,turn:1.12,arm:.85,glow:'#ff9a3c',rare:1},
   {n:'Shadowhawk',d:'RARE · Croiseur de reconnaissance furtif : vitesse de pointe redoutable.',spd:1.1,acc:1.02,turn:1.03,arm:.95,glow:'#4df0ff',rare:1},
-  {n:'Twin Ion Spearhawk',d:'RARE · Double réacteur ionique : accélération brutale et gros blindage.',spd:1.08,acc:1.12,turn:1.0,arm:1.1,glow:'#ffd02b',rare:1}];
-const BASEN=10,CI=10,PRICE=[0,500,900,1300,1800,2400,3200,4800,6000,7500];
+  {n:'Twin Ion Spearhawk',d:'RARE · Double réacteur ionique : accélération brutale et gros blindage.',spd:1.08,acc:1.12,turn:1.0,arm:1.1,glow:'#ffd02b',rare:1},
+  {n:'Phantom Starfighter',d:'RARE · Chasseur fantôme : furtif, vif et précis en courbe.',spd:1.08,acc:1.04,turn:1.08,arm:.9,glow:'#9b8cff',rare:1},
+  {n:'WaRTeK Bolt',d:'RARE · La capsule de course de WaRTeK : ligne droite foudroyante, peu de blindage.',spd:1.11,acc:1.0,turn:1.0,arm:.85,glow:'#ff3b3b',rare:1},
+  {n:'Neon Skyblade',d:'RARE · Turbines latérales géantes : poussée monstre et coque solide.',spd:1.06,acc:1.12,turn:1.02,arm:1.15,glow:'#3cf0ff',rare:1},
+  {n:'Neon Fleetwing',d:'RARE · Ailes de chasse effilées : le plus joueur en virage.',spd:1.08,acc:1.06,turn:1.1,arm:.95,glow:'#c86bff',rare:1},
+  {n:'Neon Starfighter',d:'RARE · Delta de combat triple réacteur : rapide et équilibré.',spd:1.1,acc:1.08,turn:1.06,arm:1.05,glow:'#b07cff',rare:1},
+  {n:'Cyber Ship 01',d:'LÉGENDAIRE · Châssis cyber expérimental : tout est poussé au maximum.',spd:1.13,acc:1.12,turn:1.1,arm:1.1,glow:'#ff7a1a',rare:1,leg:1},
+  {n:'WaRTeK Silver Spear',d:'LÉGENDAIRE · La lance d’argent de WaRTeK : le vaisseau ultime.',spd:1.16,acc:1.12,turn:1.12,arm:1.05,glow:'#7dffb4',rare:1,leg:1}];
+const BASEN=17,CI=17,PRICE=[0,500,900,1300,1800,2400,3200,4800,6000,7500,5200,5800,6500,7200,8000,15000,25000];
+function legReq(m){const M=MODELS[m];if(!M||!M.leg)return{ok:true,t:''};const all=new Set();for(const v of Object.values(store.pb||{}))for(const k of Object.keys(v||{}))all.add(k);for(const k of Object.keys(store.badges||{}))all.add(k);
+  if(m===15){const n=all.size;return{ok:n>=8||DEV(),t:`Obtiens 8 badges différents (${Math.min(n,8)}/8)`}}const a=all.has('nightmare'),b=all.has('alltracks');return{ok:(a&&b)||DEV(),t:`Badges « Cauchemar vaincu » ${a?'✓':'✗'} et « Maître des circuits » ${b?'✓':'✗'}`}}
 const ACC=[null,'#00e5ff','#ff2bd6','#b6ff3c','#ffc61a','#ffffff','#ff2b3c','#ff7a1a','#9b4dff','#2bffb0','#2b5cff','#ff7ad9','rainbow','#f5ff2b','#ff5c5c','#a8f4ff','pulsar'];
 const NEON_N=['D’origine','Cyan','Magenta','Lime','Or','Blanc','Rouge alerte','Orange plasma','Violet ultra','Menthe','Bleu électrique','Rose bonbon','Arc-en-ciel','Jaune citron','Corail','Glace','Pulsar'],NEON_P=[150,120,120,120,120,0,120,120,150,150,150,150,800,150,150,180,650];
 const PAINTS=[{id:'custom',n:'SUR MESURE',p:800},{id:'base',n:'Blanc céramique',p:0,col:'#ffffff',k:.95,r:.32,m:.05,glow:.22},{id:'std',n:'Sombre d’origine',p:0},{id:'carbon',n:'Carbone mat',p:150,col:'#2a2e38',k:.95,r:.85,m:.15},{id:'red',n:'Rouge laqué',p:250,col:'#ff1f3d',k:.95,r:.2,m:.15},
@@ -833,16 +843,21 @@ float pattern(vec3 q,float L){float ax=abs(q.x);int P=int(uPat+.5);
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(any(isnan(normal))||any(isinf(normal)))normal=nonPerturbedNormal;')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);totalEmissiveRadiance+=uRim*fr*.35+(uPtU>.5?uPtC*.12:uRim*.55)*patM+diffuseColor.rgb*uPG*.25+(uAn>.5&&uAn<1.5?uRim*(.25+.25*sin(uT*3.5-vOP.z*1.2)):vec3(0.));if(uHolo>0.){float h=fract(fr*1.6+dot(normal,vec3(.35,.5,.2))*.8+(uAn>2.5?uT*.15:0.));vec3 hc=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);totalEmissiveRadiance+=hc*(.12+fr*.9)*uHolo;}}')};
   m.customProgramCacheKey=()=>'shipP';return SMC[key]=m}
-async function loadShips(onp){const dec=(b,T)=>{const s2=atob(b),u=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);return new T(u.buffer)};const TLs=new THREE.TextureLoader();let done=0;
-  await Promise.all(MODELS.slice(0,BASEN).map(async(m,k)=>{try{const j=await(await fetch(`ships/ship${k+1}.json`)).json();const N2=j.n,q=dec(j.pos,Int16Array),nq=dec(j.nor,Int8Array),uq=dec(j.uv,Uint16Array),P2=new Float32Array(N2*3),Nn=new Float32Array(N2*3),U=new Float32Array(N2*2);
+const SHIPP={};let shipLoader=null;
+async function loadShips(onp){const dec=(b,T)=>{const s2=atob(b),u=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);return new T(u.buffer)};const TLs=new THREE.TextureLoader();let done=0;const first=[0,1,2,3,4,5,6,7,8,9];if(opt.model>=10&&opt.model<BASEN)first.push(opt.model);
+  const one=async k=>{try{const j=await(await fetch(`ships/ship${k+1}.json`)).json();const N2=j.n,q=dec(j.pos,Int16Array),nq=dec(j.nor,Int8Array),uq=dec(j.uv,Uint16Array),P2=new Float32Array(N2*3),Nn=new Float32Array(N2*3),U=new Float32Array(N2*2);
     for(let i=0;i<N2;i++){for(let a=0;a<3;a++){P2[i*3+a]=(q[i*3+a]+32768)/65535*(j.mx[a]-j.mn[a])+j.mn[a];Nn[i*3+a]=nq[i*3+a]/127}for(let a=0;a<2;a++)U[i*2+a]=uq[i*2+a]/65535*(j.umax[a]-j.umin[a])+j.umin[a]}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(dec(j.idx,j.i32?Uint32Array:Uint16Array),1));
     g.rotateY(Math.PI/2);g.computeBoundingBox();let b=g.boundingBox;const sc=4.9/(b.max.z-b.min.z);g.scale(sc,sc,sc);g.computeBoundingBox();b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y-.35,-(b.min.z+b.max.z)/2);g.computeBoundingBox();g.computeBoundingSphere();
     const an=renderer.capabilities.getMaxAnisotropy(),tex=f=>TLs.loadAsync(`ships/ship${k+1}_${f}.jpg`).then(t=>{t.flipY=false;t.anisotropy=an;return t});
     const[c,nm,mr,e]=await Promise.all(['c','n','m','e'].map(tex));c.colorSpace=e.colorSpace=THREE.SRGBColorSpace;
     let lo=null;if(j.lidx){lo=new THREE.BufferGeometry();for(const a of['position','normal','uv'])lo.setAttribute(a,g.getAttribute(a));lo.setIndex(new THREE.BufferAttribute(dec(j.lidx,j.i32?Uint32Array:Uint16Array),1));lo.boundingBox=g.boundingBox.clone();lo.boundingSphere=g.boundingSphere.clone();g.userData.lo=lo}
-    SHIPGEO[k]={g,lo,box:g.boundingBox.clone(),tex:{c,nm,mr,e}}}catch(err){console.warn('ship',k,err)}done++;onp(done/BASEN)}))}
-const NZT={0:[[-.77,-.08,-2.3,.17],[.77,-.08,-2.3,.17],[-.2,-.03,-2.45,.145],[.2,-.03,-2.45,.145]],1:[[-.3,.345,-2.45,.17],[.3,.345,-2.45,.17],[-.31,-.06,-2.45,.17],[.31,-.06,-2.45,.17],[-.72,.13,-2.24,.14],[.72,.13,-2.24,.14]],2:[[-.44,.05,-2.39,.14],[.44,.05,-2.39,.14],[-.35,-.2,-2.38,.11],[.35,-.2,-2.38,.11],[-.14,.29,-2.38,.11],[.14,.29,-2.38,.11],[0,0,-2.39,.15]],3:[[-.19,.4,-2.38,.14],[.19,.4,-2.38,.14],[-.42,.11,-2.44,.16],[.42,.11,-2.44,.16],[0,.04,-2.44,.15]],4:[[-.46,.29,-2.29,.14],[.46,.29,-2.29,.14],[0,.4,-2.45,.13],[-.2,.55,-2.13,.12],[.2,.55,-2.13,.12]],5:[[0,.3,-2.42,.14],[-.23,-.04,-2.44,.19],[.23,-.04,-2.44,.19]],6:[[-.57,.29,-2.28,.12],[.57,.29,-2.28,.12],[-.63,-.12,-2.45,.16],[.63,-.12,-2.45,.16]],7:[[-.87,.35,-1.98,.14],[.87,.35,-1.98,.14]],8:[[-.32,.42,-2.32,.2],[.32,.42,-2.32,.2]],9:[[-1.9,.33,-2.42,.3],[1.9,.33,-2.42,.3]]};
+    SHIPGEO[k]={g,lo,box:g.boundingBox.clone(),tex:{c,nm,mr,e}}}catch(err){console.warn('ship',k,err)}};
+  shipLoader=k=>SHIPP[k]||(SHIPP[k]=one(k).then(()=>{try{SHIPGEO[k]&&Object.values(SHIPGEO[k].tex).forEach(t=>renderer.initTexture(t))}catch(e){}}));
+  await Promise.all(first.map(k=>shipLoader(k).then(()=>{done++;onp(done/first.length)})));
+  setTimeout(async()=>{for(let k=10;k<BASEN;k++){await shipLoader(k);await new Promise(r=>setTimeout(r,150))}},4000)}
+function needShip(m){if(m<BASEN&&!SHIPGEO[m]&&shipLoader){$('busy').hidden=false;shipLoader(m).then(()=>{$('busy').hidden=true;if(opt.model===m&&(state==='garage'||state==='shop'||state==='main')){makeCars();resetCars();if(typeof shipView!=='undefined'&&shipView)showOnlyMe();else setCarsVisible(state!=='main')}})}}
+const NZT={10:[[-.3,.38,-2.4,.15],[.3,.38,-2.4,.15]],11:[[0,0,-2.45,.14]],12:[[-1.0,.45,-2.1,.18],[1.0,.45,-2.1,.18]],13:[[-.57,.15,-2.4,.17],[.57,.15,-2.4,.17]],14:[[-.78,.1,-2.35,.16],[0,.12,-2.4,.15],[.78,.1,-2.35,.16]],15:[[-.87,.53,-2.45,.13],[.87,.53,-2.45,.13],[-.73,.19,-2.24,.13],[.73,.19,-2.24,.13]],16:[[0,.04,-2.3,.13]],0:[[-.77,-.08,-2.3,.17],[.77,-.08,-2.3,.17],[-.2,-.03,-2.45,.145],[.2,-.03,-2.45,.145]],1:[[-.3,.345,-2.45,.17],[.3,.345,-2.45,.17],[-.31,-.06,-2.45,.17],[.31,-.06,-2.45,.17],[-.72,.13,-2.24,.14],[.72,.13,-2.24,.14]],2:[[-.44,.05,-2.39,.14],[.44,.05,-2.39,.14],[-.35,-.2,-2.38,.11],[.35,-.2,-2.38,.11],[-.14,.29,-2.38,.11],[.14,.29,-2.38,.11],[0,0,-2.39,.15]],3:[[-.19,.4,-2.38,.14],[.19,.4,-2.38,.14],[-.42,.11,-2.44,.16],[.42,.11,-2.44,.16],[0,.04,-2.44,.15]],4:[[-.46,.29,-2.29,.14],[.46,.29,-2.29,.14],[0,.4,-2.45,.13],[-.2,.55,-2.13,.12],[.2,.55,-2.13,.12]],5:[[0,.3,-2.42,.14],[-.23,-.04,-2.44,.19],[.23,-.04,-2.44,.19]],6:[[-.57,.29,-2.28,.12],[.57,.29,-2.28,.12],[-.63,-.12,-2.45,.16],[.63,-.12,-2.45,.16]],7:[[-.87,.35,-1.98,.14],[.87,.35,-1.98,.14]],8:[[-.32,.42,-2.32,.2],[.32,.42,-2.32,.2]],9:[[-1.9,.33,-2.42,.3],[1.9,.33,-2.42,.3]]};
 const SHIPS=[
   {len:5.0,w:2.0,nose:.22,h:.72,can:[0,.6,.5,.48,.45,1.2],pods:[[.95,-1.4,.38,2.3]],fins:[[0,-2.1,.85]],wing:.85},
   {len:5.8,w:1.7,nose:.12,h:.6,can:[0,.5,.8,.4,.4,1.05],pods:[[0,-2.2,.55,2.1]],fins:[[.6,-2.3,.75],[-.6,-2.3,.75]],wing:1.15},
@@ -1566,9 +1581,9 @@ function recShow(id,first){const tr=TRACKS.find(t=>t.id===id);if(!tr)return;cons
   const el=$('rec');if(!el)return;if(first){el.innerHTML=html;el.classList.remove('fade')}else{el.classList.add('fade');setTimeout(()=>{el.innerHTML=html;el.classList.remove('fade')},380)}REC.cur=id;
   clearTimeout(REC.timer);REC.timer=setTimeout(()=>{if(state!=='main'){REC.timer=null;return}const has=t=>REC.w[t.id]||((store.recs||{})[t.id]||{}).best;let ids=raceTracks.filter(t=>t.id!==REC.cur&&has(t)).map(t=>t.id);if(!ids.length||Math.random()<.2)ids=raceTracks.filter(t=>t.id!==REC.cur).map(t=>t.id);const pool=ids.length?ids:raceTracks.map(t=>t.id);recShow(pool[Math.random()*pool.length|0],false)},first?6500:5500)}
 function toGarage(){state='garage';ui('garage');setCarsVisible(true);renderGarage()}
-function renderGarage(){const m=MODELS[opt.model],own=owned(opt.model),pr=PRICE[opt.model]||0,cr=store.cr||0;$('gName').textContent=(own?'':'🔒 ')+m.n.toUpperCase();$('gDesc').innerHTML=own?esc(m.d):`<b class="lock">🔒 ${crFmt(pr)}</b> · ${esc(m.d)}`;
-  {const b=$('gRace');b.textContent=own?'COURSE':(cr>=pr?`ACHETER · ${crFmt(pr)}`:`IL MANQUE ${crFmt(pr-cr)}`);b.classList.toggle('buy',!own);b.classList.toggle('poor',!own&&cr<pr)}
-  $('gStats').innerHTML=cfgHTML(opt.model);
+function renderGarage(){const m=MODELS[opt.model],own=owned(opt.model),pr=PRICE[opt.model]||0,cr=store.cr||0;$('gName').textContent=(own?'':'🔒 ')+m.n.toUpperCase();const lr=legReq(opt.model);$('gName').classList.toggle('leg',!!m.leg);$('gDesc').innerHTML=own?esc(m.d):`<b class="lock">🔒 ${crFmt(pr)}</b> · ${esc(m.d)}${m.leg?`<br><span class="legr ${lr.ok?'ok':''}">◆ ${esc(lr.t)}</span>`:''}`;
+  {const b=$('gRace');b.textContent=own?'COURSE':!lr.ok?'CONDITION REQUISE':(cr>=pr?`ACHETER · ${crFmt(pr)}`:`IL MANQUE ${crFmt(pr-cr)}`);b.classList.toggle('buy',!own);b.classList.toggle('poor',!own&&(cr<pr||!lr.ok))}
+  $('gStats').innerHTML=(m.leg&&!own?`<div class="legr ${lr.ok?'ok':''}">◆ LÉGENDAIRE · ${esc(lr.t)}${lr.ok?' — débloquable !':''}</div>`:'')+cfgHTML(opt.model);
   $('colors').innerHTML=ACC.map((c,i)=>!neonOwned(i)?'':`<button class="sw${i===opt.color?' sel':''}" data-i="${i}" style="background:radial-gradient(circle,${c==='rainbow'?'#fff':c||m.glow} 0 38%,#0a0d18 42%)${c==='rainbow'?';background-image:conic-gradient(#ff2b3c,#ffc61a,#b6ff3c,#00e5ff,#9b4dff,#ff2bd6,#ff2b3c)':''}" aria-label="${i?'Réacteurs '+i:'Réacteurs d\u2019origine'}"></button>`).join('')}
 function toOptions(){state='options';ui('options');shipView=false;renderOpts();glbUI()}
 function prisonSetup(){$('fireB').hidden=!!PRIS;for(const o of PRIS_OBJ)o.visible=!!PRIS;if(!PRIS)return;PRIS.win=null;PRIS.sc={b:0,r:0};for(const b of boxes){b.t=1e9;b.m.visible=false}
@@ -1842,7 +1857,7 @@ function showResults0(){$('results').classList.toggle('win',!!player&&player.ran
   $('resSub').textContent=`Meilleur tour ${bl?fmt(bl):'—'}${rec}`;
   $('resBody').innerHTML=arr.map(c=>`<tr class="${c.me?'me':''}"><td>${c.rank}</td><td><span style="background:${c.me?'#00e5ff':c.col[0]}"></span>${esc(c.name.toUpperCase())} · ${MODELS[c.model].n}</td><td>${c.fin?(c===win?fmt(c.ftime):'+'+(c.ftime-win.ftime).toFixed(2)):'—'}</td></tr>`).join('')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx('ui');toMain()});
-$('goRace').onclick=()=>{sfx('ui');toTracks()};$('goTunnel').onclick=()=>startTunnel();$('gRace').onclick=()=>{if(owned(opt.model))return startRace();const pr=PRICE[opt.model]||0;if((store.cr||0)<pr){sfx('wall');return}store.cr-=pr;store.own=[...new Set([...(store.own||[0]),opt.model])];store.model=opt.model;save();refreshCr();sfx('pick');renderGarage();msg(MODELS[opt.model].n.toUpperCase()+' DÉBLOQUÉ',1600,false,true)};
+$('goRace').onclick=()=>{sfx('ui');toTracks()};$('goTunnel').onclick=()=>startTunnel();$('gRace').onclick=()=>{if(owned(opt.model))return startRace();const pr=PRICE[opt.model]||0;{const L=legReq(opt.model);if(!L.ok){sfx('wall');msg(L.t,2200,true);return}}if((store.cr||0)<pr){sfx('wall');return}store.cr-=pr;store.own=[...new Set([...(store.own||[0]),opt.model])];store.model=opt.model;save();refreshCr();sfx('pick');renderGarage();msg(MODELS[opt.model].n.toUpperCase()+' DÉBLOQUÉ',1600,false,true)};
 async function ensureWorld(def){if(loadedId===def.id)return;$('busy').hidden=false;await tick();await tick();await loadWorld(def);makeCars();resetCars();setCarsVisible(false);prewarm();$('busy').hidden=true}
 const raceTracks=TRACKS.filter(t=>!t.arena);
 function trackSvg(t){const c=new THREE.CatmullRomCurve3(expandCP(t.cp).map(p=>new V3(...p)),true,'centripetal').getSpacedPoints(90);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of c){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}
@@ -1866,7 +1881,7 @@ $('onTrk').innerHTML=TRACKS.map(t=>`<button data-v="${t.id}">${t.arena?'ARÈNE':
 $('onTrk').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.sel.trk=b.dataset.v;renderLobby();netSend(true)};
 $('onBots').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.sel.bots=+b.dataset.v;renderLobby();netSend(true)};
 $('onGo').onclick=()=>netLaunch();$('goGarage').onclick=()=>{sfx('ui');toGarage()};$('goOpt').onclick=()=>{sfx('ui');toOptions()};
-const reGarage=()=>{if(owned(opt.model))store.model=opt.model;store.color=opt.color;save();makeCars();resetCars();setCarsVisible(true);renderGarage();sfx('ui')};
+const reGarage=()=>{if(owned(opt.model))store.model=opt.model;store.color=opt.color;save();needShip(opt.model);makeCars();resetCars();setCarsVisible(true);renderGarage();sfx('ui')};
 $('gPrev').onclick=()=>{opt.model=(opt.model+NSHIP()-1)%NSHIP();reGarage()};$('gNext').onclick=()=>{opt.model=(opt.model+1)%NSHIP();reGarage()};
 $('colors').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;opt.color=+b.dataset.i;reGarage()};
 const OPTS=[
