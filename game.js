@@ -31,19 +31,23 @@ const MODELS=[{n:'Cygnus-7',d:'Le chasseur de référence : précis, nerveux, po
   {n:'Neon Spacecraft',d:'Le plus massif de la grille. Presque indestructible.',spd:.97,acc:.92,turn:.92,arm:1.5,glow:'#ff2bd6'},
   {n:'Neon Striker',d:'Le plus effilé : vitesse et maniabilité maximales.',spd:1.05,acc:1.0,turn:1.08,arm:.8,glow:'#8fd8ff'},
   {n:'NS-03 Prototype',d:'Le dernier prototype de l’écurie : rapide, nerveux et bien protégé.',spd:1.06,acc:1.04,turn:1.05,arm:.95,glow:'#ff3fa8'},
-  {n:'Aether Ray',d:'RARE · Raie spatiale aux ailes vivantes : la plus agile de la flotte.',spd:1.07,acc:1.06,turn:1.12,arm:.85,glow:'#ff9a3c',rare:1},
-  {n:'Shadowhawk',d:'RARE · Croiseur de reconnaissance furtif : vitesse de pointe redoutable.',spd:1.1,acc:1.02,turn:1.03,arm:.95,glow:'#4df0ff',rare:1},
-  {n:'Twin Ion Spearhawk',d:'RARE · Double réacteur ionique : accélération brutale et gros blindage.',spd:1.08,acc:1.12,turn:1.0,arm:1.1,glow:'#ffd02b',rare:1},
-  {n:'Phantom Starfighter',d:'RARE · Chasseur fantôme : furtif, vif et précis en courbe.',spd:1.08,acc:1.04,turn:1.08,arm:.9,glow:'#9b8cff',rare:1},
-  {n:'WaRTeK Bolt',d:'RARE · La capsule de course de WaRTeK : ligne droite foudroyante, peu de blindage.',spd:1.11,acc:1.0,turn:1.0,arm:.85,glow:'#ff3b3b',rare:1},
-  {n:'Neon Skyblade',d:'RARE · Turbines latérales géantes : poussée monstre et coque solide.',spd:1.06,acc:1.12,turn:1.02,arm:1.15,glow:'#3cf0ff',rare:1},
-  {n:'Neon Fleetwing',d:'RARE · Ailes de chasse effilées : le plus joueur en virage.',spd:1.08,acc:1.06,turn:1.1,arm:.95,glow:'#c86bff',rare:1},
-  {n:'Neon Starfighter',d:'RARE · Delta de combat triple réacteur : rapide et équilibré.',spd:1.1,acc:1.08,turn:1.06,arm:1.05,glow:'#b07cff',rare:1},
-  {n:'Cyber Ship 01',d:'LÉGENDAIRE · Châssis cyber expérimental : tout est poussé au maximum.',spd:1.13,acc:1.12,turn:1.1,arm:1.1,glow:'#ff7a1a',rare:1,leg:1},
-  {n:'WaRTeK Silver Spear',d:'LÉGENDAIRE · La lance d’argent de WaRTeK : le vaisseau ultime.',spd:1.16,acc:1.12,turn:1.12,arm:1.05,glow:'#7dffb4',rare:1,leg:1}];
-const BASEN=17,CI=17,PRICE=[0,500,900,1300,1800,2400,3200,4800,6000,7500,5200,5800,6500,7200,8000,15000,25000];
+  {n:'Aether Ray',d:'Raie spatiale aux ailes vivantes : la plus agile de la flotte.',spd:1.07,acc:1.06,turn:1.12,arm:.85,glow:'#ff9a3c',rare:1},
+  {n:'Shadowhawk',d:'Croiseur de reconnaissance furtif : vitesse de pointe redoutable.',spd:1.11,acc:1.07,turn:1.06,arm:1.0,glow:'#4df0ff',rare:1},
+  {n:'Twin Ion Spearhawk',d:'Double réacteur ionique : accélération brutale et gros blindage.',spd:1.08,acc:1.12,turn:1.0,arm:1.1,glow:'#ffd02b',rare:1},
+  {n:'Phantom Starfighter',d:'Chasseur fantôme : furtif, vif et précis en courbe.',spd:1.1,acc:1.08,turn:1.1,arm:.98,glow:'#9b8cff',rare:1},
+  {n:'WaRTeK Bolt',d:'La capsule de course de WaRTeK : une fusée en ligne droite.',spd:1.15,acc:1.1,turn:1.08,arm:1.0,glow:'#ff3b3b',rare:1,leg:1},
+  {n:'Neon Skyblade',d:'Turbines latérales géantes : poussée monstre et coque solide.',spd:1.06,acc:1.12,turn:1.02,arm:1.15,glow:'#3cf0ff',rare:1},
+  {n:'Neon Fleetwing',d:'Ailes de chasse effilées : le plus joueur en virage.',spd:1.08,acc:1.06,turn:1.1,arm:.95,glow:'#c86bff',rare:1},
+  {n:'Neon Starfighter',d:'Delta de combat triple réacteur : rapide et équilibré.',spd:1.1,acc:1.08,turn:1.06,arm:1.05,glow:'#b07cff',rare:1},
+  {n:'Cyber Ship 01',d:'Châssis cyber expérimental : tout est poussé au maximum.',spd:1.13,acc:1.12,turn:1.1,arm:1.1,glow:'#ff7a1a',rare:1,leg:1},
+  {n:'WaRTeK Silver Spear',d:'La lance d’argent de WaRTeK : le vaisseau ultime.',spd:1.16,acc:1.12,turn:1.12,arm:1.05,glow:'#7dffb4',rare:1,leg:1}];
+const BASEN=17,CI=17,PRICE=[0,0,600,1000,1500,2100,3000,4700,11000,3800,14000,35000,5700,6800,8000,25000,50000];
+const ORDER=[0,1,2,3,4,5,6,9,7,12,13,14,8,10,15,11,16],CLS={0:'C',1:'C',2:'C',3:'C',4:'C',5:'C',6:'B',9:'B',7:'B',12:'B',13:'B',14:'B',8:'A',10:'A',15:'S',11:'S',16:'S'};
+const shipStep=d=>{const L=custom?[...ORDER,CI]:ORDER;let i=L.indexOf(opt.model);if(i<0)i=0;return L[(i+d+L.length)%L.length]};
 function legReq(m){const M=MODELS[m];if(!M||!M.leg)return{ok:true,t:''};const all=new Set();for(const v of Object.values(store.pb||{}))for(const k of Object.keys(v||{}))all.add(k);for(const k of Object.keys(store.badges||{}))all.add(k);
-  if(m===15){const n=all.size;return{ok:n>=8||DEV(),t:`Obtiens 8 badges différents (${Math.min(n,8)}/8)`}}const a=all.has('nightmare'),b=all.has('alltracks');return{ok:(a&&b)||DEV(),t:`Badges « Cauchemar vaincu » ${a?'✓':'✗'} et « Maître des circuits » ${b?'✓':'✗'}`}}
+  const w=store.wins||0,ck=(a,b)=>`${a?'✓':'✗'} ${b}`,need={15:[25],11:[40,'b8'],16:[60,'nm']}[m]||[0];const okW=w>=need[0],okB=need[1]!=='b8'||all.size>=8,okN=need[1]!=='nm'||(all.has('nightmare')&&all.has('alltracks'));
+  const parts=[ck(okW,`${Math.min(w,need[0])}/${need[0]} victoires`)];if(need[1]==='b8')parts.push(ck(okB,`8 badges (${Math.min(all.size,8)}/8)`));if(need[1]==='nm')parts.push(ck(okN,'badges Cauchemar vaincu + Maître des circuits'));
+  return{ok:(okW&&okB&&okN)||DEV(),t:parts.join(' · ')}}
 const ACC=[null,'#00e5ff','#ff2bd6','#b6ff3c','#ffc61a','#ffffff','#ff2b3c','#ff7a1a','#9b4dff','#2bffb0','#2b5cff','#ff7ad9','rainbow','#f5ff2b','#ff5c5c','#a8f4ff','pulsar'];
 const NEON_N=['D’origine','Cyan','Magenta','Lime','Or','Blanc','Rouge alerte','Orange plasma','Violet ultra','Menthe','Bleu électrique','Rose bonbon','Arc-en-ciel','Jaune citron','Corail','Glace','Pulsar'],NEON_P=[150,120,120,120,120,0,120,120,150,150,150,150,800,150,150,180,650];
 const PAINTS=[{id:'custom',n:'SUR MESURE',p:800},{id:'base',n:'Blanc céramique',p:0,col:'#ffffff',k:.95,r:.32,m:.05,glow:.22},{id:'std',n:'Sombre d’origine',p:0},{id:'orig',n:'Texture d’origine',p:0,orig:1},{id:'carbon',n:'Carbone mat',p:150,col:'#2a2e38',k:.95,r:.85,m:.15},{id:'red',n:'Rouge laqué',p:250,col:'#ff1f3d',k:.95,r:.2,m:.15},
@@ -867,7 +871,7 @@ let custom=null;
 const DEV=()=>store.dev===1;
 const neonOwned=i=>DEV()||i===5||(store.neons||[]).includes(i),paintOwned=id=>DEV()||id==='std'||id==='base'||(store.paints||[]).includes(id),patOwned=id=>DEV()||id==='none'||(store.pats||[]).includes(id),modOwned=id=>DEV()||(store.modsOwn||[]).includes(id),patcOwned=id=>DEV()||(PATC.find(c=>(c.id||'auto')===id)||{}).p===0||(store.patcs||[]).includes(id),fsOwned=id=>DEV()||id==='plasma'||(store.fsts||[]).includes(id),hfxOwned=id=>DEV()||id==='dust'||(store.hfxs||[]).includes(id),flameOwned=id=>DEV()||FLAMES.find(f=>f.id===id)?.p===0||(store.flames||[]).includes(id);
 if(!store.neonMig){store.neonMig=1;if(!neonOwned(opt.color)){opt.color=5;store.color=5}save()}
-const NSHIP=()=>custom?BASEN+1:BASEN;const owned=m=>DEV()||m===CI||(store.own||[0]).includes(m);
+const NSHIP=()=>custom?BASEN+1:BASEN;const owned=m=>DEV()||m===CI||m===0||m===1||(store.own||[0]).includes(m);
 function fixModel(){if(!owned(opt.model)){opt.model=owned(store.model)?store.model:0;makeCars();resetCars();setCarsVisible(false)}}
 function addCustomModel(){if(!MODELS[CI])MODELS.push({n:'Importé',d:'Ton propre vaisseau (.glb). Règle son orientation et sa hauteur dans Options › Vaisseau.',spd:1,acc:1,turn:1,arm:1,glow:'#00e5ff'})}
 function customModel(){const inner=custom.src.clone(true);inner.rotation.set(custom.flip?Math.PI:0,custom.rot*Math.PI/2,0,'YXZ');const wrap=new THREE.Group();wrap.add(inner);wrap.updateMatrixWorld(true);
@@ -1581,9 +1585,9 @@ function recShow(id,first){const tr=TRACKS.find(t=>t.id===id);if(!tr)return;cons
   const el=$('rec');if(!el)return;if(first){el.innerHTML=html;el.classList.remove('fade')}else{el.classList.add('fade');setTimeout(()=>{el.innerHTML=html;el.classList.remove('fade')},380)}REC.cur=id;
   clearTimeout(REC.timer);REC.timer=setTimeout(()=>{if(state!=='main'){REC.timer=null;return}const has=t=>REC.w[t.id]||((store.recs||{})[t.id]||{}).best;let ids=raceTracks.filter(t=>t.id!==REC.cur&&has(t)).map(t=>t.id);if(!ids.length||Math.random()<.2)ids=raceTracks.filter(t=>t.id!==REC.cur).map(t=>t.id);const pool=ids.length?ids:raceTracks.map(t=>t.id);recShow(pool[Math.random()*pool.length|0],false)},first?6500:5500)}
 function toGarage(){state='garage';ui('garage');setCarsVisible(true);renderGarage()}
-function renderGarage(){const m=MODELS[opt.model],own=owned(opt.model),pr=PRICE[opt.model]||0,cr=store.cr||0;$('gName').textContent=(own?'':'🔒 ')+m.n.toUpperCase();const lr=legReq(opt.model);$('gName').classList.toggle('leg',!!m.leg);$('gDesc').innerHTML=own?esc(m.d):`<b class="lock">🔒 ${crFmt(pr)}</b> · ${esc(m.d)}${m.leg?`<br><span class="legr ${lr.ok?'ok':''}">◆ ${esc(lr.t)}</span>`:''}`;
+function renderGarage(){const m=MODELS[opt.model],own=owned(opt.model),pr=PRICE[opt.model]||0,cr=store.cr||0;{const c=CLS[opt.model];$('gName').innerHTML=(c?`<i class="cls c${c}">${c}</i>`:'')+(own?'':'🔒 ')+esc(m.n.toUpperCase())}const lr=legReq(opt.model);$('gName').classList.toggle('leg',!!m.leg);$('gDesc').innerHTML=own?esc(m.d):`<b class="lock">🔒 ${crFmt(pr)}</b> · ${esc(m.d)}${m.leg?`<br><span class="legr ${lr.ok?'ok':''}">◆ ${esc(lr.t)}</span>`:''}`;
   {const b=$('gRace');b.textContent=own?'COURSE':!lr.ok?'CONDITION REQUISE':(cr>=pr?`ACHETER · ${crFmt(pr)}`:`IL MANQUE ${crFmt(pr-cr)}`);b.classList.toggle('buy',!own);b.classList.toggle('poor',!own&&(cr<pr||!lr.ok))}
-  $('gStats').innerHTML=(m.leg&&!own?`<div class="legr ${lr.ok?'ok':''}">◆ LÉGENDAIRE · ${esc(lr.t)}${lr.ok?' — débloquable !':''}</div>`:'')+cfgHTML(opt.model);
+  $('gStats').innerHTML=(m.leg&&!own?`<div class="legr ${lr.ok?'ok':''}">◆ CLASSE S · ${esc(lr.t)}${lr.ok?' — débloquable !':''}</div>`:'')+cfgHTML(opt.model);
   $('colors').innerHTML=ACC.map((c,i)=>!neonOwned(i)?'':`<button class="sw${i===opt.color?' sel':''}" data-i="${i}" style="background:radial-gradient(circle,${c==='rainbow'?'#fff':c||m.glow} 0 38%,#0a0d18 42%)${c==='rainbow'?';background-image:conic-gradient(#ff2b3c,#ffc61a,#b6ff3c,#00e5ff,#9b4dff,#ff2bd6,#ff2b3c)':''}" aria-label="${i?'Réacteurs '+i:'Réacteurs d\u2019origine'}"></button>`).join('')}
 function toOptions(){state='options';ui('options');shipView=false;renderOpts();glbUI()}
 function prisonSetup(){$('fireB').hidden=!!PRIS;for(const o of PRIS_OBJ)o.visible=!!PRIS;if(!PRIS)return;PRIS.win=null;PRIS.sc={b:0,r:0};for(const b of boxes){b.t=1e9;b.m.visible=false}
@@ -1844,7 +1848,7 @@ const dayKey=(t=new Date())=>t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(
 function dailyCheck(){const k=dayKey();if(store.day===k)return;const y=new Date();y.setDate(y.getDate()-1);const st=store.day===dayKey(y)?((store.dstreak||0)%7)+1:1,amt=DAYR[st-1];
   $('dayRow').innerHTML=DAYR.map((v,i)=>`<div class="dc${i<st-1?' done':''}${i===st-1?' now':''}"><small>JOUR ${i+1}</small><b>${v}</b><i>◈</i></div>`).join('');$('dayAmt').textContent='+'+crFmt(amt);$('dayBox').hidden=false;
   $('dayOk').onclick=()=>{store.day=k;store.dstreak=st;store.cr=(store.cr||0)+amt;save();refreshCr();$('dayBox').hidden=true;sfx('pick');msg('+'+crFmt(amt)+' · RÉCOMPENSE DU JOUR',1400,false,true);if(st===7)badge('daily7')}}
-function raceBadges(rec,vn){if(!player||ARENA||NET.on)return;if(!player.fin){store.ws=0;save();return}badge('first');const w=player.rank===1;store.ws=w?(store.ws||0)+1:0;store.rc=(store.rc||0)+1;
+function raceBadges(rec,vn){if(!player||ARENA||NET.on)return;if(!player.fin){store.ws=0;save();return}badge('first');const w=player.rank===1;store.ws=w?(store.ws||0)+1:0;if(w)store.wins=(store.wins||0)+1;store.rc=(store.rc||0)+1;
   if(store.rc%10===0){store.freeCr=(store.freeCr||0)+1;setTimeout(()=>msg('CAISSE MYSTÈRE OFFERTE · BOUTIQUE',2200,false,true),1600)}save();
   if(w)badge('win1');if(store.ws>=2)badge('streak2');if(store.ws>=5)badge('streak5');if(rec)badge('record');if(w&&!player.wasHit)badge('clean');if(w&&opt.diff>=3)badge('nightmare');if(vn>=60)badge('vec60');
   const tp=store.tp||{};if(raceTracks.every(t=>tp[t.id]===1))badge('alltracks')}
@@ -1882,7 +1886,7 @@ $('onTrk').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.sel.t
 $('onBots').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.sel.bots=+b.dataset.v;renderLobby();netSend(true)};
 $('onGo').onclick=()=>netLaunch();$('goGarage').onclick=()=>{sfx('ui');toGarage()};$('goOpt').onclick=()=>{sfx('ui');toOptions()};
 const reGarage=()=>{if(owned(opt.model))store.model=opt.model;store.color=opt.color;save();needShip(opt.model);makeCars();resetCars();setCarsVisible(true);renderGarage();sfx('ui')};
-$('gPrev').onclick=()=>{opt.model=(opt.model+NSHIP()-1)%NSHIP();reGarage()};$('gNext').onclick=()=>{opt.model=(opt.model+1)%NSHIP();reGarage()};
+$('gPrev').onclick=()=>{opt.model=shipStep(-1);reGarage()};$('gNext').onclick=()=>{opt.model=shipStep(1);reGarage()};
 $('colors').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;opt.color=+b.dataset.i;reGarage()};
 const OPTS=[
  ['JEU',[['nick','Nom de pilote','txt'],['diff','Difficulté des bots','seg',[[0,'FACILE'],[1,'NORMAL'],[2,'DIFFICILE'],[3,'CAUCHEMAR']],()=>DIFF[opt.diff].h],['laps','Nombre de tours','seg',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]],['rivals','Adversaires (solo)','seg',[[1,'1'],[3,'3'],[5,'5']]],
