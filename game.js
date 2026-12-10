@@ -433,11 +433,11 @@ function buildCity(){
     const cells=[];for(let c=0;c<8;c++)for(let rw=0;rw<4;rw++)cells.push([c*1.5*r,(rw+.5*(c&1))*s3*r,rn(),rn()]);
     for(const[x0,y0,u,v]of cells)for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const x=x0+ox,y=y0+oy;if(x<-r||x>w+r||y<-r||y>h+r)continue;
       if(u>.72){hx(x,y,r*.9);g.fillStyle=C;g.globalAlpha=.05+(u-.72)*.35;g.fill()}
-      g.globalAlpha=1;g.strokeStyle=C;g.shadowColor=C;g.shadowBlur=7;g.lineWidth=2.6;hx(x,y,r*.95);g.stroke();
-      g.shadowBlur=0;g.globalAlpha=.22;g.lineWidth=1;hx(x,y,r*.66);g.stroke();
+      g.globalAlpha=1;g.strokeStyle=C;g.shadowColor=C;g.shadowBlur=4;g.lineWidth=1.5;hx(x,y,r*.96);g.stroke();
+      g.shadowBlur=0;g.globalAlpha=.18;g.lineWidth=.7;hx(x,y,r*.66);g.stroke();
       if(v>.55){g.globalAlpha=.7;g.fillStyle=C;g.fillRect(x-2.5,y-2.5,5,5)}
       if(v<.18){g.globalAlpha=.45;g.lineWidth=1.4;g.beginPath();g.moveTo(x-r*.4,y);g.lineTo(x+r*.4,y);g.stroke()}}
-    g.globalAlpha=1},true);grid.repeat.set(8000/38,8000/(38*443/768));
+    g.globalAlpha=1},true);grid.repeat.set(8000/58,8000/(58*443/768));
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:grid,emissiveMap:grid,emissive:0xffffff,emissiveIntensity:1.2,roughness:.35,metalness:.6}));gm.receiveShadow=false;if(ARENA)gm.position.y=-3;WG.add(gm);
   // buildings: glass towers with procedural, resolution-independent windows
   const bm=bldMat();
@@ -1716,7 +1716,7 @@ function aiPrison(c,dt){const x=xOf(c),z=zOf(c),home=c.team==='b'?1:-1;if(c.jail
   const g=c.goalP,want=Math.atan2(g[0]-x,g[1]-z),err=wrapA(want-c.dh);return{steer:clamp(err*2.6,-1,1),brake:Math.abs(err)>2&&c.spd>25,jump:false}}
 const HYP={v:0,t:0,seg:3};
 function hypAdd(x){if(!player||(state!=='race'&&!TUN.on)||player.fin)return;x*=1+(pilFx().hyp||0);const was=Math.floor(HYP.v*HYP.seg);HYP.v=clamp(HYP.v+x,0,1);if(Math.floor(HYP.v*HYP.seg)>was){sfx('ui');const b=$('hypB');if(b){b.classList.remove('rdy');void b.offsetWidth;b.classList.add('rdy')}}}
-function useHyper(){if(!player||(state!=='race'&&!(TUN.on&&TUN.count<=0&&!TUN.over))||player.fin||player.dead>0||HYP.v<1/HYP.seg-1e-4||HYP.t>0)return;HYP.v-=1/HYP.seg;HYP.t=1.8*(1+(pilFx().hypT||0));player.boostT=Math.max(player.boostT,HYP.t);sfx('turbo');msg('HYPER SPEED',800,true,true);neonHit(player.pos,0x00e5ff,.8);$('hud').classList.add('hyper');shake=Math.max(shake,.2)}
+function useHyper(){if(!player||(state!=='race'&&!(TUN.on&&TUN.count<=0&&!TUN.over))||player.fin||player.dead>0||HYP.v<1/HYP.seg-1e-4||HYP.t>0)return;HYP.v-=1/HYP.seg;HYP.t=1.8*(1+(pilFx().hypT||0));player.boostT=Math.max(player.boostT,HYP.t);sfx('turbo',.38);msg('HYPER SPEED',800,true,true);neonHit(player.pos,0x00e5ff,.8);$('hud').classList.add('hyper');shake=Math.max(shake,.2)}
 function hypTick(dt){if(!player)return;if(HYP.t>0){HYP.t-=dt;player.boostT=Math.max(player.boostT,.12);hitCA=Math.max(hitCA,.9);shake=Math.max(shake,.06);hfxRun(player,dt);if(HYP.t<=0)$('hud').classList.remove('hyper')}
   if(state==='race'&&!player.fin&&!ARENA&&!TUN.on){if(player.spd>BASE*.93&&HYP.t<=0)hypAdd(.03*dt);if(HYP.rk&&player.rank<HYP.rk){hypAdd(.1*(HYP.rk-player.rank));msg('DÉPASSEMENT · +HYPER',700,true,true)}HYP.rk=player.rank;if(HYP.lap!==undefined&&player.lap>HYP.lap&&player.lap>1){if(!HYP.hit){hypAdd(.3);msg('TOUR PROPRE · +HYPER',900,true,true)}HYP.hit=0}HYP.lap=player.lap;for(const o of cars){if(o===player||o.left||o.dead>0)continue;let d=ws(o.s-player.s);if(d>L/2)d-=L;if(Math.abs(d)<7&&Math.abs(o.lat-player.lat)<3.4){HYP.v=clamp(HYP.v+.16*dt*(1+(pilFx().hyp||0)),0,1);if(!HYP.near){HYP.near=1;const w=$('hypW');w&&w.classList.add('near')}break}else if(HYP.near){HYP.near=0}}if(!HYP.near){const w=$('hypW');w&&w.classList.remove('near')}}
   const segs=$('hypW')?$('hypW').querySelectorAll('i'):[];segs.forEach((e,i)=>{const f=clamp(HYP.v*HYP.seg-i,0,1);e.style.setProperty('--f',f.toFixed(3));e.classList.toggle('full',f>=1)});const b=$('hypB');if(b){b.classList.toggle('off',HYP.v<1/HYP.seg-1e-4||HYP.t>0);b.style.setProperty('--hv',HYP.v.toFixed(3));b.classList.toggle('act',HYP.t>0);b.dataset.n=Math.floor(HYP.v*HYP.seg+1e-4)}}
