@@ -27,7 +27,7 @@ if(store.model===6&&!store.m7)store.model=7;store.m7=1;if(store.model===7&&!stor
 const opt={color:Math.min(store.color??5,16),model:Math.min(store.model??0,20),...CFG_DEF,diff:store.diff??1,q:store.q2??4,...(store.mus===0?{vMus:0}:{}),...(store.snd===0?{vMaster:0}:{}),...(store.cfg||{})};
 const COLORS=[['#e8173c','#00e5ff'],['#1d5cff','#ff2bd6'],['#eef2f8','#00e5ff'],['#ffc61a','#ff2bd6'],['#14c47a','#b6ff3c'],['#8b2dff','#00e5ff']];
 const AINAMES=['Vortex','Nyx','Kaida','Blitz','Orion'];
-const MODELS=[{n:'Chitin Scarab',d:'Carapace de scarabée : lente mais solide, parfaite pour débuter.',spd:0.970,acc:0.960,turn:0.960,arm:1.064,glow:'#ffb43a'},
+const MODELS=[{n:'Shivin Scarab',d:'Carapace de scarabée : lente mais solide, parfaite pour débuter.',spd:0.970,acc:0.960,turn:0.960,arm:1.064,glow:'#ffb43a'},
   {n:'Cobalt Lancer',d:'Chasseur d’escadrille humain : simple et fiable.',spd:0.981,acc:0.971,turn:0.990,arm:0.958,glow:'#3c8cff'},
   {n:'Violet Starblade',d:'Lame effilée : nerveuse au démarrage.',spd:0.993,acc:0.981,turn:0.970,arm:0.889,glow:'#c64dff'},
   {n:'Abyssal Manta',d:'Raie des abysses : glisse fluide en virage.',spd:1.004,acc:0.992,turn:1.000,arm:0.955,glow:'#2be0ff'},
@@ -1789,7 +1789,7 @@ const PILOTS=[{fx:{turn:.03,acc:.02,t:'Polyvalent · +3 % tenue · +2 % accélé
  {fx:{mag:.6,hyp:.1,t:'Glyphes · aimant à vectors +60 % · Hyper +10 %'},id:'sylth',n:'AMETHYST',s:'Xéno · scribe améthyste',c:['#b46bff','#e0c4ff'],p:2600,rk:5},
  {fx:{spd:.04,turn:-.02,t:'Prédateur · +4 % vitesse · −2 % tenue'},id:'khraag',n:'MANTIS',s:'Xénomorphe · mante prédatrice',c:['#7dff3a','#d8ffb8'],p:1800,rk:4},
  {fx:{hypT:.4,spd:.05,acc:.05,hyp:.2,t:'Plasma · Hyper +40 % durée · +5 % vitesse · +5 % accél.'},id:'oriel',n:'PLASMA',s:'Énergie pure · être de plasma',c:['#8fd0ff','#e6f4ff'],p:20000,rk:15},
- {fx:{arm:.05,t:'Carapace · +5 % blindage'},id:'chitin',n:'CHITIN-A',s:'Insectoïde · scarabée blindé',c:['#ffb43a','#ffe0a0'],p:0,rk:0},
+ {fx:{arm:.05,t:'Carapace · +5 % blindage'},id:'chitin',n:'SHIVIN',s:'Insectoïde · scarabée blindé',c:['#ffb43a','#ffe0a0'],p:0,rk:0},
  {fx:{arm:.12,spd:.02,t:'Blindé · +12 % blindage · +2 % vitesse'},id:'cyber',n:'CYBER-R12',s:'Robot · unité de combat R12',c:['#2b7dff','#9cc4ff'],p:6500,rk:9},
  {fx:{spd:.04,acc:.04,t:'Réfraction · +4 % vitesse · +4 % accél.'},id:'prism',n:'PRISM-X',s:'Cristallin · entité prismatique',c:['#d06bff','#f0d0ff'],p:5300,rk:8},
  {fx:{spd:.06,acc:.06,turn:.03,t:'Légende · +6 % vitesse · +6 % accél. · +3 % tenue'},id:'wartek',n:'WaRTek',s:'Humain · légende des circuits',c:['#ff2b2b','#ffb0b0'],p:16000,rk:14},
