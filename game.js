@@ -428,7 +428,16 @@ function bldMat(){
 function buildCity(){
   const o=new THREE.Object3D();
   // ground grid
-  const grid=ctex(384,222,(g,w,h)=>{g.fillStyle='#04040a';g.fillRect(0,0,w,h);const r=w/3,hx=(cx,cy,rr)=>{g.beginPath();for(let k=0;k<=6;k++){const a=k/6*TAU;k?g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):g.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.stroke()};g.strokeStyle=TH.grid||'#7a2bff';g.shadowColor=TH.grid||'#7a2bff';g.shadowBlur=6;g.lineWidth=3.2;for(const[cx,cy]of[[0,0],[w,0],[0,h],[w,h],[w/2,h/2]])hx(cx,cy,r*.96);g.globalAlpha=.25;g.lineWidth=1.2;g.shadowBlur=0;for(const[cx,cy]of[[0,0],[w,0],[0,h],[w,h],[w/2,h/2]])hx(cx,cy,r*.62)},true);grid.repeat.set(8000/52,8000/(52*222/384));
+  const grid=ctex(768,443,(g,w,h)=>{g.fillStyle='#030308';g.fillRect(0,0,w,h);const r=64,s3=Math.sqrt(3),C=TH.grid||'#7a2bff';let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const hx=(cx,cy,rr)=>{g.beginPath();for(let k=0;k<=6;k++){const a=k/6*TAU,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;k?g.lineTo(x,y):g.moveTo(x,y)}};
+    const cells=[];for(let c=0;c<8;c++)for(let rw=0;rw<4;rw++)cells.push([c*1.5*r,(rw+.5*(c&1))*s3*r,rn(),rn()]);
+    for(const[x0,y0,u,v]of cells)for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const x=x0+ox,y=y0+oy;if(x<-r||x>w+r||y<-r||y>h+r)continue;
+      if(u>.72){hx(x,y,r*.9);g.fillStyle=C;g.globalAlpha=.05+(u-.72)*.35;g.fill()}
+      g.globalAlpha=1;g.strokeStyle=C;g.shadowColor=C;g.shadowBlur=7;g.lineWidth=2.6;hx(x,y,r*.95);g.stroke();
+      g.shadowBlur=0;g.globalAlpha=.22;g.lineWidth=1;hx(x,y,r*.66);g.stroke();
+      if(v>.55){g.globalAlpha=.7;g.fillStyle=C;g.fillRect(x-2.5,y-2.5,5,5)}
+      if(v<.18){g.globalAlpha=.45;g.lineWidth=1.4;g.beginPath();g.moveTo(x-r*.4,y);g.lineTo(x+r*.4,y);g.stroke()}}
+    g.globalAlpha=1},true);grid.repeat.set(8000/16,8000/(16*443/768));
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:grid,emissiveMap:grid,emissive:0xffffff,emissiveIntensity:1.2,roughness:.35,metalness:.6}));gm.receiveShadow=false;if(ARENA)gm.position.y=-3;WG.add(gm);
   // buildings: glass towers with procedural, resolution-independent windows
   const bm=bldMat();
@@ -1901,7 +1910,7 @@ let CHG=null;function customHoloGeo(){if(!custom)return null;const k=[custom.src
   const n0=g.attributes.position.count;if(n0>600000){const st=Math.ceil(n0/3/200000),a=g.attributes.position.array,o=[];for(let t=0;t<n0/3;t+=st)for(let j=0;j<9;j++)o.push(a[t*9+j]);g.dispose();g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3))}
   g=mergeVertices(g,1e-4);g.computeVertexNormals();g.computeBoundingBox();let b=g.boundingBox;const dx=b.max.x-b.min.x,dy=b.max.y-b.min.y,dz=b.max.z-b.min.z,sc=Math.min(4.6/Math.max(dx,dz,.001),1.5/Math.max(dy,.001),4.4/Math.max(Math.hypot(dx,dy,dz),.001));g.scale(sc,sc,sc);g.computeBoundingBox();b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y-.35,-(b.min.z+b.max.z)/2);g.computeBoundingSphere();
   if(CHG)CHG.g.dispose();CHG={k,g};return g}
-function shipObj(){const m=opt.model,isC=m===CI&&!!custom,SGg=isC?customHoloGeo():SHIPGEO[m]&&SHIPGEO[m].g;if(!SGg)return null;const hc=PILOTS[curPil()].c[0],key=m+hc+(isC?CHG.k:'');
+function shipObj(){const m=opt.model,isC=m===CI&&!!custom,SGg=isC?customHoloGeo():SHIPGEO[m]&&SHIPGEO[m].g;if(!SGg)return null;const hc=m<16?PILOTS[PORDER[m]].c[0]:MODELS[m<BASEN?m:0].glow,key=m+hc+(isC?CHG.k:'');
   if(HOL.shipKey!==key){if(HOL.ship)HOL.scene.remove(HOL.ship);const g=new THREE.Group();g.add(holoSolid(SGg,hc,.03,78));
     for(const[r0,r1,o]of[[2.7,2.8,.7],[3.05,3.09,.4]]){const rg=new THREE.Mesh(new THREE.RingGeometry(r0,r1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:hc,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));rg.position.y=-.55;g.add(rg)}
     HOL.scene.add(g);HOL.ship=g;HOL.shipKey=key}return HOL.ship}
