@@ -437,7 +437,7 @@ function buildCity(){
       g.shadowBlur=0;g.globalAlpha=.22;g.lineWidth=1;hx(x,y,r*.66);g.stroke();
       if(v>.55){g.globalAlpha=.7;g.fillStyle=C;g.fillRect(x-2.5,y-2.5,5,5)}
       if(v<.18){g.globalAlpha=.45;g.lineWidth=1.4;g.beginPath();g.moveTo(x-r*.4,y);g.lineTo(x+r*.4,y);g.stroke()}}
-    g.globalAlpha=1},true);grid.repeat.set(8000/16,8000/(16*443/768));
+    g.globalAlpha=1},true);grid.repeat.set(8000/38,8000/(38*443/768));
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:grid,emissiveMap:grid,emissive:0xffffff,emissiveIntensity:1.2,roughness:.35,metalness:.6}));gm.receiveShadow=false;if(ARENA)gm.position.y=-3;WG.add(gm);
   // buildings: glass towers with procedural, resolution-independent windows
   const bm=bldMat();
