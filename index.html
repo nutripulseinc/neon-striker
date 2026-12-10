@@ -568,6 +568,22 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #hSlot2.has{opacity:1}#hSlot2 svg{width:28px;height:28px;filter:drop-shadow(0 0 3px rgba(0,229,255,.9)) drop-shadow(0 0 6px rgba(176,75,255,.6))}
 #hSlot2.pop{animation:s2pop .45s ease-out}@keyframes s2pop{0%{transform:scale(1.6);filter:brightness(2.4)}100%{transform:scale(1)}}
 #hud.tunnel #hSlot2{display:none}
+@keyframes scrIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes scrInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes btnSweep{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes holoFlick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.55}94%{opacity:1}97%{opacity:.75}}
+:is(#main,#garage,#tracks,#bout,#shop,#options,#pilots,#rank,#results,#online):not([hidden])>*{animation:scrIn .5s cubic-bezier(.2,.8,.2,1) both}
+:is(#main,#garage,#tracks,#bout,#shop,#options,#pilots,#rank,#results,#online):not([hidden])>*:nth-child(2){animation-delay:.06s}
+:is(#main,#garage,#tracks,#bout,#shop,#options,#pilots,#rank,#results,#online):not([hidden])>*:nth-child(3){animation-delay:.12s}
+:is(#main,#garage,#tracks,#bout,#shop,#options,#pilots,#rank,#results,#online):not([hidden])>*:nth-child(4){animation-delay:.18s}
+:is(#main,#garage,#tracks,#bout,#shop,#options,#pilots,#rank,#results,#online):not([hidden])>*:nth-child(n+5){animation-delay:.24s}
+#main:not([hidden]) button{animation:scrInL .45s cubic-bezier(.2,.8,.2,1) both}
+#main:not([hidden]) button:nth-of-type(2){animation-delay:.04s}#main:not([hidden]) button:nth-of-type(3){animation-delay:.08s}#main:not([hidden]) button:nth-of-type(4){animation-delay:.12s}#main:not([hidden]) button:nth-of-type(5){animation-delay:.16s}#main:not([hidden]) button:nth-of-type(6){animation-delay:.2s}#main:not([hidden]) button:nth-of-type(7){animation-delay:.24s}#main:not([hidden]) button:nth-of-type(n+8){animation-delay:.28s}
+.tc,.plc,.bi,.jbr{position:relative;overflow:hidden}
+.tc::after,.plc::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(127,243,255,.12),transparent);transform:translateX(-120%) skewX(-20deg);animation:btnSweep 5.5s ease-in-out infinite;pointer-events:none}
+.plc:nth-child(2n)::after,.tc:nth-child(2n)::after{animation-delay:1.3s}.plc:nth-child(3n)::after,.tc:nth-child(3n)::after{animation-delay:2.6s}
+#mLogo,.logo,#title img{animation:holoFlick 7s infinite}
+
 #hud>*{transition:opacity .5s}#hud.intro>*:not(#hMsg):not(#lights){opacity:0!important;pointer-events:none}
 #mirror{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:min(30vw,300px);height:min(8.4vw,84px);border:1.5px solid rgba(127,243,255,.75);border-radius:10px 10px 22px 22px;box-shadow:0 0 14px rgba(0,229,255,.45),inset 0 0 10px rgba(0,229,255,.35);pointer-events:none;z-index:2}#mirror i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 40%)}
 #hIname{display:none;position:absolute;left:50%;top:94px;transform:translateX(-50%);font:700 13px/1 Orbitron,sans-serif;letter-spacing:.12em;letter-spacing:.06em;white-space:nowrap;text-shadow:0 2px 6px #000}
