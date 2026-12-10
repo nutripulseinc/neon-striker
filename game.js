@@ -433,8 +433,8 @@ function buildCity(){
     const cells=[];for(let c=0;c<8;c++)for(let rw=0;rw<4;rw++)cells.push([c*1.5*r,(rw+.5*(c&1))*s3*r,rn(),rn()]);
     for(const[x0,y0,u,v]of cells)for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const x=x0+ox,y=y0+oy;if(x<-r||x>w+r||y<-r||y>h+r)continue;
       if(u>.72){hx(x,y,r*.9);g.fillStyle=C;g.globalAlpha=.05+(u-.72)*.35;g.fill()}
-      g.globalAlpha=1;g.strokeStyle=C;g.shadowColor=C;g.shadowBlur=4;g.lineWidth=1.5;hx(x,y,r*.96);g.stroke();
-      g.shadowBlur=0;g.globalAlpha=.18;g.lineWidth=.7;hx(x,y,r*.66);g.stroke();
+      g.globalAlpha=1;g.strokeStyle=C;g.shadowColor=C;g.shadowBlur=3;g.lineWidth=1;hx(x,y,r*.96);g.stroke();
+      g.shadowBlur=0;g.globalAlpha=.15;g.lineWidth=.6;hx(x,y,r*.66);g.stroke();
       if(v>.55){g.globalAlpha=.7;g.fillStyle=C;g.fillRect(x-2.5,y-2.5,5,5)}
       if(v<.18){g.globalAlpha=.45;g.lineWidth=1.4;g.beginPath();g.moveTo(x-r*.4,y);g.lineTo(x+r*.4,y);g.stroke()}}
     g.globalAlpha=1},true);grid.repeat.set(8000/58,8000/(58*443/768));
@@ -453,6 +453,14 @@ function buildCity(){
   strips.forEach((s2,i)=>{o.position.set(s2[0],0,s2[1]);o.scale.set(1,s2[2],1);o.updateMatrix();sm.setMatrixAt(i,o.matrix);sm.setColorAt(i,c.set(neonCols[s2[3]]))});WG.add(sm);
   const cm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:hdr(0xffffff,1.4)}),crowns.length);
   crowns.forEach((s2,i)=>{o.position.set(s2[0],s2[1],s2[2]);o.scale.set(s2[3],.45,s2[4]);o.updateMatrix();cm.setMatrixAt(i,o.matrix);cm.setColorAt(i,c.set(neonCols[s2[5]]))});WG.add(cm);
+  {// neon glow on the ground around every building
+    const gb=blds.filter(b=>b[1]===0),n=gb.length,pad=9,fk=BS==='box'?.5:.53,rk=BS==='box'?.12:.95,aS=new Float32Array(n*3),aC=new Float32Array(n*3);
+    const pg=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+    const gm2=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,uniforms:{uFd:{value:(TH.fog&&TH.fog[1])||.0011},uT:SHT},
+      vertexShader:'attribute vec3 aS;attribute vec3 aC;varying vec2 vQ;varying vec3 vS,vC;varying float vF;void main(){vS=aS;vC=aC;vQ=(uv-.5)*2.*(aS.xy+'+pad.toFixed(1)+');vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vF=-mv.z;gl_Position=projectionMatrix*mv;}',
+      fragmentShader:'uniform float uFd,uT;varying vec2 vQ;varying vec3 vS,vC;varying float vF;void main(){float r=min(vS.x,vS.y)*vS.z;vec2 q=abs(vQ)-(vS.xy-r);float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r;float ol=exp(-d*d*2.2);float hl=d>0.?exp(-d*.38)*.8:exp(d*1.5)*.35;float fd=exp(-vF*uFd*1.15);float e=smoothstep('+pad.toFixed(1)+',6.,d);float pu=.85+.15*sin(uT*1.6+vS.x*.7+vS.y);vec3 col=vC*(ol*1.6+hl)*e*fd*pu;gl_FragColor=vec4(col,1.);}'});
+    const gi=new THREE.InstancedMesh(pg,gm2,n);gb.forEach((b,i)=>{const hx2=b[3]*fk,hz2=b[5]*fk;o.position.set(b[0],.14,b[2]);o.rotation.set(0,0,0);o.scale.set(2*(hx2+pad),1,2*(hz2+pad));o.updateMatrix();gi.setMatrixAt(i,o.matrix);aS[i*3]=hx2;aS[i*3+1]=hz2;aS[i*3+2]=rk;c.set(neonCols[(i*7)%neonCols.length]);aC[i*3]=c.r*.9;aC[i*3+1]=c.g*.9;aC[i*3+2]=c.b*.9});
+    pg.setAttribute('aS',new THREE.InstancedBufferAttribute(aS,3));pg.setAttribute('aC',new THREE.InstancedBufferAttribute(aC,3));gi.frustumCulled=false;gi.renderOrder=1;WG.add(gi)}
   const rp=new Float32Array(roofs.length*3);roofs.forEach((r,i)=>rp.set(r,i*3));const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
   roofLights=new THREE.Points(rg,new THREE.PointsMaterial({map:puff,size:4,color:hdr(0xff2a3a,2),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));WG.add(roofLights);
   // holo billboards
