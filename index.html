@@ -568,6 +568,28 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #hSlot2.has{opacity:1}#hSlot2 svg{width:28px;height:28px;filter:drop-shadow(0 0 3px rgba(0,229,255,.9)) drop-shadow(0 0 6px rgba(176,75,255,.6))}
 #hSlot2.pop{animation:s2pop .45s ease-out}@keyframes s2pop{0%{transform:scale(1.6);filter:brightness(2.4)}100%{transform:scale(1)}}
 #hud.tunnel #hSlot2{display:none}
+/* --- HUD allégé : cadres transparents --- */
+.vf:before{-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:1.5px;box-sizing:border-box;opacity:.75}
+#hud .vf:after{background:linear-gradient(#ff2bd6,#ff2bd6) right 10px top 7px/18px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left 7px bottom 8px/2px 12px no-repeat,linear-gradient(160deg,rgba(4,10,30,.22),rgba(4,8,24,.08))!important}
+#hud .hp{background:linear-gradient(120deg,rgba(6,10,30,.22),rgba(6,10,30,.06))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+#hud #hMap{background:linear-gradient(#00e5ff,#00e5ff) left top/14px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left top/2px 14px no-repeat,linear-gradient(#ff2bd6,#ff2bd6) right bottom/14px 2px no-repeat,linear-gradient(#ff2bd6,#ff2bd6) right bottom/2px 14px no-repeat,radial-gradient(circle,rgba(0,229,255,.06),rgba(6,10,30,.2) 72%)!important}
+#hud #hMapF canvas{background:none!important}
+#hud #pauseB{background:rgba(6,10,30,.2)!important}
+#hud #hPos{background:none!important}
+/* --- rétroviseur plus petit, coins nets --- */
+#mirror{width:min(21vw,210px)!important;height:min(5.2vw,50px)!important;border-radius:3px!important;border:2px solid rgba(127,243,255,.8)!important;top:max(6px,env(safe-area-inset-top))!important}
+#mirror i{border-radius:0!important}
+/* --- armes regroupées à gauche des boutons --- */
+#hSlot{right:calc(max(14px,env(safe-area-inset-right)) + 196px)!important;bottom:118px!important;width:54px!important;height:54px!important}
+#hSlot2{right:calc(max(14px,env(safe-area-inset-right)) + 258px)!important;bottom:124px!important;width:42px!important;height:42px!important}
+/* --- pilotes : 8 + 8 --- */
+#pilots .plg{grid-auto-flow:row!important;grid-template-columns:repeat(8,1fr)!important;grid-template-rows:1fr 1fr;grid-auto-columns:auto!important;overflow:hidden!important;bottom:70px!important;gap:6px!important}
+#pilots .plc .pinf,#pilots .plc>small{display:none!important}
+#pilots .plc>b{font-size:clamp(8px,1.6vh,11px)!important;margin-top:2px!important}
+#pilots .plc em{font-size:clamp(9px,1.8vh,12px)!important;margin-top:1px!important}
+.plinf{position:absolute;left:max(18px,env(safe-area-inset-left));right:calc(max(18px,env(safe-area-inset-right)) + 250px);bottom:12px;height:50px;display:flex;flex-direction:column;justify-content:center;font:600 12px Rajdhani,sans-serif;color:#cfe;line-height:1.15;overflow:hidden}
+.plinf b{font:900 15px Orbitron,sans-serif;letter-spacing:.08em}.plinf small{display:inline;color:#8fa6c8;margin-left:8px;font-size:11px}.plinf i{font-style:normal;color:#9ff0c4}.plinf span{color:#ffd21a;font-size:11px}
+
 @keyframes scrIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @keyframes scrInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
 @keyframes btnSweep{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
@@ -623,7 +645,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
   <div id="hMsg"></div><div id="tHud" hidden><div class="tD"><b id="tDist">0</b><i>M</i></div><div class="tS">RECORD <span id="tBest">0</span> M</div><div class="tL" id="tLives">♥♥♥</div></div><div id="fps" hidden></div>
   <div id="wrong" hidden>MAUVAIS SENS</div>
   <div id="lp"><div class="pad st" id="leftB"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pad st" id="rightB"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="#f3ead8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
-  <div id="rp"><button class="pad" id="jumpB" data-k="jump">SAUT</button><button class="pad" id="fireB" data-k="fire">FEU</button><button class="pad" id="brakeB" data-k="brake">FREIN</button><button class="pad off" id="hypB">HYPER</button></div>
+  <div id="rp"><button class="pad" id="brakeB" data-k="brake">FREIN</button><button class="pad" id="fireB" data-k="fire">FEU</button><button class="pad" id="jumpB" data-k="jump">SAUT</button><button class="pad off" id="hypB">HYPER</button></div>
 </section>
 <div id="flash"></div>
 
@@ -642,7 +664,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 <section id="pause" class="screen" hidden><div class="panel"><h2>PAUSE</h2><p class="sub">Neon Striker</p><div class="btns"><button class="cta" id="resB">REPRENDRE</button><button class="ghost" id="restartB">RECOMMENCER</button><button class="ghost" id="quitB">MENU</button></div></div></section>
 <section id="pilots" class="screen" hidden>
   <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>PILOTES</h2><button class="mhb plb2" id="plBdg" aria-label="Badges"></button><div class="crb" id="plCr" style="margin-left:auto"></div></div>
-  <div class="plg" id="plGrid"></div><div class="plb"><button class="cta" id="plBuy">CHOISIR</button></div></section>
+  <div class="plg" id="plGrid"></div><div class="plinf" id="plInfo"></div><div class="plb"><button class="cta" id="plBuy">CHOISIR</button></div></section>
 <section id="rank" class="screen" hidden>
   <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>CLASSEMENT MONDIAL</h2></div>
   <div class="rkb"><div class="rkl"><div class="rkh">TA VITRINE</div><div class="vit" id="rkVit"></div><label class="rkn">PSEUDO <input id="rkNick" maxlength="12" autocomplete="off"></label></div>

@@ -891,11 +891,11 @@ float pattern(vec3 q,float L){float ax=abs(q.x);int P=int(uPat+.5);
   m.customProgramCacheKey=()=>'shipP';return SMC[key]=m}
 const SHIPP={};let shipLoader=null;
 async function loadShips(onp){const dec=(b,T)=>{const s2=atob(b),u=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);return new T(u.buffer)};const TLs=new THREE.TextureLoader();let done=0;const first=[0,1,2,3,4,5,6,7,8,9];if(opt.model>=10&&opt.model<BASEN)first.push(opt.model);
-  const one=async k=>{try{const j=await(await fetch(`ships/ship${k+1}.json`)).json();const N2=j.n,q=dec(j.pos,Int16Array),nq=dec(j.nor,Int8Array),uq=dec(j.uv,Uint16Array),P2=new Float32Array(N2*3),Nn=new Float32Array(N2*3),U=new Float32Array(N2*2);
+  const one=async k=>{try{const j=await(await fetch(`ships/ship${k+1}.json?v=r20`)).json();const N2=j.n,q=dec(j.pos,Int16Array),nq=dec(j.nor,Int8Array),uq=dec(j.uv,Uint16Array),P2=new Float32Array(N2*3),Nn=new Float32Array(N2*3),U=new Float32Array(N2*2);
     for(let i=0;i<N2;i++){for(let a=0;a<3;a++){P2[i*3+a]=(q[i*3+a]+32768)/65535*(j.mx[a]-j.mn[a])+j.mn[a];Nn[i*3+a]=nq[i*3+a]/127}for(let a=0;a<2;a++)U[i*2+a]=uq[i*2+a]/65535*(j.umax[a]-j.umin[a])+j.umin[a]}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(dec(j.idx,j.i32?Uint32Array:Uint16Array),1));
     g.rotateY(Math.PI/2);g.computeBoundingBox();let b=g.boundingBox;const sc=4.9/(b.max.z-b.min.z);g.scale(sc,sc,sc);g.computeBoundingBox();b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y-.35,-(b.min.z+b.max.z)/2);g.computeBoundingBox();g.computeBoundingSphere();
-    const an=renderer.capabilities.getMaxAnisotropy(),tex=f=>TLs.loadAsync(`ships/ship${k+1}_${f}.jpg`).then(t=>{t.flipY=false;t.anisotropy=an;return t});
+    const an=renderer.capabilities.getMaxAnisotropy(),tex=f=>TLs.loadAsync(`ships/ship${k+1}_${f}.jpg?v=r20`).then(t=>{t.flipY=false;t.anisotropy=an;return t});
     const[c,nm,mr,e]=await Promise.all(['c','n','m','e'].map(tex));c.colorSpace=e.colorSpace=THREE.SRGBColorSpace;
     let lo=null;if(j.lidx){lo=new THREE.BufferGeometry();for(const a of['position','normal','uv'])lo.setAttribute(a,g.getAttribute(a));lo.setIndex(new THREE.BufferAttribute(dec(j.lidx,j.i32?Uint32Array:Uint16Array),1));lo.boundingBox=g.boundingBox.clone();lo.boundingSphere=g.boundingSphere.clone();g.userData.lo=lo}
     SHIPGEO[k]={g,lo,box:g.boundingBox.clone(),tex:{c,nm,mr,e}}}catch(err){console.warn('ship',k,err)}};
@@ -1826,7 +1826,7 @@ function drawMenuHolo(cv,t){const C=holoCtx(cv);if(!C)return;const{x,W,H}=C,m=op
   x.globalCompositeOperation='source-over';x.globalAlpha=.9;x.fillStyle=Pl.c[1];x.font='800 12px Orbitron,sans-serif';x.textAlign='center';x.fillText(Pl.n,px,base+16)}
 let pilSel=0;const pil3d=i=>{pilGeo(i);return`<div class="p3w${HOL.pg[i]?' has3d':''}" data-p3="${i}">${i<4?`<img class="pflat" src="pil${i}.webp" alt="">`:''}</div>`};
 function renderPilots(){const cr=store.cr||0;$('plGrid').innerHTML=PORDER.map(i=>[PILOTS[i],i]).map(([p,i])=>`<button class="plc${i===pilSel?' sel':''}${pilOwned(i)?'':' lock'}" data-i="${i}" style="--pc:${p.c[0]}"><div class="pimg">${pil3d(i)}</div><b>${p.n}</b><small>${p.s}</small><div class="pinf"><i class="pfx">${p.fx.t}</i><span class="pbd"><span class="pbt">◆ ${bdgN(i)}/${BADGES.length} · NIV ${bdgN(i)}</span><span class="pbb"><i style="width:${bdgN(i)/BADGES.length*100}%"></i></span></span></div><em>${i===curPil()?'ÉQUIPÉ':pilOwned(i)?'POSSÉDÉ':crFmt(p.p)}</em></button>`).join('');
-  const p=PILOTS[pilSel],b=$('plBuy');
+  const p=PILOTS[pilSel],b=$('plBuy');{const n=bdgN(pilSel);$('plInfo').innerHTML=`<b style="color:${p.c[0]}">${p.n}</b><small>${p.s}</small><i>${p.fx.t}</i><span>◆ ${n}/${BADGES.length} badges · NIV ${n}${pilOwned(pilSel)?'':' · '+crFmt(p.p)}</span>`}
   if(pilSel===curPil()){b.textContent='ÉQUIPÉ';b.disabled=true;b.className='ghost'}else if(pilOwned(pilSel)){b.textContent='CHOISIR '+p.n;b.disabled=false;b.className='cta'}else{b.textContent=cr>=p.p?'DÉBLOQUER · '+crFmt(p.p):'IL MANQUE '+crFmt(p.p-cr);b.disabled=cr<p.p;b.className='cta gold'}}
 $('goPil').onclick=()=>{sfx('ui');pilSel=curPil();ui('pilots');state='pilots';renderPilots();refreshCr();try{bdgBars()}catch(e){}};
 $('plGrid').onclick=e=>{const b=e.target.closest('.plc');if(!b)return;sfx('ui');pilSel=+b.dataset.i;renderPilots();try{bdgBars()}catch(e){}};
