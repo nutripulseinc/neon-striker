@@ -105,10 +105,10 @@ const GPUN=(()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_deb
 const WEAKGPU=coarse&&/Mali-(T\d|G3\d|G5[0-2]\b)|PowerVR|Adreno \(TM\) [1-4]\d\d\b|Adreno \(TM\) 50\d\b|Vivante|VideoCore/i.test(GPUN);
 if(!store.al3){delete store.autoLite;store.al2=store.al3=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}const AUTO={lite:false,slow:0};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);try{scene.environment=LITE?null:envTex}catch(e){}document.body.classList.toggle('lite',LITE)};
 let smaa=null,dynPR=1.5,frameAcc=0,frameN=0,lowN=0,highN=0,prCeil=9;const BS=()=>[.3,.5,.6,.75,coarse?.45:.6][opt.q];
-const maxPR=()=>[.6,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.6:2.25)][opt.q];
+const maxPR=()=>[.6,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.85:2.25)][opt.q];
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer){composer.setSize(innerWidth,innerHeight);bloomPass.resolution.set(innerWidth*BS(),innerHeight*BS())}}
 addEventListener('resize',resize);
-function applyQuality(){AUTO.lite=store.autoLite===1||(WEAKGPU&&store.autoLite!==0);AUTO.slow=0;calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?.75:1.6):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
+function applyQuality(){AUTO.lite=store.autoLite===1||(WEAKGPU&&store.autoLite!==0);AUTO.slow=0;calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?.75:1.75):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
   moon.castShadow=opt.q>0&&!LITE&&!!opt.shadow;try{liteMats(WG)}catch(e){}resize();setupPost();resize()}
 
 // ================= LOADING =================
@@ -1168,13 +1168,16 @@ function addMods(body,look,acc,bx,thr){const P=PAINTS.find(p=>p.id===look.paint)
   for(const id of ids){if(!id)continue;const n0=body.children.length,t0=thr?thr.length:0;one(id);shrink(id,n0,t0)}
   return spin}
 const cars=[];let player=null;
-function clearCars(){for(const c of cars){scene.remove(c.v.g);scene.remove(c.v.ug);if(c.v.mk)scene.remove(c.v.mk);for(const f of c.v.fl)scene.remove(f.tr.m)}cars.length=0;player=null}
+function freeObj(o,keep){if(!o)return;o.traverse(x=>{const gm=x.geometry;if(gm&&!keep.has(gm)){keep.add(gm);gm.dispose()}})}
+function clearCars(){const keep=new Set([flameGeo]);for(const k in SHIPGEO){const s=SHIPGEO[k];if(s){keep.add(s.g);if(s.lo)keep.add(s.lo)}}
+  for(const c of cars){scene.remove(c.v.g);scene.remove(c.v.ug);if(c.v.mk)scene.remove(c.v.mk);for(const f of c.v.fl)scene.remove(f.tr.m);
+    try{freeObj(c.v.g,keep);freeObj(c.v.ug,keep);if(c.v.mk)freeObj(c.v.mk,keep);for(const f of c.v.fl)freeObj(f.tr.m,keep);if(c.v.ug&&c.v.ug.material&&c.v.ug.material.isShaderMaterial)c.v.ug.material.dispose()}catch(e){}}cars.length=0;player=null}
 let TRY=null;const myLook=()=>({me:1,ugp:(TRY&&TRY.ugp!=null?TRY.ugp:store.ugp)||'hex',lock:(state==='garage'||state==='main')&&!owned(opt.model)&&opt.model<BASEN,paint:(p=>p==='custom'?(TRY&&TRY.cp||store.cpaint||CP0):p)(TRY&&TRY.paint!=null?TRY.paint:store.paint||'base'),patc:(TRY&&TRY.patc!==undefined?TRY.patc:store.patc)||null,fs:TRY&&TRY.fs!=null?TRY.fs:store.fstyle||'plasma',pat:TRY&&TRY.pat!=null?TRY.pat:store.pat||'none',mods:{...(store.mods||{}),...(TRY&&TRY.mod?{[TRY.mod.s]:TRY.mod.id}:{})},flame:(f=>f===-1||f==null?null:f)(TRY&&TRY.flame!=null?TRY.flame:store.flame),na:neonAnim(TRY&&TRY.color!=null?TRY.color:opt.color)});const myAcc=()=>{const i=TRY&&TRY.color!=null?TRY.color:opt.color;return i?accHex(i):null};
 function aiPick(t){const h=t&&t.host!=null?t.host:Math.min(9,Math.max(0,raceTracks.indexOf(t)));const L=[h];for(let d=1;L.length<9&&d<16;d++){for(const m of[h-d,h+d])if(m>=0&&m<16&&L.length<9)L.push(m)}return L}
 function makeCars(only){clearCars();
   const aiModels=aiPick(TR).filter(m=>m!==opt.model);
   const tot=only?1:(LITE?Math.min(opt.rivals,3):opt.rivals)+1,pi=Math.min(4,tot-1);for(let n=0;n<tot;n++){const me=n===pi,k=n>pi?n-1:n,model=me?opt.model:aiModels[k],tm=PRIS?((n%2)===(pi%2)?'b':'r'):null,g0=tm?(tm==='b'?'#2b8cff':'#ff2b3c'):me&&myAcc()?myAcc():MODELS[model].glow,col=[g0,g0];
-    const c={team:tm,name:me?'Toi':(model<16?PILOTS[PORDER[model]].n:AINAMES[k]),col,model,st:me?playerStats(model):aiStats(model),bon:me&&solo()?cfgBon(model):null,v:buildShip(col,model,me&&model===CI,me?myLook():null),me,skill:me?1:DIFF[opt.diff].k*rnd(.985,1.015)*(NET.on?1:(TR.ai||1)*aiScale(model))*(!me&&TR.host===model&&!ARENA?1.035:1),pos:new V3(),q:new THREE.Quaternion()};if(!me&&TR.host===model&&!ARENA)c.name+=' ★';cars.push(c);if(me)player=c}}
+    const c={team:tm,name:me?'Toi':(model<16?PILOTS[PORDER[model]].n:AINAMES[k]),col,model,st:me?playerStats(model):aiStats(model),bon:me&&solo()?cfgBon(model):null,v:buildShip(col,model,me&&model===CI,me?myLook():null),me,skill:me?1:DIFF[opt.diff].k*rnd(.985,1.015)*(NET.on?1:(TR.ai||1)*aiScale(model))*(!me&&TR.host===model&&!ARENA?1.035:1),pos:new V3(),q:new THREE.Quaternion()};if(!me&&TR.host===model&&!ARENA)c.name+=' ★';cars.push(c);if(me)player=c}try{const used=new Set(cars.map(c=>c.model));for(const k in SHIPGEO){const s=SHIPGEO[k];if(s&&s.tex&&!used.has(+k))for(const t of Object.values(s.tex))if(t&&t.isTexture)t.dispose()}}catch(e){}}
 function resetCars(){cars.forEach((c,n)=>{const row=Math.floor(n/2),side=n%2?1:-1;
   Object.assign(c,{s:ws(-16-row*10-(n%2)*4),lat:side*4.5,dh:0,spd:0,steer:0,h:0,vh:0,lap:0,item:null,item2:null,roll:0,hold:0,think:1,jamT:0,hitT:0,spinT:0,shieldT:0,boostT:0,slowT:0,gunT:0,gunCD:0,trickT:0,trickDone:false,air:false,fin:false,ftime:0,rank:n+1,laneGoal:side*4.5,laneT:rnd(1,3),wob:0,laps:[],lapStart:0,hitDur:1.3,spinDur:1.1,bump:0,en:100,dead:0,obsCD:0,inv:0,kills:0,deaths:0,lastBy:null,lastByT:-99,goal:null,tgtT:0,stuckT:0,wallT:0});
   if(ARENA){const sp=SPAWNS()[n%8];c.s=sp.s;c.lat=sp.lat;c.dh=sp.dh;c.laneGoal=0}
