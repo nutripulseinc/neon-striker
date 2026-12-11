@@ -641,19 +641,28 @@ function buildDesert(){
   const dust=new THREE.Points(dg,new THREE.PointsMaterial({map:puff,size:1.1,color:hdr(0xffb070,1.2),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));WG.add(dust);ANIM.push(dt=>{dust.position.x=(dust.position.x+dt*6)%200})}
 
 // --------- MAGMA CANYON ---------
-let LAVAMAT=null;function lavaMat(side){const m=new THREE.ShaderMaterial({uniforms:{uT:SHT,uS:{value:side?1:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,
+function lavaMat(mode){return new THREE.ShaderMaterial({uniforms:{uT:SHT,uM:{value:mode}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float uT,uS;varying vec2 vU;float h(float n){return fract(sin(n)*43758.5);}
-  void main(){vec2 q=uS>.5?vec2(vU.y,vU.x):vU;float fl=q.y*6.+uT*(uS>.5?1.1:1.6);float col=floor(q.x*14.);float st=h(col)*6.28;
-    float band=pow(.5+.5*sin(fl*6.2832+st+sin(q.x*9.+uT)*1.5),6.);float vein=smoothstep(.5,1.,sin(q.x*40.+sin(fl*3.)*2.))*.25;
-    float edge=smoothstep(0.,.12,q.x)*smoothstep(1.,.88,q.x);float scan=.75+.25*step(.5,fract(gl_FragCoord.y*.33));
-    float glow=.45+band*1.1+vein;vec3 c=mix(vec3(1.,.18,.03),vec3(1.,.7,.15),band);c=mix(c,vec3(1.,.2,.55),.18*sin(fl*1.3)+.1);
-    gl_FragColor=vec4(c*glow*edge*scan*.85,1.);}`});return m}
+  fragmentShader:`uniform float uT,uM;varying vec2 vU;
+  void main(){float t=uT;vec2 q=vU;float c,f,shape;
+    if(uM<.5){c=q.x;f=1.-q.y;float w=.5+.32*sin(f*5.+t*1.7)*.4+.18*sin(f*11.-t*2.3);float e=abs(c-.5)*2./(.55+.25*sin(f*3.1+t)+.2*f);shape=smoothstep(1.,.7,e)*smoothstep(0.,.08,q.y)*smoothstep(1.,.9,q.y);}
+    else if(uM<1.5){c=q.x;f=q.y;vec2 p=vec2((c-.5)*2.,(f-.5)*2.);float wob=.1*sin(p.y*7.+t*1.6)+.07*sin(p.x*9.-t*2.2)+.05*sin((p.x+p.y)*13.+t*3.);float d=pow(pow(abs(p.x),3.)+pow(abs(p.y)*1.08,3.),1./3.)+wob;shape=smoothstep(1.,.78,d);}
+    else{vec2 p=(q-.5)*2.;float r=length(p);c=atan(p.y,p.x)/6.2832+.5;f=r;shape=smoothstep(1.,.75,r+.08*sin(c*30.+t*2.));}
+    float warp=.18*sin(c*6.2+t*.9)+.1*sin(c*15.-t*1.7+f*4.);
+    float fl=(f+warp)*7.-t*(uM<.5?2.6:1.4);
+    float field=.55*sin(fl)+.3*sin(fl*1.9+c*8.+t*.7)+.15*sin(fl*3.7-c*13.);
+    float iso=abs(fract(field*1.6+.5)-.5);float lw=fwidth(field*1.6)*1.3+.02;float lines=1.-smoothstep(0.,lw,iso);
+    float heat=.5+.5*field;
+    vec3 base=mix(vec3(.75,.06,.04),vec3(1.,.42,.08),heat);vec3 hot=mix(vec3(1.,.75,.25),vec3(1.,.95,.7),heat);
+    vec3 col=base*(.38+.4*heat)+hot*lines*1.25;
+    float rim=smoothstep(.0,.25,shape)*smoothstep(.55,.25,shape);col+=vec3(1.,.25,.55)*rim*.9;
+    float scan=.8+.2*sin(gl_FragCoord.y*1.6+t*6.);
+    gl_FragColor=vec4(col*shape*scan,1.);}`})}
 function buildMagma(){buildDesert();const up=new V3(0,1,0),rf=new V3(),a=new V3(),b=new V3();
   const tex=ctex(256,512,(c,w,h)=>{c.fillStyle='#160609';c.fillRect(0,0,w,h);for(let k=0;k<260;k++){const v=14+Math.random()*16|0;c.fillStyle=`rgb(${v+8},${v*.5|0},${v*.6|0})`;c.fillRect(Math.random()*w,Math.random()*h,rnd(8,40),rnd(4,18))}
     c.strokeStyle='#ff5a1e';c.shadowColor='#ff3c1e';c.shadowBlur=8;for(let k=0;k<9;k++){c.lineWidth=rnd(1,2.5);c.beginPath();let x=Math.random()*w,y=0;c.moveTo(x,y);while(y<h){x+=rnd(-14,14);y+=rnd(10,30);c.lineTo(x,y)}c.stroke()}});
   const rockM=new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:1.1,color:0x7a4a50,roughness:.9,metalness:.05,flatShading:true,side:THREE.DoubleSide});
-  const lv=lavaMat(false),lvS=lavaMat(true),rgt=i=>rf.crossVectors(T[i],up).normalize();
+  const lv=lavaMat(0),lvS=lavaMat(1),lvP=lavaMat(2),rgt=i=>rf.crossVectors(T[i],up).normalize();
   const tun=TUNNELS[0],ti0=tun?Math.round(tun[0]/SP):-1,ti1=tun?Math.round(tun[1]/SP):-1;
   const bad=i=>{const k=wi(i);if(Ub[k].y<.985)return true;if(tun&&k>ti0-30&&k<ti1+60)return true;return false};
   // canyon walls (both sides) along long stretches
@@ -661,15 +670,15 @@ function buildMagma(){buildDesert();const up=new V3(0,1,0),rf=new V3(),a=new V3(
   for(const[f0,f1]of segs)for(const side of[-1,1]){let i=Math.round(f0*N);const iE=Math.round(f1*N);
     while(i<iE){while(i<iE&&bad(i))i++;let j=i;while(j<iE&&!bad(j))j++;if(j-i>30){
       const n=Math.ceil((j-i)/3),pos=[],uv=[],idx=[];let col=0;
-      for(let q=0;q<=n;q++){const k=wi(Math.min(j-1,i+q*3)),r=rgt(k),pp=P[k];const off=XMAX+7+5*Math.sin(k*.031+side)+3*Math.sin(k*.11),ht=26+14*Math.sin(k*.017+side*2)+6*Math.sin(k*.07),lean=6+4*Math.sin(k*.05);
+      for(let q=0;q<=n;q++){const k=wi(Math.min(j-1,i+q*3)),r=rgt(k),pp=P[k];const tp=Math.min(q,n-q)/Math.min(12,n/2),ta=tp>=1?1:tp*tp*(3-2*tp);const off=XMAX+7+5*Math.sin(k*.031+side)+3*Math.sin(k*.11),ht=(4+(26+14*Math.sin(k*.017+side*2)+6*Math.sin(k*.07)+5*Math.sin(k*.23)+3*Math.sin(k*.61))*ta),lean=(6+4*Math.sin(k*.05))*ta+2;
         const base=a.copy(pp).addScaledVector(r,side*off);base.y=Math.min(pp.y,base.y)-3;const top=b.copy(base).addScaledVector(r,side*lean);top.y=pp.y+ht;
-        const back=top.clone().addScaledVector(r,side*18);back.y-=4;
-        if(trackDist2D(base.x,base.z)[0]<XMAX+3){continue}
-        pos.push(base.x,base.y,base.z,top.x,top.y,top.z,back.x,back.y,back.z);uv.push(q*.2,0,q*.2,1,q*.2,1.4);
-        if(col>0){const o=(col-1)*3,e=col*3;idx.push(o,e,o+1,o+1,e,e+1,o+1,e+1,o+2,o+2,e+1,e+2)}col++;
-        if(q%14===7&&nWall<26){nWall++;const k2=wi(Math.min(j-1,k+5)),r2=rgt(k2),p2=P[k2];const w=6,fall=new THREE.Mesh(new THREE.PlaneGeometry(w,ht+3),lv);const mid=top.clone().lerp(base,.5).addScaledVector(r,-side*.8);fall.position.copy(mid);fall.lookAt(mid.clone().addScaledVector(r,-side));const tilt=Math.atan2(lean,ht);fall.rotateX(side>0?-tilt:-tilt);WG.add(fall);
-          const pool=new THREE.Mesh(new THREE.CircleGeometry(5,20).rotateX(-Math.PI/2),lvS);pool.position.copy(base).addScaledVector(r,-side*3);pool.position.y=pp.y-.6;pool.scale.set(1.4,1,.8);WG.add(pool)}}
-      if(col>1){const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();WG.add(new THREE.Mesh(G,rockM))}}
+        const back=top.clone().addScaledVector(r,side*(14+6*Math.sin(k*.09)));back.y-=3+4*Math.sin(k*.13);const bb=back.clone().addScaledVector(r,side*(10+ht*.4));bb.y=base.y;
+        if(trackDist2D(base.x,base.z)[0]<XMAX+3||trackDist2D(back.x,back.z)[0]<XMAX+5||trackDist2D(bb.x,bb.z)[0]<XMAX+5||trackDist2D(top.x,top.z)[0]<XMAX+4){col=-1;continue}
+        const cur=pos.length/3;pos.push(base.x,base.y,base.z,top.x,top.y,top.z,back.x,back.y,back.z,bb.x,bb.y,bb.z);uv.push(q*.2,0,q*.2,1,q*.2,1.4,q*.2,2.2);
+        if(col>=0&&cur>0){const o=cur-4,e=cur;idx.push(o,e,o+1,o+1,e,e+1,o+1,e+1,o+2,o+2,e+1,e+2,o+2,e+2,o+3,o+3,e+2,e+3)}col=1;
+        if(q%14===7&&ta>=1&&nWall<26){nWall++;const k2=wi(Math.min(j-1,k+5)),r2=rgt(k2),p2=P[k2];const w=6,fall=new THREE.Mesh(new THREE.PlaneGeometry(w,ht+3),lv);const mid=top.clone().lerp(base,.5).addScaledVector(r,-side*.8);fall.position.copy(mid);fall.lookAt(mid.clone().addScaledVector(r,-side));const tilt=Math.atan2(lean,ht);fall.rotateX(side>0?-tilt:-tilt);WG.add(fall);
+          const pool=new THREE.Mesh(new THREE.CircleGeometry(6,28).rotateX(-Math.PI/2),lvP);pool.position.copy(base).addScaledVector(r,-side*3);pool.position.y=pp.y-.6;pool.scale.set(1.4,1,.8);WG.add(pool)}}
+      if(idx.length){const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();WG.add(new THREE.Mesh(G,rockM))}}
       i=j+1}}
   // mountain over the tunnel + lava pouring at the exit
   if(tun){const AX=XMAX,HT=9.5,M=20,shellAt=(k,th,t)=>{const Wm=AX+38+8*Math.sin(k*.05),Hm=34+10*Math.sin(k*.03)+6*Math.sin(th*5+k*.2);return[Math.cos(th)*Wm*(1+.06*Math.sin(th*7+k*.1)),Math.sin(th)*Hm]};
@@ -682,7 +691,7 @@ function buildMagma(){buildDesert();const up=new V3(0,1,0),rf=new V3(),a=new V3(
       if(last){// lava falls down the exit face
         for(const lx of[-AX-6,-AX*.45,AX*.5,AX+7]){const f=new THREE.Mesh(new THREE.PlaneGeometry(5,24),lv);f.position.copy(p).addScaledVector(rr,lx).addScaledVector(u,HT+8).addScaledVector(T[k],.6);f.quaternion.setFromRotationMatrix(basisM);WG.add(f)}}}
     // lava tongues crossing the road after the exit (dodgeable)
-    const exS=tun[1],mk=(s,lat,hw,len)=>{LAVA.push({s:ws(s),lat,hw,len});const nx=8,nz=Math.max(2,Math.round(len/2)),ps=[],us=[],ix=[];for(let zq=0;zq<=nz;zq++)for(let xq=0;xq<=nx;xq++){const v=surfAt(ws(s+zq/nz*len),lat-hw+xq/nx*2*hw,.07,new V3());ps.push(v.x,v.y,v.z);us.push(xq/nx,zq/nz*len/8)}
+    const exS=tun[1],mk=(s,lat,hw,len)=>{LAVA.push({s:ws(s),lat,hw,len});const nx=12,nz=Math.max(6,Math.round(len)),ps=[],us=[],ix=[];for(let zq=0;zq<=nz;zq++)for(let xq=0;xq<=nx;xq++){const v=surfAt(ws(s+zq/nz*len),lat-hw+xq/nx*2*hw,.07,new V3());ps.push(v.x,v.y,v.z);us.push(xq/nx,zq/nz)}
       for(let zq=0;zq<nz;zq++)for(let xq=0;xq<nx;xq++){const o=zq*(nx+1)+xq,e=o+nx+1;ix.push(o,e,o+1,o+1,e,e+1)}const G3=new THREE.BufferGeometry();G3.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));G3.setAttribute('uv',new THREE.Float32BufferAttribute(us,2));G3.setIndex(ix);WG.add(new THREE.Mesh(G3,lvS))};
     mk(exS+14,-LATMAX*.55,LATMAX*.45,7);mk(exS+34,LATMAX*.5,LATMAX*.5,7);mk(exS+58,-2,4.5,6);mk(exS+80,-LATMAX*.6,LATMAX*.4,6);mk(exS+80,LATMAX*.62,LATMAX*.38,6)}
 }
