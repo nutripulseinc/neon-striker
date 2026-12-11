@@ -671,19 +671,21 @@ function buildMagma(){buildDesert();const up=new V3(0,1,0),rf=new V3(),a=new V3(
     while(i<iE){while(i<iE&&bad(i))i++;let j=i;while(j<iE&&!bad(j))j++;if(j-i>30){
       const n=Math.ceil((j-i)/3),pos=[],uv=[],idx=[];let col=0;
       for(let q=0;q<=n;q++){const k=wi(Math.min(j-1,i+q*3)),r=rgt(k),pp=P[k];const tp=Math.min(q,n-q)/Math.min(12,n/2),ta=tp>=1?1:tp*tp*(3-2*tp);const off=XMAX+7+5*Math.sin(k*.031+side)+3*Math.sin(k*.11),ht=(4+(26+14*Math.sin(k*.017+side*2)+6*Math.sin(k*.07)+5*Math.sin(k*.23)+3*Math.sin(k*.61))*ta),lean=(6+4*Math.sin(k*.05))*ta+2;
-        const base=a.copy(pp).addScaledVector(r,side*off);base.y=Math.min(pp.y,base.y)-3;const top=b.copy(base).addScaledVector(r,side*lean);top.y=pp.y+ht;
+        const base=a.copy(pp).addScaledVector(r,side*off);base.y=-7;const top=b.copy(base).addScaledVector(r,side*lean);top.y=pp.y+ht;
         const back=top.clone().addScaledVector(r,side*(14+6*Math.sin(k*.09)));back.y-=3+4*Math.sin(k*.13);const bb=back.clone().addScaledVector(r,side*(10+ht*.4));bb.y=base.y;
         if(trackDist2D(base.x,base.z)[0]<XMAX+3||trackDist2D(back.x,back.z)[0]<XMAX+5||trackDist2D(bb.x,bb.z)[0]<XMAX+5||trackDist2D(top.x,top.z)[0]<XMAX+4){col=-1;continue}
         const cur=pos.length/3;pos.push(base.x,base.y,base.z,top.x,top.y,top.z,back.x,back.y,back.z,bb.x,bb.y,bb.z);uv.push(q*.2,0,q*.2,1,q*.2,1.4,q*.2,2.2);
         if(col>=0&&cur>0){const o=cur-4,e=cur;idx.push(o,e,o+1,o+1,e,e+1,o+1,e+1,o+2,o+2,e+1,e+2,o+2,e+2,o+3,o+3,e+2,e+3)}col=1;
         if(q%14===7&&ta>=1&&nWall<26){nWall++;const k2=wi(Math.min(j-1,k+5)),r2=rgt(k2),p2=P[k2];const w=6,fall=new THREE.Mesh(new THREE.PlaneGeometry(w,ht+3),lv);const mid=top.clone().lerp(base,.5).addScaledVector(r,-side*.8);fall.position.copy(mid);fall.lookAt(mid.clone().addScaledVector(r,-side));const tilt=Math.atan2(lean,ht);fall.rotateX(side>0?-tilt:-tilt);WG.add(fall);
-          const pool=new THREE.Mesh(new THREE.CircleGeometry(6,28).rotateX(-Math.PI/2),lvP);pool.position.copy(base).addScaledVector(r,-side*3);pool.position.y=pp.y-.6;pool.scale.set(1.4,1,.8);WG.add(pool)}}
+          const pool=new THREE.Mesh(new THREE.CircleGeometry(6,28).rotateX(-Math.PI/2),lvP);pool.position.copy(base).addScaledVector(r,-side*3);pool.position.y=-.35;pool.scale.set(1.4,1,.8);WG.add(pool)}}
       if(idx.length){const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();WG.add(new THREE.Mesh(G,rockM))}}
       i=j+1}}
   // mountain over the tunnel + lava pouring at the exit
   if(tun){const AX=XMAX,HT=9.5,M=20,shellAt=(k,th,t)=>{const Wm=AX+38+8*Math.sin(k*.05),Hm=34+10*Math.sin(k*.03)+6*Math.sin(th*5+k*.2);return[Math.cos(th)*Wm*(1+.06*Math.sin(th*7+k*.1)),Math.sin(th)*Hm]};
     const n=ti1-ti0,pos=[],uv=[],idx=[];for(let q=0;q<=n;q+=2){const k=wi(ti0+q),p=P[k],rr=Rb[k],u=Ub[k];for(let m=0;m<=M;m++){const th=m/M*Math.PI,[x,y]=shellAt(k,th);pos.push(p.x+rr.x*x+u.x*y,p.y+rr.y*x+u.y*y-2,p.z+rr.z*x+u.z*y);uv.push(m/M*3,q/30)}}
     const rows=Math.floor(n/2)+1;for(let r=0;r<rows-1;r++)for(let m=0;m<M;m++){const o=r*(M+1)+m,e=o+M+1;idx.push(o,e,o+1,o+1,e,e+1)}
+    {const base0=pos.length/3;for(let r=0;r<rows;r++)for(const m of[0,M]){const vi=(r*(M+1)+m)*3;pos.push(pos[vi],-8,pos[vi+2]);uv.push(m/M*3,r/15+.5)}
+      for(let r=0;r<rows-1;r++)for(let sdi=0;sdi<2;sdi++){const m=sdi?M:0,a0=r*(M+1)+m,a1=(r+1)*(M+1)+m,b0=base0+r*2+sdi,b1=base0+(r+1)*2+sdi;idx.push(a0,b0,a1,a1,b0,b1)}}
     let G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();WG.add(new THREE.Mesh(G,rockM));
     for(const[ke,last]of[[ti0,0],[ti0+Math.floor(n/2)*2,1]]){const k=wi(ke),p=P[k],rr=Rb[k],u=Ub[k],ps=[],us=[],ix=[];for(let m=0;m<=M;m++){const th=m/M*Math.PI,ix0=Math.cos(th)*(AX+.6),iy=YMAX+.1+Math.sin(th)*(HT-YMAX+.6),[ox,oy]=shellAt(k,th);for(const[x,y,yy]of[[ix0,iy,0],[ox,oy-2,1]])ps.push(p.x+rr.x*x+u.x*y,p.y+rr.y*x+u.y*y,p.z+rr.z*x+u.z*y),us.push(m/M*3,yy)}
       for(let m=0;m<M;m++){const o=m*2;ix.push(o,o+2,o+1,o+1,o+2,o+3)}const G2=new THREE.BufferGeometry();G2.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));G2.setAttribute('uv',new THREE.Float32BufferAttribute(us,2));G2.setIndex(ix);G2.computeVertexNormals();WG.add(new THREE.Mesh(G2,rockM));
