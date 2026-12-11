@@ -1384,7 +1384,7 @@ let sphEndT=0,state='loading',countT=0,raceT=0,shake=0,flashA=0,paused=false,res
 function drive(c,dt,inp){const racing=state==='race',st=c.st;if(PRIS&&c.jail){c.spd=0;c.dh+=dt*.8;c.boostT=0;return}
   if(c.dead>0){c.dead-=dt;c.spd=0;if(c.dead<=0&&ARENA)respawnArena(c);else if(c.dead<=0){c.en=70;c.lat=0;c.dh=0;c.h=0;c.vh=0;c.air=false;c.inv=2.5;c.boostT=.8;let ns=ws(c.s+6);for(let k=0;k<20&&obstacles.some(o=>{let d=ws(ns-o.s);d=Math.min(d,L-d);return d<12});k++)ns=ws(ns+6);if(ns<c.s&&c.s>L*.8){c.lap++;onLap(c)}c.s=ns}return}
   if(c.inv>0)c.inv-=dt;
-  const bn=c.bon;let max=BASE*c.skill*st.spd*(bn?cfgEff(bn,'spd')/bn.spd:1);if(ARENA)max*=SPH?[.26,.32,.38][opt.aspd]:[.36,.44,.54][opt.aspd];if(c.fc)max*=.97;if(c.boostT>0)max*=1.35;if(c===player&&HYP.t>0)max*=1.22;if(c.slowT>0)max*=.6;if(c.jamT>0)max*=.6;
+  const bn=c.bon;let max=BASE*c.skill*st.spd*(bn?cfgEff(bn,'spd')/bn.spd:1);if(ARENA)max*=SPH?[.26,.32,.38][opt.aspd]:[.36,.44,.54][opt.aspd];if(c.fc)max*=.97;if(RNG)max*=1.45;if(c.boostT>0)max*=1.35;if(c===player&&HYP.t>0)max*=1.22;if(c.slowT>0)max*=.6;if(c.jamT>0)max*=.6;
   const ctrl=c.hitT<=0&&c.spinT<=0;
   if(!racing)c.spd=0;else if(!ctrl)c.spd*=Math.exp(-2*dt);
   else{if(inp.brake)c.spd=Math.max(inp.hold?0:-15,c.spd-(c.spd>0?50:12)*dt);else if(c.spd<max)c.spd=Math.min(max,c.spd+(c.boostT>0?60:(26+16*(1-Math.max(0,c.spd)/max))*st.acc*(bn?cfgEff(bn,'acc')/bn.acc:1))*(ARENA?.55:1)*dt);else c.spd=Math.max(max,c.spd-25*dt)}
@@ -1843,7 +1843,7 @@ function ctfTick(dt){const F=PRIS.flags;for(const c of cars){c.pinv=Math.max(0,(
         msg(c===player?'DRAPEAU PRIS ! RAMÈNE-LE À TA BASE':c.team===player.team?'UN ALLIÉ A LE DRAPEAU · PROTÈGE-LE':'ILS ONT VOTRE DRAPEAU · TOUCHE LE PORTEUR',1600,c!==player,true);break}}}
     else{const c=f.car;if(c.left){f.car=null;c.fc=null;continue}
       if(!(c.fgr>0))for(const o of act){if(o.team===c.team||o.jail)continue;if(Math.hypot(o.s-c.s,o.lat-c.lat)<3.8){ctfDrop(t,o);break}}
-      if(f.car&&Math.hypot(zOf(c)-baseZ(c.team),xOf(c))<8.5){PRIS.sc[c.team]++;c.flg=(c.flg||0)+1;f.car=null;c.fc=null;const p=new V3();surfAt(ARC+baseZ(c.team),0,1,p);neonHit(p,0xffffff,2.2);shards(p,c.team==='b'?0x2b8cff:0xff2b3c,36,22);sfx('free');
+      if(f.car&&Math.hypot(zOf(c)-baseZ(c.team),xOf(c))<8.5){PRIS.sc[c.team]++;c.flg=(c.flg||0)+1;f.car=null;c.fc=null;{const o=F[c.team];if(o.car){const th=o.car;th.fc=null;o.car=null;th.pinv=1.5;neonHit(th.pos,c.team==='b'?0x2b8cff:0xff2b3c,1);if(th===player)msg('POINT ADVERSE · TON DRAPEAU RETOURNE À SA BASE',1500,false,true)}}const p=new V3();surfAt(ARC+baseZ(c.team),0,1,p);neonHit(p,0xffffff,2.2);shards(p,c.team==='b'?0x2b8cff:0xff2b3c,36,22);sfx('free');
         const pt=` · ${PRIS.sc.b}–${PRIS.sc.r}`;msg((c===player?'DRAPEAU RAMENÉ ! +1 POINT':c.team===player.team?'+1 POINT · DRAPEAU RAMENÉ':'ILS ONT MARQUÉ')+pt,1700,false,true)}}}
   ctfVis();
   const sc=PRIS.sc;let win=null;if(sc.b>=PWIN)win='b';else if(sc.r>=PWIN)win='r';else if(raceT>=BATTLE_T)win=sc.b>sc.r?'b':sc.r>sc.b?'r':'=';
