@@ -767,6 +767,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #onToast.on{transform:translate(-50%,0)}
 #onWait b{color:#fff}#online #onGo{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;padding:16px 28px;font-size:clamp(15px,3.6vh,20px);box-shadow:0 0 24px rgba(0,229,255,.45)}#online #onB{width:min(600px,calc(100vw - 300px))!important}
 </style>
+<style>body.lite *,body.lite *:before,body.lite *:after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

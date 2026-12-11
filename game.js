@@ -101,12 +101,15 @@ function setupPost(){if(composer){composer.renderTarget1.dispose();composer.rend
   bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth*BS(),innerHeight*BS()),[0,.16,.3,.5][opt.bloom],.28,1.3);bloomPass.enabled=opt.bloom>0;composer.addPass(bloomPass);
   composer.addPass(new OutputPass());gradePass=new ShaderPass(Grade);gradePass.uniforms.vig.value=opt.vig?.55:0;composer.addPass(gradePass);
   if(opt.q===1){smaa=new SMAAPass(sz.x,sz.y);composer.addPass(smaa)}else smaa=null}
+const GPUN=(()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))}catch(e){return''}})();
+const WEAKGPU=coarse&&(/Mali-(T|G3|G5[0-2]|G71|G72)|PowerVR|Adreno \(TM\) ([1-5]\d\d|6[0-1]\d)\b|Adreno \(TM\) 6[0-4]\d|IMG|Vivante|VideoCore/i.test(GPUN)||(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency||8)<=4);
+const AUTO={lite:false};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);document.body.classList.toggle('lite',LITE)};
 let smaa=null,dynPR=1.5,frameAcc=0,frameN=0,lowN=0,highN=0,prCeil=9;const BS=()=>[.3,.5,.6,.75,coarse?.45:.6][opt.q];
-const maxPR=()=>[.9,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.6:2.25)][opt.q];
+const maxPR=()=>[.8,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.6:2.25)][opt.q];
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer){composer.setSize(innerWidth,innerHeight);bloomPass.resolution.set(innerWidth*BS(),innerHeight*BS())}}
 addEventListener('resize',resize);
-function applyQuality(){dynPR=opt.q===4?Math.min(maxPR(),1.6):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
-  moon.castShadow=opt.q>0&&!!opt.shadow;resize();setupPost();resize()}
+function applyQuality(){AUTO.lite=!!store.autoLite||(WEAKGPU&&store.autoLite!==0);calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?1:WEAKGPU?1.2:1.5):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
+  moon.castShadow=opt.q>0&&!LITE&&!!opt.shadow;resize();setupPost();resize()}
 
 // ================= LOADING =================
 let ldB=0,ldLabel='Chargement';
@@ -443,7 +446,7 @@ function buildCity(){
   // buildings: glass towers with procedural, resolution-independent windows
   const bm=bldMat();
   const blds=[],strips=[],roofs=[],crowns=[];
-  for(let k=0;k<(opt.q?1600:1000)*3&&blds.length<(opt.q?1600:1000);k++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*1500,x=-40+Math.cos(a)*r,z=-180+Math.sin(a)*r;if(cityEx&&cityEx(x,z))continue;const[d,ty]=trackDist2D(x,z);if(d<36)continue;
+  const NB=LITE?550:opt.q?1600:1000;for(let k=0;k<NB*3&&blds.length<NB;k++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*1500,x=-40+Math.cos(a)*r,z=-180+Math.sin(a)*r;if(cityEx&&cityEx(x,z))continue;const[d,ty]=trackDist2D(x,z);if(d<36)continue;
     const w=rnd(14,40),dd=rnd(14,40);let h=rnd(25,90)+Math.pow(Math.random(),3)*260;if(d<110)h=Math.min(h,ty-14-(110-d)*.05);if(h<12)continue;blds.push([x,0,z,w,h,dd]);
     if(h>70&&Math.random()<.65){const h2=h*rnd(.18,.4);blds.push([x,h,z,w*rnd(.55,.75),h2,dd*rnd(.55,.75)]);if(Math.random()<.5)blds.push([x,h+h2,z,w*.3,h2*.5,dd*.3]);roofs.push([x,h+h2*1.5+2,z])}else roofs.push([x,h+1.5,z]);
     if(Math.random()<.25)strips.push([x+w/2*(Math.random()<.5?-1:1),z+dd/2*(Math.random()<.5?-1:1),h,k%3]);if(Math.random()<.22)crowns.push([x,h-1.2,z,w+.6,dd+.6,k%3])}
@@ -977,7 +980,7 @@ function buildShip(colors,variant,useCustom,look){look=look||{};
   const parts=[],o=new THREE.Object3D(),add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);o.updateMatrix();parts.push([geo,mat,o.matrix.clone()])};
   const thr=[];
   if(useCustom&&custom){const cm=customModel();body.add(cm);cm.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(cm);thr.push([0,lerp(bb.min.y,bb.max.y,.45),bb.min.z+.1,.5])}
-  else if(SG){const m=new THREE.Mesh(SG.g,shipMatFor(variant,acc,look.paint,look.na,look.pat,look.patc));m.castShadow=true;if(SG.lo){const lod=new THREE.LOD(),ml=new THREE.Mesh(SG.lo,m.material);ml.castShadow=true;lod.addLevel(m,0);lod.addLevel(ml,look.me?16:8.5);body.add(lod);body.userData.lod=lod}else body.add(m);body.userData.hull=m;body.userData.geo=SG.g;const b=SG.box,yc=(b.min.y+b.max.y)/2;if(NZT[variant])for(const[x,y,z,r,dn]of NZT[variant])thr.push([x,dn?y+.04:y,dn?z:z+.04,r*1.3,dn]);else for(const sx of[-1,1])thr.push([sx*b.max.x*.26,yc,b.min.z+.2,.42])}
+  else if(SG){const m=new THREE.Mesh(SG.g,shipMatFor(variant,acc,look.paint,look.na,look.pat,look.patc));m.castShadow=true;if(SG.lo){const lod=new THREE.LOD(),ml=new THREE.Mesh(SG.lo,m.material);ml.castShadow=true;lod.addLevel(m,0);lod.addLevel(ml,look.me?(LITE?9:16):(LITE?2:8.5));body.add(lod);body.userData.lod=lod}else body.add(m);body.userData.hull=m;body.userData.geo=SG.g;const b=SG.box,yc=(b.min.y+b.max.y)/2;if(NZT[variant])for(const[x,y,z,r,dn]of NZT[variant])thr.push([x,dn?y+.04:y,dn?z:z+.04,r*1.3,dn]);else for(const sx of[-1,1])thr.push([sx*b.max.x*.26,yc,b.min.z+.2,.42])}
   else{const L2=S.len/2,W2=S.w/2;
     const shape=new THREE.Shape([new THREE.Vector2(0,L2),new THREE.Vector2(S.nose,L2-.5),new THREE.Vector2(W2*.55,L2*.2),new THREE.Vector2(W2,-L2*.55),new THREE.Vector2(W2*.85,-L2),new THREE.Vector2(-W2*.85,-L2),new THREE.Vector2(-W2,-L2*.55),new THREE.Vector2(-W2*.55,L2*.2),new THREE.Vector2(-S.nose,L2-.5)]);
     const hull=new THREE.ExtrudeGeometry(shape,{depth:S.h,bevelEnabled:true,bevelThickness:.14,bevelSize:.12,bevelSegments:6,curveSegments:12});hull.rotateX(Math.PI/2);
@@ -1538,7 +1541,7 @@ function sfx(k,v=1,pan=0){if(!AC||v<=.02)return;const t=AC.currentTime;try{
   case'recharge':{osc(t,.14,'sine',600+v*900,660+v*900,.05,out(0,.1),.01);break}
   case'finish':{const d=out(0,.55,v);[523,659,784,1046,1318].forEach((f,i)=>{osc(t+i*.11,.55,'sine',f,f,.15,d,.005);osc(t+i*.11,.55,'triangle',f*2,f*2,.03,d,.005)});break}}}catch(e){}}
 const MIR={cam:null,el:null,r:null,rt:0,f:0};addEventListener('resize',()=>{MIR.r=null});
-function drawMirror(){const on=opt.mirror&&player&&player.pos&&player.q&&state==='race'&&!TUN.on&&!paused,el=MIR.el||(MIR.el=$('mirror'));if(el&&el.hidden!==!on)el.hidden=!on;if(!on||!el){MIR.f=0;return}
+function drawMirror(){const on=opt.mirror&&!LITE&&player&&player.pos&&player.q&&state==='race'&&!TUN.on&&!paused,el=MIR.el||(MIR.el=$('mirror'));if(el&&el.hidden!==!on)el.hidden=!on;if(!on||!el){MIR.f=0;return}
   const now=performance.now();if(!MIR.r||now-MIR.rt>1500){MIR.r=el.getBoundingClientRect();MIR.rt=now}const r=MIR.r;if(r.width<10)return;
   const pr=renderer.getPixelRatio(),w=Math.max(16,Math.round(r.width*pr*.85)),h=Math.max(8,Math.round(r.height*pr*.85));
   if(!MIR.T){MIR.T=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType});MIR.bs=new THREE.Scene();MIR.bc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:MIR.T.texture,depthTest:false,depthWrite:false}));q.frustumCulled=false;MIR.bs.add(q);MIR.f=0}else if(MIR.T.width!==w||MIR.T.height!==h){MIR.T.setSize(w,h);MIR.f=0}
@@ -2025,7 +2028,7 @@ $('colors').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;opt.color=+
 const OPTS=[
  ['JEU',[['nick','Nom de pilote','txt'],['reset','Recommencer à zéro','reset'],['diff','Difficulté des bots','seg',[[0,'FACILE'],[1,'NORMAL'],[2,'DIFFICILE'],[3,'CAUCHEMAR']],()=>DIFF[opt.diff].h],['laps','Nombre de tours','seg',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]],['rivals','Adversaires (solo)','seg',[[1,'1'],[3,'3'],[5,'5']]],
    ['battle','Durée du combat en arène','seg',[[2,'2 MIN'],[3,'3 MIN'],[5,'5 MIN']]],['aspd','Vitesse dans l’arène','seg',[[0,'LENTE'],[1,'NORMALE'],[2,'RAPIDE']]],['aim','Aide à la visée (arène)','seg',[[1,'ACTIVÉE'],[0,'COUPÉE']],'Tes roquettes s’orientent un peu vers l’adversaire visé.']]],
- ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],'AUTO ajuste la résolution pour rester fluide. 4K est très gourmand.'],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
+ ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],()=>'AUTO ajuste la résolution et passe en mode léger si l’appareil est trop lent'+(AUTO.lite&&opt.q===4?' (mode léger actif sur cet appareil)':'')+'. BAS = mode léger : sans lueur néon ni rétro, pour les tablettes et vieux téléphones.'],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
    ['shadow','Ombres','seg',[[1,'OUI'],[0,'NON']]],['vig','Assombrir les bords','seg',[[1,'OUI'],[0,'NON']]],['ca','Effet de vitesse en turbo','seg',[[1,'OUI'],[0,'NON']]],['fps30','Limiter à 30 images/s','seg',[[0,'NON'],[1,'OUI']],'Économise la batterie et chauffe moins.'],['showFps','Afficher les images/s','seg',[[0,'NON'],[1,'OUI']]]]],
  ['SON',[['vMaster','Volume général','range'],['vMus','Musique','range'],['vSfx','Bruitages','range'],['vEng','Moteur','range'],['aLite','Son allégé · effet au redémarrage','seg',[[0,'NON'],[1,'OUI']]],['juke','','juke']]],
  ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : tiens le téléphone en paysage comme un volant et tourne-le. La position du départ est prise comme centre pendant le compte à rebours. Les flèches restent utilisables.'],['tiltAmp','Inclinaison : réactivité','seg',[[0,'VIVE'],[1,'NORMALE'],[2,'DOUCE']]],['tiltInv','Inclinaison : inverser','seg',[[0,'NON'],[1,'OUI']]],['assist','Aide au pilotage','seg',[[0,'NON'],[1,'NORMALE'],[2,'FORTE']]],['sens','Sensibilité de la direction','range',[50,150]],
@@ -2042,7 +2045,7 @@ function renderOpts(){$('oTabs').innerHTML=OPTS.map((t,i)=>`<button class="${i==
   const rb=$('oReset');if(rb)rb.onclick=e=>{e.stopPropagation();if(!rb.dataset.arm){rb.dataset.arm=1;rb.textContent='TOUCHE ENCORE POUR CONFIRMER';rb.classList.add('sel');sfx('wall');setTimeout(()=>{if(rb.isConnected){delete rb.dataset.arm;rb.textContent='EFFACER MA PROGRESSION';rb.classList.remove('sel')}},3500);return}const keep={cfg:{...(store.cfg||{}),model:0},q2:store.q2,diff:store.diff,nick:store.nick,r21:1};try{localStorage.setItem('rrneon',JSON.stringify(keep))}catch(e){}location.reload()}}
 function setOpt(k,v){opt[k]=v;store.cfg=store.cfg||{};store.cfg[k]=v;if(k==='q')store.q2=v;if(k==='diff')store.diff=v;save();applyOpt(k)}
 function applyOpt(k){const all=!k;
-  if(all||k==='q'||k==='shadow')applyQuality();if((all||k==='bloom')&&bloomPass){bloomPass.strength=[0,.16,.3,.5][opt.bloom];bloomPass.enabled=opt.bloom>0}if((all||k==='vig')&&gradePass)gradePass.uniforms.vig.value=opt.vig?.55:0;
+  if(k==='q'){delete store.autoLite;save()}if(all||k==='q'||k==='shadow')applyQuality();if((all||k==='bloom')&&bloomPass){bloomPass.strength=[0,.16,.3,.5][opt.bloom];bloomPass.enabled=opt.bloom>0}if((all||k==='vig')&&gradePass)gradePass.uniforms.vig.value=opt.vig?.55:0;
   if(master)master.gain.value=opt.vMaster/100;if(musBus)musBus.gain.value=opt.vMus/100;if(sfxBus)sfxBus.gain.value=opt.vSfx/90;
   if(k==='diff')for(const c of cars)if(!c.me)c.skill=DIFF[opt.diff].k;
   const hud=$('hud');hud.style.setProperty('--bs',[.82,1,1.2][opt.btn]);hud.classList.toggle('lefty',!!opt.lefty);$('hMap').hidden=$('hMapF').hidden=!opt.map;$('hBoard').hidden=!opt.board;$('fps').hidden=!opt.showFps;$('hUnit').textContent=opt.unit?'MPH':'KM/H';
@@ -2371,10 +2374,10 @@ function frameLoop(now){requestAnimationFrame(frameLoop);SHT.value=now*.001;if(H
   for(let n=shocks.length-1;n>=0;n--){const s=shocks[n];s.t+=dt;s.m.scale.setScalar(1+s.t*22*s.s);s.m.material.opacity=1-s.t/.4;if(!s.flat)s.m.lookAt(camera.position);if(s.t>.45){scene.remove(s.m);shocks.splice(n,1)}}
   updParts(dt);updFX(dt);boomL.intensity*=Math.exp(-9*dt);shake*=Math.exp(-5*dt);flashA*=Math.exp(-5*dt);$('flash').style.opacity=flashA.toFixed(3);
   if(NET.on&&!NET.racing)netTick(dt);if(!TUN.on)updCam(dt,now);else if(state==='tunnel')updEngine();
-  gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){composer.render(dt);try{drawMirror()}catch(e){}try{drawHolo()}catch(e){}if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
+  gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){if(LITE)renderer.render(scene,camera);else composer.render(dt);try{drawMirror()}catch(e){}try{drawHolo()}catch(e){}if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
   if(opt.q===4&&dt>0&&(state==='race'||state==='tunnel'||state==='count')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
     if(fps<tgt*.8){lowN++;highN=0}else if(fps>tgt*.97){highN++;lowN=0}else{lowN=0;highN=0}
-    let np=dynPR;if(lowN>=2){np=Math.max(.75,dynPR-.15);prCeil=Math.min(prCeil,dynPR-.05);lowN=0}else if(highN>=4&&dynPR+.1<=prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
+    let np=dynPR;if(lowN>=2){lowN=0;prCeil=Math.min(prCeil,dynPR-.05);if(dynPR>(AUTO.lite?.7:.95))np=Math.max(AUTO.lite?.7:.95,dynPR-.15);else if(!AUTO.lite){AUTO.lite=true;store.autoLite=1;save();calcLite();moon.castShadow=false;np=Math.min(1,dynPR+.05)}else np=Math.max(.6,dynPR-.1)}else if(highN>=6&&dynPR+.1<prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
     if(Math.abs(np-dynPR)>.01){dynPR=np;renderer.setPixelRatio(dynPR);resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}}}}
 
 // ================= BOOT =================
