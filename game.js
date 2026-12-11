@@ -1502,7 +1502,7 @@ function mkIR(sec,dec){const r=AC.sampleRate,l=r*sec|0,b=AC.createBuffer(2,l,r);
 function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{const LA=opt.aLite;AC=new(window.AudioContext||window.webkitAudioContext)(LA?{latencyHint:'playback'}:{});
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;comp.connect(AC.destination);
   master=AC.createGain();master.gain.value=opt.vMaster/100;master.connect(comp);sfxBus=AC.createGain();sfxBus.gain.value=opt.vSfx/90;sfxBus.connect(master);
-  const conv=AC.createConvolver();conv.buffer=LA?mkIR(.9,3.2):mkIR(2.6,2.8);const wet=AC.createGain();wet.gain.value=.38;conv.connect(wet);wet.connect(master);revIn=AC.createGain();revIn.connect(conv);
+  revIn=AC.createGain();if(LA){const dl=AC.createDelay(.5),fb=AC.createGain(),lp=AC.createBiquadFilter(),wet=AC.createGain();dl.delayTime.value=.13;fb.gain.value=.28;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.22;revIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master)}else{const conv=AC.createConvolver();conv.buffer=mkIR(2.6,2.8);const wet=AC.createGain();wet.gain.value=.38;conv.connect(wet);wet.connect(master);revIn.connect(conv)}
   musBus=AC.createGain();musBus.gain.value=opt.vMus/100;musBus.connect(master);
   nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   eng=buildEngine();decS();mus.next=AC.currentTime+.1;tryMusic()}catch(e){AC=null}}
@@ -1552,8 +1552,8 @@ function drawMirror(){const on=opt.mirror&&!LITE&&player&&player.pos&&player.q&&
   const sz=renderer.getSize(MIR.sz||(MIR.sz=new THREE.Vector2())),y=innerHeight-r.bottom;renderer.autoClear=false;renderer.setScissorTest(true);renderer.setViewport(r.left,y,r.width,r.height);renderer.setScissor(r.left,y,r.width,r.height);renderer.render(MIR.bs,MIR.bc);renderer.setScissorTest(false);renderer.setViewport(0,0,sz.x,sz.y);renderer.setClearColor(cc,ca);renderer.autoClear=ac}
 function buildEngine(){const L=opt.aLite,bus=AC.createGain();bus.gain.value=0;bus.connect(sfxBus);const rs=AC.createGain();rs.gain.value=.12;bus.connect(rs);rs.connect(revIn);
   const pre=AC.createGain(),dry=AC.createGain(),wet=AC.createGain();dry.gain.value=.62;wet.gain.value=.78;pre.connect(dry);dry.connect(bus);
-  const ph=(L?[0,1,2]:[0,1,2,3,4,5,6,7]).map(()=>{const f=AC.createBiquadFilter();f.type='allpass';f.frequency.value=900;f.Q.value=.7;return f});for(let i=0;i<ph.length-1;i++)ph[i].connect(ph[i+1]);pre.connect(ph[0]);const fb=AC.createGain();fb.gain.value=.45;ph[ph.length-1].connect(fb);fb.connect(ph[0]);ph[ph.length-1].connect(wet);wet.connect(bus);
-  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.35;lg.gain.value=700;lfo.connect(lg);for(const f of ph)lg.connect(f.frequency);
+  const ph=(L?[0]:[0,1,2,3,4,5,6,7]).map(()=>{const f=AC.createBiquadFilter();f.type='allpass';f.frequency.value=900;f.Q.value=.7;return f});for(let i=0;i<ph.length-1;i++)ph[i].connect(ph[i+1]);pre.connect(ph[0]);const fb=AC.createGain();fb.gain.value=L?0:.45;ph[ph.length-1].connect(fb);fb.connect(ph[0]);ph[ph.length-1].connect(wet);wet.connect(bus);
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.35;lg.gain.value=L?0:700;lfo.connect(lg);for(const f of ph)lg.connect(f.frequency);
   // coeur : scies désaccordées filtrées (grondement de propulseur)
   const core=AC.createBiquadFilter();core.type='lowpass';core.Q.value=3.5;core.frequency.value=380;const cg=AC.createGain();cg.gain.value=.0;core.connect(cg);cg.connect(pre);
   const ro=(L?[1,1.006]:[1,1.006,.996,.5]).map(m=>{const o=AC.createOscillator(),g=AC.createGain();o.type=m===.5?'square':'sawtooth';g.gain.value=m===.5?.22:.26;o.connect(g);g.connect(core);return{o,m}});
@@ -2377,7 +2377,7 @@ function frameLoop(now){requestAnimationFrame(frameLoop);SHT.value=now*.001;if(H
   if(NET.on&&!NET.racing)netTick(dt);if(!TUN.on)updCam(dt,now);else if(state==='tunnel')updEngine();
   gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){if(LITE)renderer.render(scene,camera);else composer.render(dt);try{drawMirror()}catch(e){}try{drawHolo()}catch(e){}if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
   if(opt.q===4&&dt>0&&(state==='race'||state==='tunnel'||state==='count')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
-    if(fps<tgt*.8){lowN++;highN=0}else if(fps>tgt*.97){highN++;lowN=0}else{lowN=0;highN=0}
+    if(fps<tgt*.86){lowN++;highN=0}else if(fps>tgt*.97){highN++;lowN=0}else{lowN=0;highN=0}
     let np=dynPR;if(lowN>=2){lowN=0;prCeil=Math.min(prCeil,dynPR-.05);if(dynPR>(AUTO.lite?.7:.95))np=Math.max(AUTO.lite?.7:.95,dynPR-.15);else if(!AUTO.lite){AUTO.lite=true;store.autoLite=1;save();calcLite();moon.castShadow=false;np=Math.min(.75,dynPR)}else np=Math.max(.5,dynPR-.1)}else if(highN>=6&&dynPR+.1<prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
     if(Math.abs(np-dynPR)>.01){dynPR=np;renderer.setPixelRatio(dynPR);resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}}}}
 
