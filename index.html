@@ -664,8 +664,9 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 <section id="pause" class="screen" hidden><div class="panel"><h2>PAUSE</h2><p class="sub">Neon Striker</p><div class="btns"><button class="cta" id="resB">REPRENDRE</button><button class="ghost" id="restartB">RECOMMENCER</button><button class="ghost" id="quitB">MENU</button></div></div></section>
 <section id="pilots" class="screen" hidden>
   <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>PILOTES</h2><button class="mhb plb2" id="plBdg" aria-label="Badges"></button><div class="crb" id="plCr" style="margin-left:auto"></div></div>
-  <div class="pls"><button class="arr" id="plPrev" aria-label="Précédent"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><div class="plstage" id="plStage"><div class="plring"></div><div class="pimg" id="plBig"></div><div class="plrk" id="plRk"></div></div><button class="arr" id="plNext" aria-label="Suivant"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button></div>
-  <div class="plcard" id="plCard"></div><div class="pldots" id="plDots"></div><div class="plb"><button class="cta" id="plBuy">CHOISIR</button></div></section>
+  <div class="plstage" id="plStage"><div class="plring"></div><div class="pimg" id="plBig"></div><div class="plrk" id="plRk"></div></div>
+  <div class="gp plgp"><div class="gsel"><button class="arr" id="plPrev" aria-label="Précédent"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h3 id="plName"></h3><button class="arr" id="plNext" aria-label="Suivant"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button></div><div id="plCard"></div><div class="pldots" id="plDots"></div></div>
+  <div class="gbtm"><button class="cta" id="plBuy">CHOISIR</button></div></section>
 <section id="rank" class="screen" hidden>
   <div class="rkt"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>CLASSEMENT MONDIAL</h2></div>
   <div class="rkb"><div class="rkl"><div class="rkh">TA VITRINE</div><div class="vit" id="rkVit"></div><label class="rkn">PSEUDO <input id="rkNick" maxlength="12" autocomplete="off"></label></div>
@@ -730,32 +731,30 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 <div class="armode" id="dayBox" hidden><div class="amb" style="width:min(560px,94vw);align-items:center;text-align:center"><div class="amh">RÉCOMPENSE DU JOUR</div><p class="dayP">Reviens chaque jour : la récompense grimpe jusqu’au 7ᵉ jour.</p><div class="dayRow" id="dayRow"></div><button class="cta gold" id="dayOk">RÉCUPÉRER <span id="dayAmt"></span></button></div></div>
 <div id="bdgPop" hidden></div>
 <style>
-#pilots .pls{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 54px);bottom:64px;width:46%;display:flex;align-items:center;gap:6px}
-#pilots .pls .arr{flex:0 0 auto;width:44px;height:64px}
-#pilots .plstage{position:relative;flex:1;height:100%;touch-action:pan-y}
+#pilots .plstage{position:absolute;left:calc(max(22px,env(safe-area-inset-left)) + min(430px,calc(100vw - 44px)) + 16px);right:max(22px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 56px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px);touch-action:pan-y}
 #pilots #plBig{position:absolute;inset:0}
-#pilots .plring{position:absolute;left:12%;right:12%;bottom:2%;height:16%;border-radius:50%;border:2px solid var(--pc,#00e5ff);box-shadow:0 0 22px var(--pc,#00e5ff),inset 0 0 18px var(--pc,#00e5ff);opacity:.55;animation:plr 3s ease-in-out infinite}
+#pilots .plring{position:absolute;left:50%;width:min(60%,300px);transform:translateX(-50%);bottom:0;height:16%;border-radius:50%;border:2px solid var(--pc,#00e5ff);box-shadow:0 0 22px var(--pc,#00e5ff),inset 0 0 18px var(--pc,#00e5ff);opacity:.55;animation:plr 3s ease-in-out infinite}
 #pilots .plstage.lock .plring{opacity:.12;animation:none}
-@keyframes plr{50%{opacity:.85;transform:scale(1.04)}}
-#pilots .plrk{position:absolute;left:4px;top:0;font:900 13px/1 Orbitron,sans-serif;letter-spacing:.12em;color:var(--pc);opacity:.85}
-#pilots .plcard{position:absolute;right:max(16px,env(safe-area-inset-right));left:calc(max(14px,env(safe-area-inset-left)) + 48% );top:calc(max(14px,env(safe-area-inset-top)) + 58px);bottom:118px;padding:12px 16px;background:linear-gradient(160deg,rgba(6,12,34,.72),rgba(6,8,24,.5));border:1px solid rgba(255,255,255,.12);border-left:3px solid var(--pc);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));overflow:hidden;display:flex;flex-direction:column;gap:6px;font:600 14px/1.25 Rajdhani,sans-serif;color:#cfe}
-#pilots .plcard h3{margin:0;font:900 clamp(22px,4.4vh,34px)/1 Orbitron,sans-serif;letter-spacing:.1em;color:var(--pc);text-shadow:0 0 14px var(--pc)}
-#pilots .plcard .sp{color:#8fa6c8;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
-#pilots .plcard .fx{color:#9ff0c4;font-size:15px}
-#pilots .plcard .rw{display:flex;gap:8px;flex-wrap:wrap}
-#pilots .plcard .rw span{padding:4px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px;white-space:nowrap}
-#pilots .plcard .rw span b{color:#fff;font-weight:700}
-#pilots .plcard .bd{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#ffd21a;font-size:13px}
-#pilots .plcard .bd svg{width:22px;height:22px}
-#pilots .plcard .st{margin-top:auto;font:900 15px/1 Orbitron,sans-serif;letter-spacing:.1em}
-#pilots .pldots{position:absolute;left:max(18px,env(safe-area-inset-left));right:calc(max(18px,env(safe-area-inset-right)) + 330px);bottom:18px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
-#pilots .pldots button{flex:1;max-width:34px;height:22px;padding:0;background:none;border:0;position:relative}
-#pilots .pldots button:before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);background:var(--pc);box-shadow:0 0 8px var(--pc);opacity:.9;transition:all .2s}
+@keyframes plr{50%{opacity:.85;transform:translateX(-50%) scale(1.04)}}
+#pilots .plrk{position:absolute;left:50%;transform:translateX(-50%);top:4px;font:900 13px/1 Orbitron,sans-serif;letter-spacing:.12em;color:var(--pc);opacity:.85}
+#pilots .plgp{border-left-color:var(--pc)!important}
+#pilots #plName{background:linear-gradient(90deg,#fff,var(--pc))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#plCard{display:flex;flex-direction:column;gap:5px;margin-top:8px;font:600 14px/1.25 Rajdhani,sans-serif;color:#cfe}
+#plCard .sp{color:#8fa6c8;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+#plCard .fx{color:#9ff0c4;font-size:15px}
+#plCard .rw{display:flex;gap:6px;flex-wrap:wrap}
+#plCard .rw span{padding:3px 7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px;white-space:nowrap}
+#plCard .rw span b{color:#fff;font-weight:700}
+#plCard .bd{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#ffd21a;font-size:13px}
+#plCard .bd svg{width:20px;height:20px}
+#plCard .st{font:900 14px/1 Orbitron,sans-serif;letter-spacing:.1em}
+#pilots .pldots{display:flex;align-items:center;justify-content:space-between;gap:2px;margin-top:10px}
+#pilots .pldots button{flex:1;max-width:26px;height:20px;padding:0;background:none;border:0;position:relative}
+#pilots .pldots button:before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%) rotate(45deg);background:var(--pc);box-shadow:0 0 8px var(--pc);opacity:.9;transition:all .2s}
 #pilots .pldots button.lock:before{background:transparent;border:1.5px solid var(--pc);box-shadow:none;opacity:.45}
-#pilots .pldots button.sel:before{width:18px;height:18px;box-shadow:0 0 16px var(--pc),0 0 0 3px rgba(255,255,255,.85)}
-#pilots .pldots button.eq:after{content:"";position:absolute;left:50%;bottom:-3px;width:14px;height:2px;transform:translateX(-50%);background:#fff}
-#pilots .plb{bottom:10px}
-@media (max-height:430px){#pilots .plcard{bottom:108px;padding:8px 12px;gap:4px;font-size:13px}#pilots .plcard .fx{font-size:14px}#pilots .plcard .rw span{font-size:12px;padding:3px 6px}}
+#pilots .pldots button.sel:before{width:15px;height:15px;box-shadow:0 0 14px var(--pc),0 0 0 2px rgba(255,255,255,.85)}
+#pilots .pldots button.eq:after{content:"";position:absolute;left:50%;bottom:-2px;width:12px;height:2px;transform:translateX(-50%);background:#fff}
+@media (max-height:430px){#plCard{gap:3px;margin-top:6px;font-size:13px}#plCard .fx{font-size:14px}#plCard .rw span{font-size:12px;padding:2px 6px}#pilots .pldots{margin-top:6px}}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
