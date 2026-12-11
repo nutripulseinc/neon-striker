@@ -327,7 +327,7 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #tap{margin-top:26px;font:700 16px Orbitron,sans-serif;letter-spacing:.24em;color:var(--or);text-shadow:0 0 14px var(--or);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
-<section id="loader" class="screen"><div class="appver">NEON STRIKER v1.132</div>
+<section id="loader" class="screen"><div class="appver">NEON STRIKER v1.133</div>
   <canvas id="ldStars"></canvas>
   <div class="ldw">
     <img class="lg" src="logo.png" alt="Neon Striker">
@@ -356,7 +356,7 @@ requestAnimationFrame(f)})();
 .rec{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));text-align:right;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
 .rec b{display:block;font:700 26px/1.1 Orbitron,sans-serif;color:var(--bone);letter-spacing:.02em}
 </style>
-<section id="main" class="screen" hidden><div class="appver">v1.132</div>
+<section id="main" class="screen" hidden><div class="appver">v1.133</div>
   <div class="side">
     <img class="mlogo" src="logo.png" alt="Neon Striker">
     <div class="nav">
@@ -536,7 +536,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 @media (max-height:480px){.side{justify-content:center;padding-top:10px!important;padding-bottom:10px!important}.mlogo{width:min(190px,27vw)!important;margin-bottom:2px}.nav{margin-top:6px!important;gap:3px!important}.nav .nb{padding:6px 14px 4px!important;font-size:14px!important;min-height:0}.nav .nb small{font-size:12px}.foot{display:none}}
 @media (max-height:380px){.mlogo{width:min(150px,22vw)!important}.nav .nb{padding:4px 12px 3px!important;font-size:13px!important}.nav{gap:2px!important}}
 </style>
-<section id="options" class="screen" hidden><div class="appver">NEON STRIKER v1.132</div>
+<section id="options" class="screen" hidden><div class="appver">NEON STRIKER v1.133</div>
   <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>OPTIONS</h2></div>
   <div class="otabs" id="oTabs" role="tablist"></div>
   <div class="opt opt2" id="optPanel">
@@ -571,7 +571,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #hSlot2:before,#hSlot2:after{content:'';position:absolute;z-index:-1;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}#hSlot2:before{inset:0;background:linear-gradient(135deg,#00e5ff,#b04bff)}#hSlot2:after{inset:1.5px;background:radial-gradient(circle,rgba(176,75,255,.14),rgba(4,8,24,.9) 70%)}
 #hSlot2.has{opacity:1}#hSlot2 svg{width:28px;height:28px;filter:drop-shadow(0 0 3px rgba(0,229,255,.9)) drop-shadow(0 0 6px rgba(176,75,255,.6))}
 #hSlot2.pop{animation:s2pop .45s ease-out}@keyframes s2pop{0%{transform:scale(1.6);filter:brightness(2.4)}100%{transform:scale(1)}}
-#hud.tunnel #hSlot2{display:none}#hud>*{contain:layout style}.rstw{display:flex;flex:1}#oReset{padding:10px 14px;min-height:42px;font:700 13px/1 Orbitron,sans-serif;letter-spacing:.08em;background:rgba(255,43,60,.12);color:#ff8a95;border:1px solid rgba(255,43,60,.5)}#oReset.sel{background:#ff2b3c;color:#fff;box-shadow:0 0 16px rgba(255,43,60,.6)}
+#hud.tunnel #hSlot2,#hud.tunnel #hSlot3{display:none}#hSlot3{position:absolute;display:grid;place-items:center;isolation:isolate;opacity:.4;transition:opacity .2s;right:calc(max(14px,env(safe-area-inset-right)) + 306px);bottom:124px;width:42px;height:42px}#hSlot3[hidden]{display:none}#hSlot3:before,#hSlot3:after{content:'';position:absolute;z-index:-1;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}#hSlot3:before{inset:0;background:linear-gradient(135deg,#7dff5a,#00e5ff)}#hSlot3:after{inset:1.5px;background:radial-gradient(circle,rgba(125,255,90,.14),rgba(4,8,24,.9) 70%)}#hSlot3.has{opacity:1}#hSlot3 svg{width:28px;height:28px;filter:drop-shadow(0 0 3px rgba(125,255,90,.9)) drop-shadow(0 0 6px rgba(0,229,255,.6))}#hSlot3.pop{animation:s2pop .45s ease-out}#hud>*{contain:layout style}.rstw{display:flex;flex:1}#oReset{padding:10px 14px;min-height:42px;font:700 13px/1 Orbitron,sans-serif;letter-spacing:.08em;background:rgba(255,43,60,.12);color:#ff8a95;border:1px solid rgba(255,43,60,.5)}#oReset.sel{background:#ff2b3c;color:#fff;box-shadow:0 0 16px rgba(255,43,60,.6)}
 /* --- HUD allégé : cadres transparents --- */
 .vf:before{-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:1.5px;box-sizing:border-box;opacity:.75}
 #hud .vf:after{background:linear-gradient(#ff2bd6,#ff2bd6) right 10px top 7px/18px 2px no-repeat,linear-gradient(#00e5ff,#00e5ff) left 7px bottom 8px/2px 12px no-repeat,linear-gradient(160deg,rgba(4,10,30,.22),rgba(4,8,24,.08))!important}
@@ -642,7 +642,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
   <div id="hPos" class="hp"><b>6</b><i>E</i><small>/ 6</small></div>
   <div id="hLap" class="vf"><div class="k" id="hLapK">TOUR</div><div class="v" id="hLapV">1/3</div><div id="hTime">0:00.00</div><div class="hvec" id="hVecW"><i></i><b id="hVec">0</b><small>VECTORS</small></div><div class="hyp" id="hypW"><span>HYPER SPEED</span><div><i></i><i></i><i></i></div></div><div class="k" id="hEnK" style="margin-top:6px">ÉNERGIE</div><div class="en" id="hEnW"><i id="hEn"></i></div></div>
   <ol id="hBoard" class="hp"></ol>
-  <div id="tiltInd" hidden><i></i></div><div id="mirror" hidden><i></i></div><div id="hSlot" class="hp"></div><div id="hSlot2" class="hp"></div><div id="hIname"></div>
+  <div id="tiltInd" hidden><i></i></div><div id="mirror" hidden><i></i></div><div id="hSlot" class="hp"></div><div id="hSlot2" class="hp"></div><div id="hSlot3" class="hp" hidden></div><div id="hIname"></div>
   <div id="hMapW"><div class="vf" id="hMapF"><canvas id="hMap"></canvas></div><button id="pauseB" class="vf" aria-label="Pause"><span>II</span></button></div>
   <div id="hSpd"><canvas id="spdC" width="460" height="270"></canvas><div class="n" id="hKmh">0</div><div class="u" id="hUnit">KM/H</div><div class="od" id="hOd">OVERDRIVE</div></div>
   <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
