@@ -102,13 +102,13 @@ function setupPost(){if(composer){composer.renderTarget1.dispose();composer.rend
   composer.addPass(new OutputPass());gradePass=new ShaderPass(Grade);gradePass.uniforms.vig.value=opt.vig?.55:0;composer.addPass(gradePass);
   if(opt.q===1){smaa=new SMAAPass(sz.x,sz.y);composer.addPass(smaa)}else smaa=null}
 const GPUN=(()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))}catch(e){return''}})();
-const WEAKGPU=coarse&&(/Mali-(T|G3|G5[0-2]|G71|G72)|PowerVR|Adreno \(TM\) ([1-5]\d\d|6[0-1]\d)\b|Adreno \(TM\) 6[0-4]\d|IMG|Vivante|VideoCore/i.test(GPUN)||(navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency||8)<=4);
-const AUTO={lite:false};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);try{scene.environment=LITE?null:envTex}catch(e){}document.body.classList.toggle('lite',LITE)};
+const WEAKGPU=coarse&&/Mali-(T\d|G3\d|G5[0-2]\b|G71|G72)|PowerVR|Adreno \(TM\) [1-5]\d\d\b|Adreno \(TM\) 6[01]\d\b|Vivante|VideoCore/i.test(GPUN);
+if(!store.al2){delete store.autoLite;store.al2=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}const AUTO={lite:false,slow:0};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);try{scene.environment=LITE?null:envTex}catch(e){}document.body.classList.toggle('lite',LITE)};
 let smaa=null,dynPR=1.5,frameAcc=0,frameN=0,lowN=0,highN=0,prCeil=9;const BS=()=>[.3,.5,.6,.75,coarse?.45:.6][opt.q];
 const maxPR=()=>[.6,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.6:2.25)][opt.q];
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer){composer.setSize(innerWidth,innerHeight);bloomPass.resolution.set(innerWidth*BS(),innerHeight*BS())}}
 addEventListener('resize',resize);
-function applyQuality(){AUTO.lite=!!store.autoLite||(WEAKGPU&&store.autoLite!==0);calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?.7:WEAKGPU?1.1:1.5):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
+function applyQuality(){AUTO.lite=store.autoLite===1||(WEAKGPU&&store.autoLite!==0);AUTO.slow=0;calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?.75:1.5):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
   moon.castShadow=opt.q>0&&!LITE&&!!opt.shadow;try{liteMats(WG)}catch(e){}resize();setupPost();resize()}
 
 // ================= LOADING =================
@@ -2377,8 +2377,9 @@ function frameLoop(now){requestAnimationFrame(frameLoop);SHT.value=now*.001;if(H
   if(NET.on&&!NET.racing)netTick(dt);if(!TUN.on)updCam(dt,now);else if(state==='tunnel')updEngine();
   gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){if(LITE)renderer.render(scene,camera);else composer.render(dt);try{drawMirror()}catch(e){}try{drawHolo()}catch(e){}if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
   if(opt.q===4&&dt>0&&(state==='race'||state==='tunnel'||state==='count')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
-    if(fps<tgt*.86){lowN++;highN=0}else if(fps>tgt*.97){highN++;lowN=0}else{lowN=0;highN=0}
-    let np=dynPR;if(lowN>=2){lowN=0;prCeil=Math.min(prCeil,dynPR-.05);if(dynPR>(AUTO.lite?.7:.95))np=Math.max(AUTO.lite?.7:.95,dynPR-.15);else if(!AUTO.lite){AUTO.lite=true;store.autoLite=1;save();calcLite();moon.castShadow=false;np=Math.min(.75,dynPR)}else np=Math.max(.5,dynPR-.1)}else if(highN>=6&&dynPR+.1<prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
+    if(fps<tgt*.75){lowN++;highN=0}else if(fps>tgt*.95){highN++;lowN=0}else{lowN=0;highN=0}
+    AUTO.slow=(!AUTO.lite&&fps<tgt*.55&&dynPR<=1.05)?AUTO.slow+1:0;
+    let np=dynPR;if(AUTO.slow>=3){AUTO.lite=true;store.autoLite=1;save();calcLite();moon.castShadow=false;try{liteMats(WG)}catch(e){}np=.75;AUTO.slow=0;lowN=0}else if(lowN>=2){lowN=0;prCeil=Math.min(prCeil,dynPR+.05);np=Math.max(AUTO.lite?.6:1,dynPR-.15)}else if(highN>=4&&dynPR+.1<=prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
     if(Math.abs(np-dynPR)>.01){dynPR=np;renderer.setPixelRatio(dynPR);resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}}}}
 
 // ================= BOOT =================
