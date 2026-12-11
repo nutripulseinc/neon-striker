@@ -102,13 +102,13 @@ function setupPost(){if(composer){composer.renderTarget1.dispose();composer.rend
   composer.addPass(new OutputPass());gradePass=new ShaderPass(Grade);gradePass.uniforms.vig.value=opt.vig?.55:0;composer.addPass(gradePass);
   if(opt.q===1){smaa=new SMAAPass(sz.x,sz.y);composer.addPass(smaa)}else smaa=null}
 const GPUN=(()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))}catch(e){return''}})();
-const WEAKGPU=coarse&&/Mali-(T\d|G3\d|G5[0-2]\b|G71|G72)|PowerVR|Adreno \(TM\) [1-5]\d\d\b|Adreno \(TM\) 6[01]\d\b|Vivante|VideoCore/i.test(GPUN);
-if(!store.al2){delete store.autoLite;store.al2=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}const AUTO={lite:false,slow:0};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);try{scene.environment=LITE?null:envTex}catch(e){}document.body.classList.toggle('lite',LITE)};
+const WEAKGPU=coarse&&/Mali-(T\d|G3\d|G5[0-2]\b)|PowerVR|Adreno \(TM\) [1-4]\d\d\b|Adreno \(TM\) 50\d\b|Vivante|VideoCore/i.test(GPUN);
+if(!store.al3){delete store.autoLite;store.al2=store.al3=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}const AUTO={lite:false,slow:0};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);try{scene.environment=LITE?null:envTex}catch(e){}document.body.classList.toggle('lite',LITE)};
 let smaa=null,dynPR=1.5,frameAcc=0,frameN=0,lowN=0,highN=0,prCeil=9;const BS=()=>[.3,.5,.6,.75,coarse?.45:.6][opt.q];
 const maxPR=()=>[.6,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.6:2.25)][opt.q];
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(composer){composer.setSize(innerWidth,innerHeight);bloomPass.resolution.set(innerWidth*BS(),innerHeight*BS())}}
 addEventListener('resize',resize);
-function applyQuality(){AUTO.lite=store.autoLite===1||(WEAKGPU&&store.autoLite!==0);AUTO.slow=0;calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?.75:1.5):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
+function applyQuality(){AUTO.lite=store.autoLite===1||(WEAKGPU&&store.autoLite!==0);AUTO.slow=0;calcLite();prCeil=9;dynPR=opt.q===4?Math.min(maxPR(),AUTO.lite?.75:1.6):Math.min(devicePixelRatio,maxPR());renderer.setPixelRatio(dynPR);const s=opt.q>=2?2048:1024;moon.shadow.mapSize.set(s,s);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}
   moon.castShadow=opt.q>0&&!LITE&&!!opt.shadow;try{liteMats(WG)}catch(e){}resize();setupPost();resize()}
 
 // ================= LOADING =================
@@ -2029,7 +2029,7 @@ $('colors').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;opt.color=+
 const OPTS=[
  ['JEU',[['nick','Nom de pilote','txt'],['reset','Recommencer à zéro','reset'],['diff','Difficulté des bots','seg',[[0,'FACILE'],[1,'NORMAL'],[2,'DIFFICILE'],[3,'CAUCHEMAR']],()=>DIFF[opt.diff].h],['laps','Nombre de tours','seg',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]],['rivals','Adversaires (solo)','seg',[[1,'1'],[3,'3'],[5,'5']]],
    ['battle','Durée du combat en arène','seg',[[2,'2 MIN'],[3,'3 MIN'],[5,'5 MIN']]],['aspd','Vitesse dans l’arène','seg',[[0,'LENTE'],[1,'NORMALE'],[2,'RAPIDE']]],['aim','Aide à la visée (arène)','seg',[[1,'ACTIVÉE'],[0,'COUPÉE']],'Tes roquettes s’orientent un peu vers l’adversaire visé.']]],
- ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],()=>'AUTO ajuste la résolution et passe en mode léger si l’appareil est trop lent'+(AUTO.lite&&opt.q===4?' (mode léger actif sur cet appareil)':'')+'. BAS = mode léger : sans lueur néon ni rétro, pour les tablettes et vieux téléphones.'],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
+ ['GRAPHISMES',[['q','Qualité','seg',[[4,'AUTO'],[0,'BAS'],[1,'MOYEN'],[2,'ULTRA'],[3,'4K']],()=>'AUTO règle la résolution selon ton appareil en restant en pleine qualité. BAS = mode léger pour tablettes et vieux téléphones. · '+(LITE?'Mode léger actif':'Qualité complète')+' · '+Math.round(dynPR*100)/100+'x · '+(GPUN||'GPU ?').replace(/^ANGLE \(|\)$/g,'').slice(0,40)],['bloom','Lueur néon','seg',[[0,'AUCUNE'],[1,'DOUCE'],[2,'NORMALE'],[3,'FORTE']]],
    ['shadow','Ombres','seg',[[1,'OUI'],[0,'NON']]],['vig','Assombrir les bords','seg',[[1,'OUI'],[0,'NON']]],['ca','Effet de vitesse en turbo','seg',[[1,'OUI'],[0,'NON']]],['fps30','Limiter à 30 images/s','seg',[[0,'NON'],[1,'OUI']],'Économise la batterie et chauffe moins.'],['showFps','Afficher les images/s','seg',[[0,'NON'],[1,'OUI']]]]],
  ['SON',[['vMaster','Volume général','range'],['vMus','Musique','range'],['vSfx','Bruitages','range'],['vEng','Moteur','range'],['aLite','Son allégé · effet au redémarrage','seg',[[0,'NON'],[1,'OUI']]],['juke','','juke']]],
  ['COMMANDES',[['tilt','Direction','seg',[[0,'BOUTONS'],[1,'INCLINAISON']],'Inclinaison : tiens le téléphone en paysage comme un volant et tourne-le. La position du départ est prise comme centre pendant le compte à rebours. Les flèches restent utilisables.'],['tiltAmp','Inclinaison : réactivité','seg',[[0,'VIVE'],[1,'NORMALE'],[2,'DOUCE']]],['tiltInv','Inclinaison : inverser','seg',[[0,'NON'],[1,'OUI']]],['assist','Aide au pilotage','seg',[[0,'NON'],[1,'NORMALE'],[2,'FORTE']]],['sens','Sensibilité de la direction','range',[50,150]],
@@ -2376,10 +2376,11 @@ function frameLoop(now){requestAnimationFrame(frameLoop);SHT.value=now*.001;if(H
   updParts(dt);updFX(dt);boomL.intensity*=Math.exp(-9*dt);shake*=Math.exp(-5*dt);flashA*=Math.exp(-5*dt);$('flash').style.opacity=flashA.toFixed(3);
   if(NET.on&&!NET.racing)netTick(dt);if(!TUN.on)updCam(dt,now);else if(state==='tunnel')updEngine();
   gradePass.uniforms.ca.value=(opt.ca&&player&&(state==='race'||state==='tunnel')&&player.boostT>0?1.1:0)+hitCA;if(!(paused&&pauseDrawn>1)){if(LITE)renderer.render(scene,camera);else composer.render(dt);try{drawMirror()}catch(e){}try{drawHolo()}catch(e){}if(paused)pauseDrawn++}if(!paused)pauseDrawn=0;
-  if(opt.q===4&&dt>0&&(state==='race'||state==='tunnel'||state==='count')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
+  if(opt.q===4&&dt>0&&((state==='race'&&raceT>5)||state==='tunnel')){frameAcc+=dt;frameN++;if(frameAcc>2){const fps=frameN/frameAcc,tgt=opt.fps30?29:58;frameAcc=0;frameN=0;
     if(fps<tgt*.75){lowN++;highN=0}else if(fps>tgt*.95){highN++;lowN=0}else{lowN=0;highN=0}
-    AUTO.slow=(!AUTO.lite&&fps<tgt*.55&&dynPR<=1.05)?AUTO.slow+1:0;
-    let np=dynPR;if(AUTO.slow>=3){AUTO.lite=true;store.autoLite=1;save();calcLite();moon.castShadow=false;try{liteMats(WG)}catch(e){}np=.75;AUTO.slow=0;lowN=0}else if(lowN>=2){lowN=0;prCeil=Math.min(prCeil,dynPR+.05);np=Math.max(AUTO.lite?.6:1,dynPR-.15)}else if(highN>=4&&dynPR+.1<=prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
+    const flo=AUTO.lite?.6:1.15;AUTO.slow=(!AUTO.lite&&fps<tgt*.55&&dynPR<=flo+.01)?AUTO.slow+1:0;
+    if(AUTO.slow>=4&&!store.liteHint){store.liteHint=1;save();msg('ÇA RAME ? OPTIONS → QUALITÉ → BAS',3200,true)}
+    let np=dynPR;if(lowN>=2){lowN=0;prCeil=Math.min(prCeil,dynPR+.05);np=Math.max(flo,dynPR-.15)}else if(highN>=4&&dynPR+.1<=prCeil){np=Math.min(maxPR(),dynPR+.1);highN=0}
     if(Math.abs(np-dynPR)>.01){dynPR=np;renderer.setPixelRatio(dynPR);resize();const sz=renderer.getDrawingBufferSize(new THREE.Vector2());if(smaa)smaa.setSize(sz.x,sz.y)}}}}
 
 // ================= BOOT =================
