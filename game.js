@@ -1372,7 +1372,7 @@ let ROOMNS=null;
 const nickOk=s=>String(s||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
 const SB_URL='https://cxpdbndlgfrqnyndtsam.supabase.co',SB_KEY='sb_publishable_-UGwCGwf_pqhBS2I69-0Zg_eUxeFiNV';
-async function getRoom(){if(ROOMNS)return ROOMNS;try{if(window.claude&&typeof window.claude.use==='function')ROOMNS=await window.claude.use('room')}catch(e){ROOMNS=null}
+async function getRoom(){if(ROOMNS)return ROOMNS;if(window.__ROOMTEST)return ROOMNS=window.__ROOMTEST();try{if(window.claude&&typeof window.claude.use==='function')ROOMNS=await window.claude.use('room')}catch(e){ROOMNS=null}
   if(!ROOMNS&&SB_URL&&SB_KEY){try{ROOMNS=await supaRoom()}catch(e){ROOMNS=null}}return ROOMNS}
 // Supabase Realtime adapter exposing the same small API as Claude's room capability (join → presence/onPeers/leave)
 async function supaRoom(){const{createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:40}}});
@@ -1393,16 +1393,18 @@ async function supaRoom(){const{createClient}=await import('https://cdn.jsdelivr
 const humans=()=>NET.peers.filter(p=>p.kind==='viewer'&&p.presence&&p.presence.jt).slice().sort((a,b)=>a.presence.jt-b.presence.jt||(a.peer<b.peer?-1:1));
 const hostPeer=()=>humans()[0]||null,isHost=()=>{const h=hostPeer();return!!h&&h.peer===NET.me};
 function netMsg(t){$('onMsg').textContent=t}
+function netToast(t){const e=$('onToast');if(!e)return;e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(netToast.t);netToast.t=setTimeout(()=>e.classList.remove('on'),3500)}
+const inviteUrl=()=>location.origin+location.pathname+'?join='+NET.code;
 async function netJoin(code,create){code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(code.length<4){netMsg('Le code fait 4 caractères.');return}
   const nick=nickOk($('nick').value);if(!nick){netMsg('Choisis un pseudo d’abord.');$('nick').focus();return}store.nick=nick;save();
   netMsg('Connexion…');const R=await getRoom();if(!R){netMsg('Le jeu en ligne n’est pas disponible pour l’instant (pas de connexion au serveur de jeu).');return}
   try{NET.rm=await R.join('ns-'+code.toLowerCase())}catch(e){netMsg(e&&e.code==='not_permitted'?'Ton compte n’a pas accès au jeu en ligne ici.':'Connexion impossible, réessaie.');return}
-  Object.assign(NET,{on:true,code,jt:Date.now()+(create?0:5),me:null,peers:[],cfg:null,lastGo:0,racing:false,seen:{}});
+  NET.known=new Set();NET.greet=0;Object.assign(NET,{on:true,code,jt:Date.now()+(create?0:5),me:null,peers:[],cfg:null,lastGo:0,racing:false,seen:{}});
   NET.unsub.push(NET.rm.onPeers(ch=>{NET.peers=ch.peers;for(const p of ch.peers)if(p.sameTab)NET.me=p.peer;onNetPeers(ch)},()=>{netMsg('Connexion perdue.');netLeave();toMain()}));
   netSend(true);$('onA').hidden=true;$('onB').hidden=false;$('onCode').textContent=code;renderLobby();netMsg('')}
-function netLeave(){for(const u of NET.unsub)try{u()}catch(_){}NET.unsub=[];if(NET.rm)NET.rm.leave().catch(()=>{});NET.rm=null;NET.on=false;NET.racing=false;NET.byId.clear();$('onA').hidden=false;$('onB').hidden=true}
+function netLeave(){$('onGo').hidden=true;for(const u of NET.unsub)try{u()}catch(_){}NET.unsub=[];if(NET.rm)NET.rm.leave().catch(()=>{});NET.rm=null;NET.on=false;NET.racing=false;NET.byId.clear();$('onA').hidden=false;$('onB').hidden=true}
 function netSend(force){if(!NET.rm)return;const now=performance.now();if(!force&&now-NET.pT<85)return;NET.pT=now;
-  const o={n:store.nick||'Pilote',m:opt.model,c:opt.color,p:store.paint||'base',pt:store.pat||'none',pc:store.patc||'',fs:store.fstyle||'',cp:store.paint==='custom'&&store.cpaint?[store.cpaint.h,store.cpaint.s,store.cpaint.l,store.cpaint.f,store.cpaint.g,store.cpaint.h2].join(','):'',md:Object.values(store.mods||{}).filter(Boolean).join(','),fl:typeof store.flame==='string'?store.flame:'',jt:NET.jt,sel:isHost()?NET.sel:null,cfg:isHost()&&NET.cfg?NET.cfg:null,cs:null,ev:NET.ev.length?NET.ev:null};
+  const o={n:store.nick||'Pilote',m:opt.model,c:opt.color,p:store.paint||'base',pt:store.pat||'none',pc:store.patc||'',fs:store.fstyle||'',cp:store.paint==='custom'&&store.cpaint?[store.cpaint.h,store.cpaint.s,store.cpaint.l,store.cpaint.f,store.cpaint.g,store.cpaint.h2].join(','):'',md:Object.values(store.mods||{}).filter(Boolean).join(','),fl:typeof store.flame==='string'?store.flame:'',jt:NET.jt,st:state==='online'?'lobby':NET.racing?'race':'menu',sel:isHost()?NET.sel:null,cfg:isHost()&&NET.cfg?NET.cfg:null,cs:null,ev:NET.ev.length?NET.ev:null};
   if(NET.racing)o.cs=cars.filter(c=>!c.remote&&!c.left).map(c=>[c.nid,...carState(c)]);NET.rm.presence(o).catch(()=>{})}
 function carState(c){const f=(c.boostT>0)|(c.shieldT>0)<<1|(c.slowT>0)<<2|(c.spinT>0)<<3|(c.hitT>0)<<4|(c.dead>0)<<5|(c.inv>0)<<6|(c.air?1:0)<<7|(c.fin?1:0)<<8|(c.gunT>0)<<9;
   return[r1(c.s),r2(c.lat),r3(c.dh),r1(c.spd),r2(c.h),c.lap,Math.round(c.en),f,r1(c.ftime||0),c.deaths||0,Date.now()]}
@@ -1410,7 +1412,7 @@ function netApply(c,a){const[s,lat,dh,spd,h,lap,en,f,ft,de,t]=a;if(typeof s!=='n
   c.lap=lap|0;c.en=clamp(+en||0,0,100);c.boostT=f&1?1:0;c.shieldT=f&2?3:0;c.slowT=f&4?1:0;if(f&8&&!(c.spinT>0)){c.spinT=c.spinDur=.9}if(f&16&&!(c.hitT>0)){c.hitT=c.hitDur=1.2}
   if(f&32&&!(c.dead>0)&&c.pos)boom(c.pos,1.4,0xff3030);c.dead=f&32?1:0;c.inv=f&64?1:0;c.air=!!(f&128);if(f&256&&!c.fin){c.fin=true;c.ftime=+ft||raceT}c.gunT=f&512?1:0;c.deaths=de|0}
 function netEv(a){NET.ev.push([++NET.evId,Date.now(),...a]);if(NET.ev.length>14)NET.ev.shift();netSend(true)}
-function onNetPeers(ch){
+function onNetPeers(ch){if(NET.on){NET.known=NET.known||new Set();for(const p of humans()){if(!NET.known.has(p.peer)){NET.known.add(p.peer);if(!p.sameTab){const n=nickOk(p.presence.n)||'Un pilote';if((p.presence.jt||0)>NET.jt){sfx('pickup');netToast(`${n} a rejoint la partie !`)}else if(p===hostPeer()&&!NET.greet){NET.greet=1;sfx('pickup');netToast(`Tu as rejoint la partie de ${n} !`)}}}}for(const p of ch.left){if(NET.known.has(p.peer)){NET.known.delete(p.peer);const n=p.presence&&nickOk(p.presence.n);if(n)netToast(`${n} a quitté la partie`)}}}
   for(const p of ch.left){for(const c of cars)if(c.nid&&(c.nid===p.peer||c.nid.startsWith(p.peer+'#'))){c.left=true;c.hid=true;if(c.v)c.v.g.visible=false}}
   if(state==='online')renderLobby();
   const h=hostPeer(),cf=h&&h.presence.cfg;if(cf&&cf.go&&cf.go!==NET.lastGo&&Array.isArray(cf.roster)&&cf.roster.includes(NET.me)&&Date.now()-cf.go<20000){NET.lastGo=cf.go;netStart(cf,h.peer);return}
@@ -1445,13 +1447,16 @@ async function netStart(cf,hp){const def=TRACKS.find(t=>t.id===cf.trk)||TRACKS[0
   if(loadedId!==def.id){$('busy').hidden=false;await tick();await tick();await loadWorld(def);$('busy').hidden=true}
   makeNetCars(cf,hp);resetCars();NET.ev=[];NET.seen={};for(const p of NET.peers){const ev=p.presence&&p.presence.ev;if(Array.isArray(ev))NET.seen[p.peer]=Math.max(0,...ev.map(e=>+e[0]||0))}
   NET.t0=Math.max(cf.t0,Date.now()+1500);NET.racing=true;startRace(true);countT=(NET.t0-Date.now())/1000+.6;netSend(true)}
-function toLobby(){NET.racing=false;state='online';paused=false;clearWorld();setCarsVisible(false);ui('online');renderLobby();netSend(true);if(eng)eng.bus.gain.value=0}
-function renderLobby(){if(!NET.on)return;const hs=humans(),host=isHost(),hp=hostPeer();
-  $('onList').innerHTML=hs.map(p=>{const pr=p.presence,m=pr.m===CI?0:clamp(pr.m|0,0,BASEN-1);return`<li><span style="background:${accHex(clamp(pr.c|0,0,ACC.length-1))||MODELS[m].glow}"></span>${esc(nickOk(pr.n)||'Pilote')}<small>${esc(MODELS[m].n)}${p===hp?' · hôte':''}${p.sameTab?' · toi':''}</small></li>`}).join('')||'<li>Connexion…</li>';
+function toLobby(){NET.racing=false;state='online';$('onA').hidden=true;$('onB').hidden=false;paused=false;clearWorld();setCarsVisible(false);ui('online');renderLobby();netSend(true);if(eng)eng.bus.gain.value=0}
+function renderLobby(){if(!NET.on)return;const hs=humans(),host=isHost(),hp=hostPeer(),hn=hp?nickOk(hp.presence.n)||'l’hôte':'l’hôte';
+  const stOf=p=>p.sameTab?(state==='online'?'lobby':'menu'):(p.presence.st||'lobby'),lbl={lobby:'<b class="rdy">PRÊT</b>',race:'<b class="busy">EN COURSE</b>',menu:'<b class="busy">DANS LES MENUS</b>'};
+  $('onList').innerHTML=hs.map(p=>{const pr=p.presence,m=pr.m===CI?0:clamp(pr.m|0,0,BASEN-1);return`<li><span style="background:${accHex(clamp(pr.c|0,0,ACC.length-1))||MODELS[m].glow}"></span>${esc(nickOk(pr.n)||'Pilote')}<small>${esc(MODELS[m].n)}${p===hp?' · hôte':''}${p.sameTab?' · toi':''}</small>${lbl[stOf(p)]||''}</li>`}).join('')+(host&&hs.length<2?'<li class="wait"><span></span>En attente d’un ami…<small>il apparaîtra ici dès qu’il aura rejoint</small></li>':'')||'<li>Connexion…</li>';
   $('onHostOpts').hidden=!host;$('onGo').hidden=!host;const sel=host?NET.sel:(hp&&hp.presence.sel)||{};const t=TRACKS.find(x=>x.id===sel.trk);
-  $('onWait').textContent=host?(hs.length<2?'Partage le code : tes amis apparaîtront ici. Tu peux aussi lancer avec des bots.':`${hs.length} pilotes prêts.`):`En attente de l’hôte${t?' · '+t.name+(t.arena?' (combat)':'')+' · '+(sel.bots|0)+' bots':''}…`;
+  const ready=hs.filter(p=>stOf(p)==='lobby').length,notReady=hs.length-ready;
+  $('onGo').textContent=hs.length<2?'LANCER SEUL (AVEC BOTS)':`LANCER · ${ready} PILOTE${ready>1?'S':''}`;
+  $('onWait').innerHTML=host?(hs.length<2?'<b>1.</b> Touche <b>INVITER</b> et envoie le lien à ton ami · <b>2.</b> attends qu’il apparaisse ci-dessus · <b>3.</b> touche <b>LANCER</b>.':notReady?`${notReady} pilote${notReady>1?'s':''} pas encore prêt${notReady>1?'s':''} : attends un peu ou lance sans ${notReady>1?'eux':'lui'}.`:'Tout le monde est prêt, lance la course !'):(hp&&hp.presence.st==='race'?`${esc(hn)} est en pleine course. Tu seras dans la suivante, reste ici.`:`Tu es dans la partie de <b>${esc(hn)}</b>${t?' · '+esc(t.name)+(t.arena?' (combat)':'')+' · '+(sel.bots|0)+' bots':''}. La course démarre dès qu’${esc(hn)} touche LANCER.`);
   $('onTrk').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===NET.sel.trk));$('onBots').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===NET.sel.bots))}
-function netLaunch(){if(!isHost())return;const roster=humans().slice(0,6).map(p=>p.peer);NET.cfg={go:Date.now(),trk:NET.sel.trk,bots:NET.sel.bots,t0:Date.now()+6500,roster};netSend(true);NET.lastGo=NET.cfg.go;netStart(NET.cfg,NET.me)}
+function netLaunch(){if(!isHost())return;const roster=humans().filter(p=>p.sameTab||(p.presence&&p.presence.st==='lobby')).slice(0,6).map(p=>p.peer);NET.cfg={go:Date.now(),trk:NET.sel.trk,bots:NET.sel.bots,t0:Date.now()+6500,roster};netSend(true);NET.lastGo=NET.cfg.go;netStart(NET.cfg,NET.me)}
 
 // ================= INPUT =================
 const keys={},tp={};let fireQ=false,jumpQ=false;
@@ -1769,7 +1774,7 @@ const SBH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'app
 async function lbPost(row){const r=await fetch(SB_URL+'/rest/v1/ns_results',{method:'POST',headers:{...SBH(),Prefer:'return=minimal'},body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,80))}
 async function lbFlush(){const q=store.lbq||[];if(!q.length)return;const left=[];for(const row of q){try{await lbPost(row)}catch(e){if(!/too fast|check|violates/i.test(e.message))left.push(row);break}}store.lbq=left.concat(q.slice(q.indexOf(left[0])+1>0?q.indexOf(left[0])+1:q.length));save()}
 function lbSubmit(row){store.lbq=(store.lbq||[]).slice(-9);store.lbq.push({pid:myPid(),nick:myNick(),...row});save();setTimeout(()=>lbFlush().catch(()=>{}),300)}
-function endTrophy(){NEXTT=null;$('againB').textContent='REJOUER';$('resGar').textContent='GARAGE';if(!player)return;if(!ARENA&&!NET.on&&player.fin&&TR&&!TR.arena){store.tp=store.tp||{};const was=store.tp[TR.id],i=raceTracks.findIndex(t=>t.id===TR.id);if(!was||player.rank<was){store.tp[TR.id]=player.rank;save()}if(player.rank===1&&was!==1&&i>=0&&raceTracks[i+1]&&!DEV()){setTimeout(()=>msg('NOUVEAU CIRCUIT DÉBLOQUÉ : '+raceTracks[i+1].name,2600,false,true),900)}if(player.rank===1&&i>=0&&raceTracks[i+1]&&tUnl(i+1)){NEXTT=raceTracks[i+1];$('againB').textContent='COURSE SUIVANTE ›';$('resGar').textContent='REJOUER'}}const field=cars.filter(c=>!c.left).length;let place=player.rank,mode=PRIS?'prison':ARENA?'arena':'race';
+function endTrophy(){NEXTT=null;$('againB').textContent=NET.on?'RETOUR AU SALON':'REJOUER';$('resGar').textContent='GARAGE';if(!player)return;if(!ARENA&&!NET.on&&player.fin&&TR&&!TR.arena){store.tp=store.tp||{};const was=store.tp[TR.id],i=raceTracks.findIndex(t=>t.id===TR.id);if(!was||player.rank<was){store.tp[TR.id]=player.rank;save()}if(player.rank===1&&was!==1&&i>=0&&raceTracks[i+1]&&!DEV()){setTimeout(()=>msg('NOUVEAU CIRCUIT DÉBLOQUÉ : '+raceTracks[i+1].name,2600,false,true),900)}if(player.rank===1&&i>=0&&raceTracks[i+1]&&tUnl(i+1)){NEXTT=raceTracks[i+1];$('againB').textContent='COURSE SUIVANTE ›';$('resGar').textContent='REJOUER'}}const field=cars.filter(c=>!c.left).length;let place=player.rank,mode=PRIS?'prison':ARENA?'arena':'race';
   if(PRIS)place=PRIS.win===player.team?1:PRIS.win==='='?2:9;else if(!ARENA&&!player.fin)place=99;
   const pts=PRIS?(place===1?20:place===2?10:5):place<=12?Math.round(PPTS[place-1]*(field<4?.6:1)):0;
   if(field>=2)lbSubmit({mode,track:String(TR.id||'arena').slice(0,24),place:Math.min(12,place),field:Math.min(12,Math.max(2,field)),time_ms:mode==='race'&&player.fin&&player.ftime>15?Math.round(player.ftime*1000):null,pts:Math.min(30,pts)});
@@ -2006,14 +2011,14 @@ $('tCards').onclick=async e=>{const b=e.target.closest('.tc');if(!b)return;const
 $('tGo').onclick=async()=>{const def=raceTracks.find(t=>t.id===store.trk)||raceTracks[0];await ensureWorld(def);startRace()};
 $('goArena').onclick=()=>{sfx('ui');$('arMode').hidden=false};
 for(const[id,p]of[['amSurv',false],['amPris',true]])$(id).onclick=async()=>{sfx('ui');$('arMode').hidden=true;PRIS=p?{win:null}:false;await ensureWorld(TRACKS.find(t=>t.arena));startRace()};$('amX').onclick=()=>{$('arMode').hidden=true};
-$('goOnline').onclick=()=>{sfx('ui');fixModel();state='online';ui('online');$('nick').value=store.nick||'';if(NET.on)renderLobby();else{$('onA').hidden=false;$('onB').hidden=true;netMsg('')}};
+$('goOnline').onclick=()=>{sfx('ui');fixModel();state='online';ui('online');$('nick').value=store.nick||'';if(NET.on)renderLobby();else{$('onA').hidden=false;$('onB').hidden=true;$('onGo').hidden=true;netMsg('')}};
 $('onCreate').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.random()*A.length|0];netJoin(c,true)};
 $('onJoin').onclick=()=>netJoin($('code').value,false);
 $('onLeave').onclick=()=>{netLeave();netMsg('')};$('onBack').onclick=()=>{if(NET.on)netLeave();toMain()};
 $('onTrk').innerHTML=TRACKS.map(t=>`<button data-v="${t.id}">${t.arena?'ARÈNE':t.name.split(' ').pop()}</button>`).join('');
 $('onTrk').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.sel.trk=b.dataset.v;renderLobby();netSend(true)};
 $('onBots').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.sel.bots=+b.dataset.v;renderLobby();netSend(true)};
-$('onGo').onclick=()=>netLaunch();$('goGarage').onclick=()=>{sfx('ui');toGarage()};$('goOpt').onclick=()=>{sfx('ui');toOptions()};
+$('onGo').onclick=()=>netLaunch();$('onInv').onclick=async()=>{const u=inviteUrl(),txt=`Rejoins-moi sur Neon Striker ! Code ${NET.code}`;try{if(navigator.share){await navigator.share({title:'Neon Striker',text:txt,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt+' '+u);netToast('Lien copié : colle-le dans un message à ton ami')}catch(e){netToast(u)}};$('goGarage').onclick=()=>{sfx('ui');toGarage()};$('goOpt').onclick=()=>{sfx('ui');toOptions()};
 const reGarage=()=>{if(owned(opt.model))store.model=opt.model;store.color=opt.color;save();if(opt.model<BASEN&&!SHIPGEO[opt.model]&&shipLoader)needShip(opt.model);else{makeCars(true);resetCars();setCarsVisible(true)}renderGarage();sfx('ui');clearTimeout(reGarage.t);reGarage.t=setTimeout(()=>{if(state==='garage'&&shipLoader)for(const m of[shipStep(1),shipStep(-1)])if(m<BASEN&&!SHIPP[m])shipLoader(m)},450)};
 $('gPrev').onclick=()=>{opt.model=shipStep(-1);reGarage()};$('gNext').onclick=()=>{opt.model=shipStep(1);reGarage()};
 $('colors').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;opt.color=+b.dataset.i;reGarage()};
@@ -2382,7 +2387,7 @@ function frameLoop(now){requestAnimationFrame(frameLoop);SHT.value=now*.001;if(H
   await step('Mise en grille',.9,()=>{makeCars();resetCars();setCarsVisible(false)});
   state='title';updCam(0,0);prewarm();ldB=1;ldLabel='Prêt';showLd();requestAnimationFrame(frameLoop);
   $('tap').hidden=false;$('loader').classList.add('ready');
-  const go=()=>{initAudio();$('loader').classList.add('out');setTimeout(()=>$('loader').hidden=true,600);toMain();
+  const go=()=>{initAudio();$('loader').classList.add('out');setTimeout(()=>$('loader').hidden=true,600);toMain();{const jc=(new URLSearchParams(location.search).get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(jc.length===4){try{history.replaceState(null,'',location.pathname)}catch(_){}setTimeout(()=>{$('goOnline').click();$('code').value=jc;if(nickOk(store.nick||''))netJoin(jc,false);else{netMsg('Choisis ton pseudo puis touche REJOINDRE pour entrer dans la partie '+jc+'.');$('nick').focus()}},400)}}
     if(coarse){const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen)?.call(d);p&&p.catch&&p.catch(()=>{});screen.orientation?.lock?.('landscape').catch(()=>{})}catch(_){}}};
   $('loader').addEventListener('click',go,{once:true});addEventListener('keydown',function k(){removeEventListener('keydown',k);if(state==='title')go()});
   window.__rr={get track(){return track},get loop(){return musicSrc&&[musicSrc.loopStart,musicSrc.loopEnd,musicSrc.buffer.duration,musicSrc.buffer.sampleRate]},get state(){return state},cars,startRace,scene,camera,renderer,toGarage,frame,get player(){return player}};

@@ -459,12 +459,13 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
     <p class="hint" id="onMsg" role="status"></p>
   </div>
   <div class="opt" id="onB" hidden>
-    <div class="orow"><span>Code de la partie</span><div class="bigcode" id="onCode">----</div><p class="hint">Tes amis ouvrent le jeu, touchent EN LIGNE et tapent ce code.</p></div>
+    <div class="orow"><span>Code de la partie</span><div class="invr"><div class="bigcode" id="onCode">----</div><button class="cta" id="onInv">INVITER UN AMI</button></div><p class="hint">Ton ami touche le lien reçu et arrive directement ici. Il peut aussi ouvrir EN LIGNE et taper ce code.</p></div>
     <div class="orow"><span>Pilotes</span><ul class="plist" id="onList"></ul></div>
     <div class="orow" id="onHostOpts"><span>Circuit</span><div class="seg" id="onTrk"></div><span style="margin-top:12px">Bots</span><div class="seg" id="onBots"><button data-v="0">0</button><button data-v="2">2</button><button data-v="4">4</button></div></div>
-    <p class="hint" id="onWait"></p>
-    <div class="btns" style="margin:12px 0 6px"><button class="cta" id="onGo">LANCER</button><button class="ghost" id="onLeave">QUITTER</button></div>
+    <p class="hint" id="onWait"></p><div id="onToast" role="status"></div>
+    <div class="btns" style="margin:12px 0 6px"><button class="ghost" id="onLeave">QUITTER</button></div>
   </div>
+  <button class="cta" id="onGo" hidden>LANCER</button>
 </section>
 <div id="busy" hidden><div>CHARGEMENT DU CIRCUIT…</div></div>
 
@@ -755,6 +756,16 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #pilots .pldots button.sel:before{width:15px;height:15px;box-shadow:0 0 14px var(--pc),0 0 0 2px rgba(255,255,255,.85)}
 #pilots .pldots button.eq:after{content:"";position:absolute;left:50%;bottom:-2px;width:12px;height:2px;transform:translateX(-50%);background:#fff}
 @media (max-height:430px){#plCard{gap:3px;margin-top:6px;font-size:13px}#plCard .fx{font-size:14px}#plCard .rw span{font-size:12px;padding:2px 6px}#pilots .pldots{margin-top:6px}}
+</style>
+<style>
+.invr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.invr .cta{padding:12px 18px}
+.plist li b.rdy,.plist li b.busy{margin-left:auto;font:800 11px/1 Orbitron,sans-serif;letter-spacing:.1em;padding:4px 7px}
+.plist li b.rdy{color:#05060e;background:#3dffb0;box-shadow:0 0 10px rgba(61,255,176,.5)}.plist li b.busy{color:#ffd21a;border:1px solid rgba(255,210,26,.5)}
+.plist li.wait{opacity:.7}.plist li.wait span{background:transparent!important;border:2px dashed #7ff3ff;animation:wpl 1.2s ease-in-out infinite}
+@keyframes wpl{50%{opacity:.3}}
+#onToast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);padding:12px 20px;background:linear-gradient(90deg,rgba(0,229,255,.92),rgba(176,75,255,.92));color:#05060e;font:800 15px/1.2 Orbitron,sans-serif;letter-spacing:.06em;z-index:60;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-align:center;max-width:90vw}
+#onToast.on{transform:translate(-50%,0)}
+#onWait b{color:#fff}#online #onGo{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;padding:16px 28px;font-size:clamp(15px,3.6vh,20px);box-shadow:0 0 24px rgba(0,229,255,.45)}#online #onB{width:min(600px,calc(100vw - 300px))!important}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
