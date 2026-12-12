@@ -168,6 +168,7 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 
 .armode{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(2,3,10,.6)}
 .amg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amc.rg{background:linear-gradient(90deg,rgba(0,240,255,.2),rgba(255,43,214,.18));border-color:rgba(255,43,214,.5)}@media (max-height:430px){.amc{padding:9px 12px}.amc small{font-size:12px}.amb{gap:8px;padding:12px}}
+@keyframes rkshk{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}#rkBox.shk{animation:rkshk .35s}
 .amb{width:min(820px,94vw);display:flex;flex-direction:column;gap:10px;padding:16px;background:linear-gradient(160deg,rgba(6,10,30,.96),rgba(6,8,24,.9));border:1px solid rgba(0,229,255,.35);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
 .amh{display:flex;justify-content:space-between;align-items:center;font:800 13px Orbitron,sans-serif;letter-spacing:.3em;color:#7ff3ff}.amx{background:none;border:0;color:#9fb0d0;font-size:18px;padding:4px 8px}
 .amc{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 14px;color:#fff;background:linear-gradient(90deg,rgba(0,229,255,.14),rgba(255,255,255,.03));border:1px solid rgba(0,229,255,.4);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
@@ -327,7 +328,7 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #tap{margin-top:26px;font:700 16px Orbitron,sans-serif;letter-spacing:.24em;color:var(--or);text-shadow:0 0 14px var(--or);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
-<section id="loader" class="screen"><div class="appver">NEON STRIKER v1.136</div>
+<section id="loader" class="screen"><div class="appver">NEON STRIKER v1.137</div>
   <canvas id="ldStars"></canvas>
   <div class="ldw">
     <img class="lg" src="logo.png" alt="Neon Striker">
@@ -356,7 +357,7 @@ requestAnimationFrame(f)})();
 .rec{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));text-align:right;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
 .rec b{display:block;font:700 26px/1.1 Orbitron,sans-serif;color:var(--bone);letter-spacing:.02em}
 </style>
-<section id="main" class="screen" hidden><div class="appver">v1.136</div>
+<section id="main" class="screen" hidden><div class="appver">v1.137</div>
   <div class="side">
     <img class="mlogo" src="logo.png" alt="Neon Striker">
     <div class="nav">
@@ -536,7 +537,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 @media (max-height:480px){.side{justify-content:center;padding-top:10px!important;padding-bottom:10px!important}.mlogo{width:min(190px,27vw)!important;margin-bottom:2px}.nav{margin-top:6px!important;gap:3px!important}.nav .nb{padding:6px 14px 4px!important;font-size:14px!important;min-height:0}.nav .nb small{font-size:12px}.foot{display:none}}
 @media (max-height:380px){.mlogo{width:min(150px,22vw)!important}.nav .nb{padding:4px 12px 3px!important;font-size:13px!important}.nav{gap:2px!important}}
 </style>
-<section id="options" class="screen" hidden><div class="appver">NEON STRIKER v1.136</div>
+<section id="options" class="screen" hidden><div class="appver">NEON STRIKER v1.137</div>
   <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>OPTIONS</h2></div>
   <div class="otabs" id="oTabs" role="tablist"></div>
   <div class="opt opt2" id="optPanel">
@@ -781,6 +782,10 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #rotTip b{font:900 18px/1.2 Orbitron,sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 0 14px #00e5ff}#rotTip small{font:600 14px Rajdhani,sans-serif;color:#9fb3d8}}
 @keyframes rotP{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 </style>
+<div class="armode" id="rkM" hidden style="position:fixed;z-index:80"><div class="amb" id="rkBox" style="width:min(520px,92vw)"><div class="amh">CODE SECRET<button class="amx" id="rkX" aria-label="Fermer">✕</button></div>
+  <small style="opacity:.8;letter-spacing:.06em">16 caractères sont cachés dans les 16 circuits, un par circuit, dans l’ordre des circuits. Ouvre l’œil…</small>
+  <input id="rkIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="················" style="font:700 22px/1.2 inherit;letter-spacing:.32em;text-align:center;text-transform:uppercase;padding:12px;background:rgba(0,10,30,.8);color:#7dff5a;border:1px solid rgba(125,255,90,.5);outline:none">
+  <div style="display:flex;gap:10px;align-items:center"><span id="rkErr" style="color:#ff4d5e;font-weight:700;letter-spacing:.1em"></span><button class="amc" id="rkOk" style="margin-left:auto;padding:10px 22px"><b>VALIDER</b></button></div></div></div>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
