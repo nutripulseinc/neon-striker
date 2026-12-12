@@ -797,25 +797,25 @@ const EGG={cur:null};
 function buildEgg(def){EGG.cur=null;const ti=TRACKS.indexOf(def);if(ti<0||ti>15||def.arena)return;const cf=EGGC[ti],ch=EGGW[ti],gl=GLY[ch];if(!gl||!N)return;
   const i0=straightAt(cf.f),s0=i0*SP,V=worldAt(s0,0,3.6,new V3());frame(s0,F1);const fw=F1.t.clone().setY(0).normalize(),rt=new V3().crossVectors(fw,new V3(0,1,0)).normalize().multiplyScalar(cf.sd);
   const C=V.clone().addScaledVector(fw,cf.D).addScaledVector(rt,cf.o);const UP=new V3(0,1,0);
-  if(cf.k==='a'){C.y=V.y+cf.h;const z=V.clone().sub(C).normalize(),x=new V3().crossVectors(UP,z).normalize(),y=new V3().crossVectors(z,x),pit=cf.D*.026,cells=[];
+  if(cf.k==='a'){C.y=V.y+Math.max(cf.h,cf.D*.36);const z=V.clone().sub(C).normalize(),x=new V3().crossVectors(UP,z).normalize(),y=new V3().crossVectors(z,x),pit=cf.D*.022,cells=[];
     gl.forEach((row,r)=>[...row].forEach((b,c)=>{if(b==='1')cells.push([c-2,3-r])}));
-    const geo=new THREE.OctahedronGeometry(.5,0),mat=new THREE.MeshBasicMaterial({color:hdr(cf.col,1.15),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false});
-    const im=new THREE.InstancedMesh(geo,mat,cells.length+40),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new V3();let n=0;
+    const geo=new THREE.OctahedronGeometry(.5,0),mat=new THREE.MeshBasicMaterial({color:new THREE.Color(cf.col).lerp(new THREE.Color(0xffffff),.6).multiplyScalar(1),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false});
+    const im=new THREE.InstancedMesh(geo,mat,cells.length+70),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new V3();let n=0;
     const put=(P,sz)=>{const k=rnd(.6,1.5),Q2=V.clone().add(P.clone().sub(V).multiplyScalar(k));Q.setFromEuler(new THREE.Euler(Math.random()*3,Math.random()*3,0));Sc.setScalar(sz*k);M.compose(Q2,Q,Sc);im.setMatrixAt(n++,M)};
-    for(const[c,r]of cells)put(C.clone().addScaledVector(x,c*pit).addScaledVector(y,r*pit),pit*.5);
-    for(let k=0;k<40;k++)put(C.clone().addScaledVector(x,rnd(-9,9)*pit).addScaledVector(y,rnd(-8,8)*pit),pit*rnd(.3,.5)); // decoys
+    for(const[c,r]of cells)put(C.clone().addScaledVector(x,c*pit).addScaledVector(y,r*pit),pit*.42);
+    for(let k=0;k<70;k++)put(C.clone().addScaledVector(x,rnd(-14,14)*pit).addScaledVector(y,rnd(-10,10)*pit),pit*rnd(.14,.3)); // decoys
     im.count=n;im.frustumCulled=false;im.renderOrder=50;WG.add(im);
-    ANIM.push((dt,now)=>{const t=now*.001;let o=.55+.15*Math.sin(t*2.3+ti);if(cf.bl){const ph=(t*.11+ti*.37)%1;o=ph<.12?(.45+.3*Math.sin(t*40)):.0}mat.opacity=o;im.visible=o>.01});
+    ANIM.push((dt,now)=>{const t=now*.001;let o=.62+.12*Math.sin(t*1.7+ti);mat.opacity=o;im.visible=o>.01});
     EGG.cur={V,C,ch,k:'a'}}
   else{const base=new V3(C.x,Math.min(V.y-4,0),C.z),py=2.7,hh=V.y-base.y+13,y0=hh+8*py,ROWS=Math.min(44,Math.floor((y0-3)/py)+1),tw=16,th=y0+6;const toV=V.clone().sub(base).setY(0).normalize(),ang=Math.atan2(toV.x,toV.z);
     const g=new THREE.Group();g.position.copy(base);g.rotation.y=ang;WG.add(g);
     const body=new THREE.Mesh(new THREE.BoxGeometry(tw,th,tw),new THREE.MeshStandardMaterial({color:0x0b0f1c,roughness:.8,metalness:.3}));body.position.y=th/2;g.add(body);
-    const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(tw,th,tw)),new THREE.LineBasicMaterial({color:hdr(cf.col,1.4)}));edge.position.y=th/2;g.add(edge);
+    
     const COLS=9,ww=1.05,wh=1.6,px=1.55;const wgeo=new THREE.PlaneGeometry(ww,wh),wmat=new THREE.MeshBasicMaterial({color:0xffffff,fog:true});
     const im=new THREE.InstancedMesh(wgeo,wmat,COLS*ROWS),M=new THREE.Matrix4(),col=new THREE.Color(),dim=[],isL=[];let n=0;
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){M.makeTranslation((c-(COLS-1)/2)*px,y0-r*py,tw/2+.06);im.setMatrixAt(n,M);const lr=r-5,lc=c-2,L=lr>=0&&lr<7&&lc>=0&&lc<5&&gl[lr][lc]==='1';isL.push(L);dim.push(Math.random()<.42?rnd(.25,.55):.04);n++}
-    const paint=on=>{for(let i=0;i<n;i++){if(on&&isL[i])col.copy(new THREE.Color(cf.col).lerp(new THREE.Color(0xfff0d0),.55).multiplyScalar(1.05));else{const d=dim[i];col.setRGB(d*1.0,d*.82,d*.5)}im.setColorAt(i,col)}im.instanceColor.needsUpdate=true};paint(false);g.add(im);
-    let st=0;ANIM.push((dt,now)=>{const t=now*.001,ph=(t*.085+ti*.29)%1,on=ph<.07;if(on!==st){st=on;paint(on)}});
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){M.makeTranslation((c-(COLS-1)/2)*px,y0-r*py,tw/2+.06);im.setMatrixAt(n,M);const lr=r-5,lc=c-2,L=lr>=0&&lr<7&&lc>=0&&lc<5&&gl[lr][lc]==='1';const inB=lr>=-1&&lr<8&&lc>=-1&&lc<6;isL.push(L);dim.push(L?.5:Math.random()<(inB?.1:.42)?rnd(.25,.5):.04);n++}
+    const paint=on=>{for(let i=0;i<n;i++){{const d=dim[i];col.setRGB(d*1.0,d*.82,d*.5)}im.setColorAt(i,col)}im.instanceColor.needsUpdate=true};paint(false);g.add(im);
+    
     EGG.cur={V,C:base.clone().setY(base.y+y0-8*py),ch,k:'w',paint}}}
 const REGEN=[];
 function buildArena(){if(SPH)return buildSphere();const A=TR.ax,B=TR.az;cityEx=(x,z)=>Math.abs(x)<A+130&&Math.abs(z)<B+130;buildCity();
