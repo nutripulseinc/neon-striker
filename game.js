@@ -782,7 +782,7 @@ function buildModeObjs(){CTF_OBJ.b=mkFlag('#2b8cff');CTF_OBJ.r=mkFlag('#ff2b3c')
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,color:hdr(0x7f5cff,1.6),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));gl.scale.setScalar(18);g.add(gl);
   g.visible=false;WG.add(g);RING_OBJ.g=g;RING_OBJ.inner=inner;RING_OBJ.beam=beam}
 
-// ================= EASTER EGG : RICKC137STRIKERX (one hidden glyph per circuit) =================
+// ================= EASTER EGG (one hidden glyph per circuit) =================
 const EGGW=atob('UklDS0MxMzdTVFJJS0VSWA==');
 const GLY={R:['11110','10001','10001','11110','10100','10010','10001'],I:['11111','00100','00100','00100','00100','00100','11111'],C:['01111','10000','10000','10000','10000','10000','01111'],
   K:['10001','10010','10100','11000','10100','10010','10001'],'1':['00100','01100','00100','00100','00100','00100','01110'],'3':['11110','00001','00001','01110','00001','00001','11110'],
