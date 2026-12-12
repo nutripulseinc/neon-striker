@@ -791,21 +791,21 @@ const GLY={R:['11110','10001','10001','11110','10100','10010','10001'],I:['11111
 // per circuit: a = anamorphic dots (only line up from one spot of the road) · w = tower windows (letter lights up briefly)
 const EGGC=[{k:'a',f:.62,sd:1,D:66,h:16,o:20,col:0xfff1b0},{k:'w',f:.40,sd:-1,D:80,o:30,col:0x00e5ff},{k:'w',f:.78,sd:1,D:76,o:30,col:0xff7a3c},{k:'a',f:.30,sd:-1,D:58,h:7,o:16,col:0x4dfcff},
   {k:'a',f:.55,sd:1,D:60,h:9,o:18,col:0xb6ff3c,bl:1},{k:'a',f:.70,sd:-1,D:56,h:11,o:15,col:0xc070ff},{k:'a',f:.20,sd:1,D:90,h:34,o:26,col:0xff4dd8},{k:'a',f:.48,sd:-1,D:110,h:30,o:34,col:0xffffff},
-  {k:'a',f:.66,sd:1,D:72,h:22,o:22,col:0x8fe9ff,bl:1},{k:'w',f:.58,sd:-1,D:74,o:30,col:0x3dff7a},{k:'a',f:.36,sd:1,D:62,h:12,o:18,col:0xff8a2b},{k:'w',f:.82,sd:1,D:78,o:30,col:0xb04dff},
+  {k:'a',f:.66,sd:1,D:72,h:22,o:22,col:0x8fe9ff,bl:1},{k:'w',f:.58,sd:-1,D:74,o:30,col:0x3dff7a},{k:'a',f:.36,sd:1,D:62,h:12,o:18,col:0xff8a2b},{k:'w',f:.82,sd:1,D:62,o:27,col:0xb04dff},
   {k:'a',f:.12,sd:-1,D:60,h:13,o:20,col:0xff4a1a},{k:'a',f:.52,sd:1,D:64,h:12,o:18,col:0xeaf2ff,bl:1},{k:'a',f:.74,sd:-1,D:96,h:30,o:30,col:0xff3040},{k:'a',f:.40,sd:1,D:80,h:20,o:24,col:0xff2bd6,bl:1}];
 const EGG={cur:null};
 function buildEgg(def){EGG.cur=null;const ti=TRACKS.indexOf(def);if(ti<0||ti>15||def.arena)return;const cf=EGGC[ti],ch=EGGW[ti],gl=GLY[ch];if(!gl||!N)return;
   const i0=straightAt(cf.f),s0=i0*SP,V=worldAt(s0,0,3.6,new V3());frame(s0,F1);const fw=F1.t.clone().setY(0).normalize(),rt=new V3().crossVectors(fw,new V3(0,1,0)).normalize().multiplyScalar(cf.sd);
   const C=V.clone().addScaledVector(fw,cf.D).addScaledVector(rt,cf.o);const UP=new V3(0,1,0);
-  if(cf.k==='a'){C.y=V.y+cf.h;const z=V.clone().sub(C).normalize(),x=new V3().crossVectors(UP,z).normalize(),y=new V3().crossVectors(z,x),pit=cf.D*.042,cells=[];
+  if(cf.k==='a'){C.y=V.y+cf.h;const z=V.clone().sub(C).normalize(),x=new V3().crossVectors(UP,z).normalize(),y=new V3().crossVectors(z,x),pit=cf.D*.026,cells=[];
     gl.forEach((row,r)=>[...row].forEach((b,c)=>{if(b==='1')cells.push([c-2,3-r])}));
-    const geo=new THREE.OctahedronGeometry(.5,0),mat=new THREE.MeshBasicMaterial({color:hdr(cf.col,2.6),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false});
-    const im=new THREE.InstancedMesh(geo,mat,cells.length+14),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new V3();let n=0;
-    const put=(P,sz)=>{const k=rnd(.8,1.22),Q2=V.clone().add(P.clone().sub(V).multiplyScalar(k));Q.setFromEuler(new THREE.Euler(Math.random()*3,Math.random()*3,0));Sc.setScalar(sz*k);M.compose(Q2,Q,Sc);im.setMatrixAt(n++,M)};
-    for(const[c,r]of cells)put(C.clone().addScaledVector(x,c*pit).addScaledVector(y,r*pit),pit*.7);
-    for(let k=0;k<14;k++)put(C.clone().addScaledVector(x,rnd(-6,6)*pit).addScaledVector(y,rnd(-6,6)*pit),pit*rnd(.3,.55)); // decoys
+    const geo=new THREE.OctahedronGeometry(.5,0),mat=new THREE.MeshBasicMaterial({color:hdr(cf.col,1.15),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false});
+    const im=new THREE.InstancedMesh(geo,mat,cells.length+40),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=new V3();let n=0;
+    const put=(P,sz)=>{const k=rnd(.6,1.5),Q2=V.clone().add(P.clone().sub(V).multiplyScalar(k));Q.setFromEuler(new THREE.Euler(Math.random()*3,Math.random()*3,0));Sc.setScalar(sz*k);M.compose(Q2,Q,Sc);im.setMatrixAt(n++,M)};
+    for(const[c,r]of cells)put(C.clone().addScaledVector(x,c*pit).addScaledVector(y,r*pit),pit*.5);
+    for(let k=0;k<40;k++)put(C.clone().addScaledVector(x,rnd(-9,9)*pit).addScaledVector(y,rnd(-8,8)*pit),pit*rnd(.3,.5)); // decoys
     im.count=n;im.frustumCulled=false;im.renderOrder=50;WG.add(im);
-    ANIM.push((dt,now)=>{const t=now*.001;let o=.9+.1*Math.sin(t*3);if(cf.bl){const ph=(t*.14+ti*.37)%1;o=ph<.16?(.6+.4*Math.sin(t*40)):.0}mat.opacity=o;im.visible=o>.01});
+    ANIM.push((dt,now)=>{const t=now*.001;let o=.55+.15*Math.sin(t*2.3+ti);if(cf.bl){const ph=(t*.11+ti*.37)%1;o=ph<.12?(.45+.3*Math.sin(t*40)):.0}mat.opacity=o;im.visible=o>.01});
     EGG.cur={V,C,ch,k:'a'}}
   else{const base=new V3(C.x,Math.min(V.y-4,0),C.z),py=2.7,hh=V.y-base.y+13,y0=hh+8*py,ROWS=Math.min(44,Math.floor((y0-3)/py)+1),tw=16,th=y0+6;const toV=V.clone().sub(base).setY(0).normalize(),ang=Math.atan2(toV.x,toV.z);
     const g=new THREE.Group();g.position.copy(base);g.rotation.y=ang;WG.add(g);
@@ -814,8 +814,8 @@ function buildEgg(def){EGG.cur=null;const ti=TRACKS.indexOf(def);if(ti<0||ti>15|
     const COLS=9,ww=1.05,wh=1.6,px=1.55;const wgeo=new THREE.PlaneGeometry(ww,wh),wmat=new THREE.MeshBasicMaterial({color:0xffffff,fog:true});
     const im=new THREE.InstancedMesh(wgeo,wmat,COLS*ROWS),M=new THREE.Matrix4(),col=new THREE.Color(),dim=[],isL=[];let n=0;
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){M.makeTranslation((c-(COLS-1)/2)*px,y0-r*py,tw/2+.06);im.setMatrixAt(n,M);const lr=r-5,lc=c-2,L=lr>=0&&lr<7&&lc>=0&&lc<5&&gl[lr][lc]==='1';isL.push(L);dim.push(Math.random()<.42?rnd(.25,.55):.04);n++}
-    const paint=on=>{for(let i=0;i<n;i++){if(on&&isL[i])col.copy(hdr(cf.col,2.4));else{const d=dim[i];col.setRGB(d*1.0,d*.82,d*.5)}im.setColorAt(i,col)}im.instanceColor.needsUpdate=true};paint(false);g.add(im);
-    let st=0;ANIM.push((dt,now)=>{const t=now*.001,ph=(t*.13+ti*.29)%1,on=ph<.11;if(on!==st){st=on;paint(on)}});
+    const paint=on=>{for(let i=0;i<n;i++){if(on&&isL[i])col.copy(new THREE.Color(cf.col).lerp(new THREE.Color(0xfff0d0),.55).multiplyScalar(1.05));else{const d=dim[i];col.setRGB(d*1.0,d*.82,d*.5)}im.setColorAt(i,col)}im.instanceColor.needsUpdate=true};paint(false);g.add(im);
+    let st=0;ANIM.push((dt,now)=>{const t=now*.001,ph=(t*.085+ti*.29)%1,on=ph<.07;if(on!==st){st=on;paint(on)}});
     EGG.cur={V,C:base.clone().setY(base.y+y0-8*py),ch,k:'w',paint}}}
 const REGEN=[];
 function buildArena(){if(SPH)return buildSphere();const A=TR.ax,B=TR.az;cityEx=(x,z)=>Math.abs(x)<A+130&&Math.abs(z)<B+130;buildCity();
