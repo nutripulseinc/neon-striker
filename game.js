@@ -1659,32 +1659,43 @@ function lockOrient(on){try{if(on&&opt.tilt&&screen.orientation&&screen.orientat
 const tSm={v:0,t:0};addEventListener('keydown',e=>{if(e.code==='KeyH'||e.code==='ShiftLeft'||e.code==='KeyN')useHyper()});
 
 // ================= MANETTE (Gamepad API, standard mapping) =================
-// stick gauche / croix = diriger · A = saut · B ou LT = frein · X, RB ou RT = tir · Y ou LB = hyper · Start = pause
-// dans les menus : croix/stick = se déplacer entre les boutons · A = valider · B = retour
-const GPD={on:false,idx:-1,prev:[],steer:0,brake:false,navT:0,foc:null};
+// course : stick gauche / croix = diriger · RT = tir · LT ou B = frein · A = saut · Y ou RB = hyper · LB = tir · Start = pause
+// menus : stick / croix = se déplacer · A = valider · B = retour · LB/RB = vaisseau ou pilote précédent/suivant
+const GPD={on:false,idx:-1,prev:[],steer:0,brake:false,navT:0,foc:null,used:0};
 addEventListener('gamepadconnected',e=>{GPD.on=true;GPD.idx=e.gamepad.index;try{msg('MANETTE CONNECTÉE',1400,true)}catch(_){}});
-addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===GPD.idx){GPD.on=false;GPD.idx=-1;GPD.steer=0;GPD.brake=false}});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===GPD.idx){GPD.on=false;GPD.idx=-1;GPD.steer=0;GPD.brake=false;gpMode(false)}});
+addEventListener('mousemove',()=>{if(GPD.used)gpMode(false)},{passive:true});addEventListener('touchstart',()=>{if(GPD.used)gpMode(false)},{passive:true});
+function gpMode(on){GPD.used=on?1:0;document.body.classList.toggle('gpmode',!!on);if(!on&&GPD.foc){GPD.foc.classList.remove('gpf');GPD.foc=null}}
 function gpRumble(ms){try{const g=navigator.getGamepads&&navigator.getGamepads()[GPD.idx];const a=g&&g.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:Math.min(400,ms*2),strongMagnitude:.7,weakMagnitude:.5})}catch(_){}}
-const gpVis=el=>{if(!el||el.disabled)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<0||r.top>innerHeight)return false;let e=el;while(e&&e!==document.body){const cs=getComputedStyle(e);if(e.hidden||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;e=e.parentElement}return true};
-function gpTargets(){let root=document;for(const id of['rkM','arMode','pause','results'])if($(id)&&!$(id).hidden&&gpVis($(id))){root=$(id);break}
-  return[...root.querySelectorAll('button,[role=button],.mi,a[href],input,select')].filter(el=>gpVis(el)&&!el.closest('#hud'))}
-function gpFocus(el){if(GPD.foc)GPD.foc.classList.remove('gpf');GPD.foc=el;if(el){el.classList.add('gpf');try{el.focus({preventScroll:true})}catch(_){}try{el.scrollIntoView({block:'nearest'})}catch(_){}}}
-function gpMove(dx,dy){const L=gpTargets();if(!L.length)return;if(!GPD.foc||!L.includes(GPD.foc)){gpFocus(L[0]);return}
+// an element counts only if it is really on screen and not covered by another screen
+function gpVis(el){if(!el||el.disabled||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<6||r.height<6||r.bottom<2||r.top>innerHeight-2||r.right<2||r.left>innerWidth-2)return false;
+  const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none')return false;
+  const x=clamp(r.left+r.width/2,1,innerWidth-2),y=clamp(r.top+r.height/2,1,innerHeight-2),h=document.elementFromPoint(x,y);return !!h&&(h===el||el.contains(h)||h.contains(el))}
+function gpTargets(){return[...document.querySelectorAll('button,[role=button],a[href],input:not([type=hidden]),select,.gsl,.pick')].filter(el=>!el.closest('#hud')&&gpVis(el))}
+function gpFocus(el){if(GPD.foc)GPD.foc.classList.remove('gpf');GPD.foc=el;if(el){el.classList.add('gpf');try{el.focus({preventScroll:true})}catch(_){}try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}}}
+function gpDefault(L){const pref=['goRace','gRace','againB','rkOk','onGo'];for(const id of pref){const e=$(id);if(e&&L.includes(e))return e}return L[0]}
+function gpMove(dx,dy){const L=gpTargets();if(!L.length)return;if(!GPD.foc||!L.includes(GPD.foc)){gpFocus(gpDefault(L));return}
   const a=GPD.foc.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
-  for(const el of L){if(el===GPD.foc)continue;const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,vx=bx-ax,vy=by-ay,along=vx*dx+vy*dy;if(along<=4)continue;const side=Math.abs(vx*dy)+Math.abs(vy*dx),sc=along+side*2.2;if(sc<bs){bs=sc;best=el}}
-  if(best){gpFocus(best);try{sfx('ui',.25)}catch(_){}}}
-function gpBack(){const L=gpTargets();const b=L.find(el=>el.classList.contains('back')||/back|close|Back|X$/.test(el.id||'')||/^(✕|‹|<)$/.test((el.textContent||'').trim()));if(b){b.click();return true}if(!$('pause').hidden){togglePause();return true}return false}
+  for(const el of L){if(el===GPD.foc)continue;const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,vx=bx-ax,vy=by-ay,along=vx*dx+vy*dy;if(along<=6)continue;const side=Math.abs(vx*dy)+Math.abs(vy*dx);const sc=along+side*3;if(sc<bs){bs=sc;best=el}}
+  if(best){gpFocus(best);try{sfx('ui',.2)}catch(_){}}}
+function gpBack(){if(!$('pause').hidden){togglePause();return}const L=gpTargets();const b=L.find(el=>el.classList.contains('back'))||L.find(el=>/(^|[a-z])(Back|Close|X)$|^back|Back$/.test(el.id||''))||L.find(el=>/^(✕|×|‹|<|←)$/.test((el.textContent||'').trim()));if(b){b.click();try{sfx('ui',.3)}catch(_){}}}
 function gpPoll(dt){if(!navigator.getGamepads)return;let g=GPD.on?navigator.getGamepads()[GPD.idx]:null;if(!g){g=[...navigator.getGamepads()].find(x=>x&&x.connected);if(!g)return;GPD.on=true;GPD.idx=g.index}
   const B=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),E=i=>B(i)&&!GPD.prev[i];
-  const ax=Math.abs(g.axes[0]||0)>.18?g.axes[0]:0,ay=Math.abs(g.axes[1]||0)>.5?g.axes[1]:0;
+  const ax=g.axes[0]||0,ay=g.axes[1]||0,dz=v=>Math.abs(v)<.16?0:Math.sign(v)*(Math.abs(v)-.16)/.84;
+  if(g.buttons.some(b=>b&&b.pressed)||Math.abs(ax)>.5||Math.abs(ay)>.5){if(!GPD.used)gpMode(true)}
   const driving=(state==='race'||state==='count'||state==='tunnel')&&$('pause').hidden;
-  if(driving){GPD.steer=clamp(-ax-(B(14)?1:0)+(B(15)?1:0),-1,1);GPD.brake=B(1)||B(6);
-    if(E(0))jumpQ=true;if(E(2)||E(5)||E(7))fireQ=true;if(E(3)||E(4))useHyper();if(E(9)||E(8))togglePause()}
-  else{GPD.steer=0;GPD.brake=false;GPD.navT-=dt;const dx=(B(15)?1:0)-(B(14)?1:0)+(ax>.5?1:ax<-.5?-1:0),dy=(B(13)?1:0)-(B(12)?1:0)+(ay>0?1:ay<0?-1:0);
-    if(dx||dy){if(GPD.navT<=0){gpMove(Math.sign(dx),dx?0:Math.sign(dy));GPD.navT=GPD.prevNav?.16:.32;GPD.prevNav=1}}else{GPD.navT=0;GPD.prevNav=0}
-    if(E(0)){const L=gpTargets();if(GPD.foc&&L.includes(GPD.foc))GPD.foc.click();else if(L[0])gpFocus(L[0])}
+  if(driving){if(GPD.foc)gpFocus(null);
+    // left = +1 in this game (same as the left arrow key)
+    GPD.steer=clamp(-dz(ax)+(B(14)?1:0)-(B(15)?1:0),-1,1);GPD.brake=B(1)||B(6);
+    if(E(0))jumpQ=true;if(E(7)||E(2)||E(4))fireQ=true;if(E(3)||E(5))useHyper();if(E(9)||E(8))togglePause()}
+  else{GPD.steer=0;GPD.brake=false;
+    if(GPD.used){const L=gpTargets();if(L.length&&(!GPD.foc||!L.includes(GPD.foc)))gpFocus(gpDefault(L))}
+    const dx=(B(15)?1:0)-(B(14)?1:0)+(ax>.55?1:ax<-.55?-1:0),dy=(B(13)?1:0)-(B(12)?1:0)+(ay>.55?1:ay<-.55?-1:0);
+    if(dx||dy){GPD.navT-=dt;if(GPD.navT<=0){if(Math.abs(dy)>=Math.abs(dx))gpMove(0,Math.sign(dy));else gpMove(Math.sign(dx),0);GPD.navT=GPD.held?.14:.38;GPD.held=1}}else{GPD.navT=0;GPD.held=0}
+    if(E(0)&&GPD.foc){const f=GPD.foc;f.click();try{sfx('ui',.3)}catch(_){}}
+    for(const[bi,ids]of[[4,['gPrev','plPrev']],[5,['gNext','plNext']]])if(E(bi))for(const id of ids){const e=$(id);if(e&&gpVis(e)){e.click();break}}
     if(E(1))gpBack();if(E(9)&&(state==='race'||state==='count'||state==='tunnel'))togglePause()}
-  GPD.prev=g.buttons.map(b=>b.pressed||b.value>.5)}
+  GPD.prev=g.buttons.map(b=>!!(b&&(b.pressed||b.value>.5)))}
 function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=(opt.tilt?tiltV:0)+(GPD.on?GPD.steer:0);if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;let tr=0;for(const v of steerPtr.values())tr+=v;tr=clamp(tr,-1,1);{const n=performance.now(),dt=Math.min(.05,(n-(tSm.t||n))/1000);tSm.t=n;if(tr===0||Math.sign(tr)!==Math.sign(tSm.v))tSm.v=tr===0?0:tr*.25;else tSm.v+=(tr-tSm.v)*(1-Math.exp(-(opt.assist?5:12)*dt));s+=tSm.v}return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake||GPD.brake),jump:jumpQ}}
 
 // ================= AUDIO =================
@@ -1696,13 +1707,13 @@ const RVX={buf:[],load:0,next:0,last:-1,cnt:{}};const rickyReset=()=>{RVX.cnt={}
 function rickyLoad(){if(RVX.load||!AC)return;RVX.load=1;for(let i=1;i<=9;i++)fetch(`rickyvox/rv${i}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).then(buf=>{RVX.buf.push(buf)}).catch(()=>{})}
 function rickyVox(kind){if(!isRicky()||!AC||!sfxBus)return;rickyLoad();const now=AC.currentTime,pr={fire:.55,hyper:.9,jump:.35,hit:.75}[kind]||.5;if(now<RVX.next||!RVX.buf.length||Math.random()>pr)return;
   // max 2 times each line per race, never the same line twice in a row
-  const ok=RVX.buf.map((_,j)=>j).filter(j=>j!==RVX.last&&(RVX.cnt[j]||0)<2);if(!ok.length)return;const i=ok[Math.floor(Math.random()*ok.length)];RVX.last=i;RVX.cnt[i]=(RVX.cnt[i]||0)+1;const b=RVX.buf[i],src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=1.15;src.connect(g);g.connect(sfxBus);src.start(now+.05);RVX.next=now+b.duration+2.2}
+  const ok=RVX.buf.map((_,j)=>j).filter(j=>j!==RVX.last&&(RVX.cnt[j]||0)<2);if(!ok.length)return;const i=ok[Math.floor(Math.random()*ok.length)];RVX.last=i;RVX.cnt[i]=(RVX.cnt[i]||0)+1;const b=RVX.buf[i],src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=2;src.connect(g);g.connect(sfxBus);src.start(now+.05);RVX.next=now+b.duration+2.2}
 let voices=0;function playS(n,vol=1,pan=0,rate=1,rev=.25,t=AC.currentTime){const b=SB[n];if(!b)return false;if(voices>=(opt.aLite?10:24))return false;voices++;const s=AC.createBufferSource();s.onended=()=>{voices--};if(opt.aLite)rev*=.6;s.buffer=b;s.playbackRate.value=rate*(.96+Math.random()*.08);const d=out(pan,rev,vol);s.connect(d);s.start(t);return s}
 let AC=null,master=null,sfxBus=null,musBus=null,revIn=null,eng=null,nbuf=null;
 function mkIR(sec,dec){const r=AC.sampleRate,l=r*sec|0,b=AC.createBuffer(2,l,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<l;i++){lp=lp*.6+(Math.random()*2-1)*.4;d[i]=lp*Math.pow(1-i/l,dec)*(i<r*.012?i/(r*.012):1)}}return b}
 function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{const LA=opt.aLite;AC=new(window.AudioContext||window.webkitAudioContext)(LA?{latencyHint:'playback'}:{});
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;const lim=AC.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;comp.connect(lim);lim.connect(AC.destination);
-  master=AC.createGain();master.gain.value=opt.vMaster/100;master.connect(comp);sfxBus=AC.createGain();sfxBus.gain.value=opt.vSfx/90;sfxBus.connect(master);
+  master=AC.createGain();master.gain.value=opt.vMaster/100;master.connect(comp);sfxBus=AC.createGain();sfxBus.gain.value=opt.vSfx/90*.5;sfxBus.connect(master);
   revIn=AC.createGain();if(LA){const dl=AC.createDelay(.5),fb=AC.createGain(),lp=AC.createBiquadFilter(),wet=AC.createGain();dl.delayTime.value=.13;fb.gain.value=.28;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.22;revIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master)}else{const conv=AC.createConvolver();conv.buffer=mkIR(2.6,2.8);const wet=AC.createGain();wet.gain.value=.38;conv.connect(wet);wet.connect(master);revIn.connect(conv)}
   musBus=AC.createGain();musBus.gain.value=opt.vMus/100;musBus.connect(master);
   nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -2314,7 +2325,7 @@ function renderOpts(){$('oTabs').innerHTML=OPTS.map((t,i)=>`<button class="${i==
 function setOpt(k,v){opt[k]=v;store.cfg=store.cfg||{};store.cfg[k]=v;if(k==='q')store.q2=v;if(k==='diff')store.diff=v;save();applyOpt(k)}
 function applyOpt(k){const all=!k;
   if(k==='q'){delete store.autoLite;save()}if(all||k==='q'||k==='shadow')applyQuality();if((all||k==='bloom')&&bloomPass){bloomPass.strength=[0,.16,.3,.5][opt.bloom];bloomPass.enabled=opt.bloom>0}if((all||k==='vig')&&gradePass)gradePass.uniforms.vig.value=opt.vig?.55:0;
-  if(master)master.gain.value=opt.vMaster/100;if(musBus)musBus.gain.value=opt.vMus/100;if(sfxBus)sfxBus.gain.value=opt.vSfx/90;
+  if(master)master.gain.value=opt.vMaster/100;if(musBus)musBus.gain.value=opt.vMus/100;if(sfxBus)sfxBus.gain.value=opt.vSfx/90*.5;
   if(k==='diff')for(const c of cars)if(!c.me)c.skill=DIFF[opt.diff].k;
   const hud=$('hud');hud.style.setProperty('--bs',[.82,1,1.2][opt.btn]);hud.classList.toggle('lefty',!!opt.lefty);$('hMap').hidden=$('hMapF').hidden=!opt.map;$('hBoard').hidden=!opt.board;$('fps').hidden=!opt.showFps;$('hUnit').textContent=opt.unit?'MPH':'KM/H';
   if(k==='tilt'&&opt.tilt){for(const E of[window.DeviceMotionEvent,window.DeviceOrientationEvent])if(E&&typeof E.requestPermission==='function')E.requestPermission().catch(()=>{});TILT.ok=false;TILT.src=''}
