@@ -1668,12 +1668,17 @@ addEventListener('mousemove',()=>{if(GPD.used)gpMode(false)},{passive:true});add
 function gpMode(on){GPD.used=on?1:0;document.body.classList.toggle('gpmode',!!on);if(!on&&GPD.foc){GPD.foc.classList.remove('gpf');GPD.foc=null}}
 function gpRumble(ms){try{const g=navigator.getGamepads&&navigator.getGamepads()[GPD.idx];const a=g&&g.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:Math.min(400,ms*2),strongMagnitude:.7,weakMagnitude:.5})}catch(_){}}
 // an element counts only if it is really on screen and not covered by another screen
-function gpVis(el){if(!el||el.disabled||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<6||r.height<6||r.bottom<2||r.top>innerHeight-2||r.right<2||r.left>innerWidth-2)return false;
-  const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none')return false;
+const gpScroller=el=>{let e=el.parentElement;while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX+cs.overflowY)&&(e.scrollWidth>e.clientWidth+4||e.scrollHeight>e.clientHeight+4))return e;e=e.parentElement}return null};
+function gpVis(el){if(!el||el.disabled||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<6||r.height<6)return false;
+  const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none'||cs.display==='none')return false;
+  if(r.bottom<2||r.top>innerHeight-2||r.right<2||r.left>innerWidth-2){const sc=gpScroller(el);return !!sc&&sc!==el&&gpVis(sc)}
   const x=clamp(r.left+r.width/2,1,innerWidth-2),y=clamp(r.top+r.height/2,1,innerHeight-2),h=document.elementFromPoint(x,y);return !!h&&(h===el||el.contains(h)||h.contains(el))}
-function gpTargets(){return[...document.querySelectorAll('button,[role=button],a[href],input:not([type=hidden]),select,.gsl,.pick')].filter(el=>!el.closest('#hud')&&gpVis(el))}
-function gpFocus(el){if(GPD.foc)GPD.foc.classList.remove('gpf');GPD.foc=el;if(el){el.classList.add('gpf');try{el.focus({preventScroll:true})}catch(_){}try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}}}
-function gpDefault(L){const pref=['goRace','gRace','againB','rkOk','onGo'];for(const id of pref){const e=$(id);if(e&&L.includes(e))return e}return L[0]}
+function gpTargets(){return[...document.querySelectorAll('button,[role=button],a[href],input:not([type=hidden]):not([type=text]),select,[data-i],[data-k],.gsl,.pick')].filter(el=>!el.closest('#hud')&&!(el.parentElement&&el.parentElement.closest('button'))&&gpVis(el)).filter((el,_,A)=>!A.some(o=>o!==el&&el.contains(o)))}
+const gpKey=el=>el.id?'#'+el.id:el.tagName+'.'+(el.className||'').toString().split(' ')[0]+'['+(el.dataset.i||el.dataset.k||'')+']';
+function gpFocus(el){if(GPD.foc)GPD.foc.classList.remove('gpf');GPD.foc=el;if(el){GPD.key=gpKey(el);const r=el.getBoundingClientRect();GPD.lx=r.left+r.width/2;GPD.ly=r.top+r.height/2;el.classList.add('gpf');try{el.focus({preventScroll:true})}catch(_){}try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}}}
+function gpDefault(L){if(GPD.key){const same=L.find(e=>gpKey(e)===GPD.key);if(same)return same}
+  const pref=['goRace','tGo','gRace','againB','rkOk','onGo','plBuy'];for(const id of pref){const e=$(id);if(e&&L.includes(e))return e}
+  const sel=L.find(e=>/\b(sel|on|active)\b/.test(e.className));if(sel)return sel;return L.find(e=>!e.classList.contains('back')&&!/X$|Close$|close$/.test(e.id||'')&&!/^(✕|×|‹|<)$/.test((e.textContent||'').trim()))||L[0]}
 function gpMove(dx,dy){const L=gpTargets();if(!L.length)return;if(!GPD.foc||!L.includes(GPD.foc)){gpFocus(gpDefault(L));return}
   const a=GPD.foc.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
   for(const el of L){if(el===GPD.foc)continue;const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,vx=bx-ax,vy=by-ay,along=vx*dx+vy*dy;if(along<=6)continue;const side=Math.abs(vx*dy)+Math.abs(vy*dx);const sc=along+side*3;if(sc<bs){bs=sc;best=el}}
@@ -1691,8 +1696,11 @@ function gpPoll(dt){if(!navigator.getGamepads)return;let g=GPD.on?navigator.getG
   else{GPD.steer=0;GPD.brake=false;
     if(GPD.used){const L=gpTargets();if(L.length&&(!GPD.foc||!L.includes(GPD.foc)))gpFocus(gpDefault(L))}
     const dx=(B(15)?1:0)-(B(14)?1:0)+(ax>.55?1:ax<-.55?-1:0),dy=(B(13)?1:0)-(B(12)?1:0)+(ay>.55?1:ay<-.55?-1:0);
-    if(dx||dy){GPD.navT-=dt;if(GPD.navT<=0){if(Math.abs(dy)>=Math.abs(dx))gpMove(0,Math.sign(dy));else gpMove(Math.sign(dx),0);GPD.navT=GPD.held?.14:.38;GPD.held=1}}else{GPD.navT=0;GPD.held=0}
-    if(E(0)&&GPD.foc){const f=GPD.foc;f.click();try{sfx('ui',.3)}catch(_){}}
+    if(dx||dy){GPD.navT-=dt;if(GPD.navT<=0){const f=GPD.foc;
+        if(dx&&!dy&&f&&f.tagName==='INPUT'&&f.type==='range'){const st=+(f.step||1)||1;f.value=clamp(+f.value+Math.sign(dx)*st*Math.max(1,Math.round((+f.max-+f.min)/st/20)),+f.min,+f.max);f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}
+        else if(dx&&!dy&&f&&f.tagName==='SELECT'){f.selectedIndex=clamp(f.selectedIndex+Math.sign(dx),0,f.options.length-1);f.dispatchEvent(new Event('change',{bubbles:true}))}
+        else if(Math.abs(dy)>=Math.abs(dx))gpMove(0,Math.sign(dy));else gpMove(Math.sign(dx),0);GPD.navT=GPD.held?.14:.38;GPD.held=1}}else{GPD.navT=0;GPD.held=0}
+    if(E(0)&&GPD.foc){const f=GPD.foc;if(f.tagName==='INPUT'&&f.type==='checkbox'){f.checked=!f.checked;f.dispatchEvent(new Event('change',{bubbles:true}));f.dispatchEvent(new Event('input',{bubbles:true}))}else f.click();try{sfx('ui',.3)}catch(_){}}
     for(const[bi,ids]of[[4,['gPrev','plPrev']],[5,['gNext','plNext']]])if(E(bi))for(const id of ids){const e=$(id);if(e&&gpVis(e)){e.click();break}}
     if(E(1))gpBack();if(E(9)&&(state==='race'||state==='count'||state==='tunnel'))togglePause()}
   GPD.prev=g.buttons.map(b=>!!(b&&(b.pressed||b.value>.5)))}
