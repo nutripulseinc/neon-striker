@@ -169,8 +169,8 @@ function buildSky(){
 // ================= TRACK =================
 const TRACKS=[
  {id:'hive',host:0,name:'RUCHE DORÉE',sub:'Monde insecte',theme:'hive',ob:[.3,.7],tun:[[.52,.6]],cp:[[0,30,0],[260,30,20],[420,36,-60],[460,44,-200],[380,50,-330],[220,46,-380],[60,40,-330],[-60,34,-220],[-200,30,-260],[-340,36,-200],[-380,40,-60],[-300,34,60],[-150,30,60]]},
- {id:'city',host:1,name:'NÉO-LÉMAN',sub:'Mégapole néon',theme:'city',tun:[[.30,.39]],cp:[[0,40,0],[280,40,0],[440,46,-40],[480,60,-180],[440,70,-340],[300,58,-420],[160,40,-380],[90,30,-280],[-20,26,-250],[-150,40,-330],[-300,62,-360],[-430,70,-250],[-470,55,-90],[-420,40,20],{"loop":[-300,36,80],"side":-1},[-120,38,90]]},
- {id:'aurore',host:2,name:'BOULEVARD AURORE',sub:'Coucher de soleil',theme:'sunset',ob:[.12,.3,.5,.68,.86],tun:[[.18,.25],[.58,.65]],cp:[[0,30,0],[300,30,0],[480,36,-30],[560,50,-160],[520,64,-320],[400,72,-420],[240,70,-460],[100,58,-400],[40,44,-280],[-60,36,-200],[-200,40,-240],[-340,52,-320],[-480,60,-260],[-540,52,-100],[-480,40,40],{"loop":[-340,34,90],"side":-1},[-120,30,60]]},
+ {id:'city',host:1,name:'NÉO-LÉMAN',sub:'Mégapole néon',theme:'city',tun:[[.30,.39]],cp:[[0,40,0],[300,40,0],[430,44,100],[390,52,240],[230,60,300],[70,48,240],[-30,36,320],[-190,44,410],[-360,60,350],[-430,66,190],{"loop":[-390,50,40],"side":-1},[-260,40,-70],[-120,38,-50]]},
+ {id:'aurore',host:2,name:'BOULEVARD AURORE',sub:'Coucher de soleil',theme:'sunset',ob:[.12,.3,.5,.68,.86],tun:[[.18,.25],[.58,.65]],cp:[[0,30,0],[300,30,0],[500,34,80],[560,44,260],[420,56,380],[200,60,360],[60,50,460],[-140,42,520],[-320,50,420],[-300,58,240],[-460,64,140],{"loop":[-480,48,-40],"side":1},[-340,36,-160],[-160,30,-120],[-60,30,-40]]},
  {id:'ocean',host:3,name:'BAIE DE CRISTAL',sub:'Océan néon',theme:'ocean',tun:[[.36,.46]],cp:[[0,22,0],[260,22,0],[420,26,-60],[470,30,-220],[380,38,-340],[220,44,-320],[60,46,-200],[-100,44,-80],[-260,38,20],{"loop":[-330,34,18],"side":1},[-460,30,-30],[-480,24,-140],[-400,20,-300],[-240,18,-330],[-120,18,-220],[-150,20,-110],[-120,22,-30],[-50,22,0]]},
  {id:'jungle',host:4,name:'JUNGLE TOXIQUE',sub:'Planète prédatrice',theme:'jungle',ob:[.22,.48,.8],tun:[[.34,.42]],cp:[[0,40,0],[240,44,-30],[380,60,-150],[360,72,-320],[220,64,-420],[40,52,-400],[-80,46,-300],[-40,40,-180],[-160,46,-120],[-320,60,-180],[-440,70,-60],{"loop":[-380,50,80],"side":1},[-200,42,90]]},
  {id:'amethyst',host:5,name:'CAVERNE AMÉTHYSTE',sub:'Cristaux vivants',theme:'amethyst',ob:[.16,.4,.66,.86],tun:[[.24,.32]],cp:[[0,50,0],[300,50,0],[460,60,-100],[440,80,-280],[300,96,-360],[140,88,-300],[60,70,-180],{"loop":[-80,60,-160],"side":-1},[-260,64,-220],[-420,80,-120],[-420,70,40],[-260,56,90],[-100,50,60]]},
@@ -209,7 +209,11 @@ function setTrack(def){TR=def;ARENA=false;SPH=!!def.sphere;SR=def.R||88;const cp
   for(let i=0;i<N;i++){let sm=0;for(let j=-40;j<=40;j++)sm+=raw[(i+j+N)%N];const b=(def.arena?0:sm/81)+twA(i),rr=R0[i],u=U0[i];
     Rb.push(rr.clone().multiplyScalar(Math.cos(b)).addScaledVector(u,Math.sin(b)));Ub.push(u.clone().multiplyScalar(Math.cos(b)).addScaledVector(rr,-Math.sin(b)))}
   if(def.arena){ARENA=true;L=1e7;ramps=[];pads=(SPH?[[85,0],[-85,0],[0,85],[0,-85],[60,60],[-60,-60]]:[[105,0],[-105,0],[0,62],[0,-62]]).map(([x,z])=>({s:ARC+z,lat:-x}))}
-  else{ramps=[{f:.2,len:16,h:2.8},{f:.62,len:20,h:3.8}].map(r=>{const i0=straightAt(r.f);return{...r,s0:i0*SP}});pads=[[.12,-4],[.12,4],[.42,0],[.72,-5],[.88,5]].map(([f,lat])=>({s:straightAt(f)*SP,lat}))}}
+  else{const ti=Math.max(0,TRACKS.indexOf(def)),sh=(ti*.137)%.5,sg=ti%2?-1:1;
+    // a ramp needs a clear run-up and landing: no start grid, no tunnel, no loop/steep part from just before it to well after the landing
+    const rampOK=(s0,len)=>{const a=ws(s0);if(a<90||a>L-170)return false;const tz=(def.tun||[]).map(([a,b])=>[a*L,b*L]);for(let d=-30;d<=len+190;d+=10){const q=ws(s0+d);if(tz.some(([a,b])=>ws(q-a)<b-a))return false;const u=Ub[wi(Math.round(q/SP))];if(u&&u.y<.95)return false}return true};
+    ramps=[];for(const r of[{f:(.2+sh)%1,len:16,h:2.8},{f:(.62+sh)%1,len:20,h:3.8}]){let f=r.f,ok=null;for(let k=0;k<34&&!ok;k++){const s0=straightAt(f)*SP;if(rampOK(s0,r.len)&&!ramps.some(o=>{const d=Math.abs(ws(o.s0-s0));return Math.min(d,L-d)<L*.22}))ok=s0;f=(f+.029)%1}if(ok!=null)ramps.push({...r,s0:ok})}
+    pads=[[.12,-4],[.12,4],[.42,0],[.72,-5],[.88,5]].map(([f,lat])=>({s:straightAt((f+sh*.8)%1)*SP,lat:lat*sg}))}}
 
 const wi=i=>((i%N)+N)%N,ws=s=>((s%L)+L)%L;
 const yawAt=s=>{if(ARENA)return 0;s=ws(s);const x=s/SP,i=Math.floor(x)%N,j=(i+1)%N;return YAW[i]+wrapA(YAW[j]-YAW[i])*(x-Math.floor(x))};
@@ -243,7 +247,7 @@ function straightAt(f){const c=Math.round(f*N);let best=c,bv=1e9;for(let k=-120;
 let ramps=[],pads=[];const HSTR=[];let HSTEX=null;function hyperStripMat(){if(!HSTEX){HSTEX=ctex(128,128,(g,w,h)=>{g.fillStyle='#123c4a';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=14;g.lineJoin='miter';for(let k=0;k<2;k++){g.beginPath();g.moveTo(14,k*64+50);g.lineTo(w/2,k*64+18);g.lineTo(w-14,k*64+50);g.stroke()}},true);HSTEX.wrapT=THREE.RepeatWrapping;HSTEX.wrapS=THREE.ClampToEdgeWrapping}return new THREE.MeshBasicMaterial({map:HSTEX,color:hdr(0x00e5ff,3),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4})}
 function hyperEdgeM(){return new THREE.MeshBasicMaterial({color:hdr(0xb04bff,3),side:THREE.DoubleSide})}const TUNNELS=[],LAVA=[];const inTun=s=>TUNNELS.length>0&&TUNNELS.some(([a,b])=>ws(s-a)<b-a);const tunRem=s=>{for(const[a,b]of TUNNELS){const d=ws(s-a);if(d<b-a)return b-a-d}return 1e9};
 function groundAt(s,lat){let h=0;if(ARENA||Math.abs(lat)>HW-.5)return 0;for(const r of ramps){if(r.lo!=null&&(lat<r.lo||lat>r.hi))continue;const ds=ws(s-r.s0);if(ds<r.len)h=Math.max(h,r.h*ds/r.len)}return h}
-function noJump(s){if(ARENA||!Ub.length)return false;if(TR.tw){const f=ws(s)/L;for(const[f0,f1]of TR.tw)if(f>f0-.03&&f<f1+.03)return true}if(inTun(ws(s-6))||inTun(ws(s+40)))return true;for(const o of[0,20,45]){const u=Ub[wi(Math.round(ws(s+o)/SP))];if(u&&u.y<.97)return true}return false}
+function noJump(s){if(ARENA||!Ub.length)return false;if(TR.tw){const f=ws(s)/L;for(const[f0,f1]of TR.tw)if(f>f0-.03&&f<f1+.03)return true}return false}
 const boxes=[];let barrierTex=null,arrowTex=null;const gates=[];
 const obstacles=[];const PIT={s0:45,s1:215,lat:3.2};
 function stripRange(s0,s1,o1,o2,up,mat){const i0=Math.round(s0/SP),i1=Math.round(s1/SP),pos=[],uv=[],idx=[];for(let i=i0,k=0;i<=i1;i++,k++){const j=wi(i),p=P[j],r=Rb[j],u=Ub[j];pos.push(p.x+r.x*o1+u.x*up,p.y+r.y*o1+u.y*up,p.z+r.z*o1+u.z*up,p.x+r.x*o2+u.x*up,p.y+r.y*o2+u.y*up,p.z+r.z*o2+u.z*up);const v=(i-i0)*SP/6;uv.push(0,v,1,v);if(i<i1){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
@@ -286,7 +290,7 @@ function buildObstacles(){
   const ringTex=ctex(128,128,g=>{const gr=g.createRadialGradient(64,64,30,64,64,64);gr.addColorStop(0,'rgba(255,40,70,0)');gr.addColorStop(.75,'rgba(255,40,70,.55)');gr.addColorStop(.85,'rgba(255,90,120,.95)');gr.addColorStop(1,'rgba(255,40,70,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)});
   const ringM=new THREE.MeshBasicMaterial({map:ringTex,color:hdr(0xffffff,1.6),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5});
   const capG=new THREE.CapsuleGeometry(.32,2.2,6,16),beamG=new THREE.CylinderGeometry(.1,.1,6.4,12).rotateZ(Math.PI/2),sledG=new THREE.BoxGeometry(7.6,.32,1.3),hexG=new THREE.CylinderGeometry(1.15,1.45,3.6,6);
-  const fr=TR.ob||[.22,.45,.7,.9];let kind=0;
+  const tiO=Math.max(0,TRACKS.indexOf(TR)),fr=(TR.ob||[.22,.45,.7,.9]).map(f=>(f+tiO*.083)%1);let kind=tiO;
   for(const f of fr){let s0=f*L;const steep=q=>[0,40,80,120].some(o=>Ub[wi(Math.round((q+o)/SP))].y<.95||inTun(q+o));for(let tries=0;tries<20&&(steep(s0)||taken.some(t=>{let d=Math.abs(ws(s0-t));return Math.min(d,L-d)<55}));tries++)s0=ws(s0+28);if(steep(s0))continue;
     if(taken.some(t=>{let d=Math.abs(ws(s0-t));return Math.min(d,L-d)<45}))continue;taken.push(s0);
     if(TR.mv||kind++%2===0){const g=new THREE.Group(),spin=[];
@@ -390,7 +394,7 @@ function buildTrack(){
   const rampM=new THREE.MeshStandardMaterial({color:0x2a2440,metalness:.7,roughness:.3,emissive:TH.c2,emissiveIntensity:.0,side:THREE.DoubleSide});
   const rampEdge=glowM(TH.c2);
   {const okS=q=>{if(inTun(q))return false;const u=Ub[wi(Math.round(q/SP))];return u&&u.y>=.975};
-    const safe=(s0,len)=>{for(let o=-40;o<=len+150;o+=6)if(!okS(ws(s0+o)))return false;const t0=T[wi(Math.round(s0/SP))],t1=T[wi(Math.round((s0+len+110)/SP))];if(t0.dot(t1)<.93)return false;for(const ob of obstacles){let d=ws(ob.s-s0+30);if(d<len+170)return false}return true};
+    const safe=(s0,len)=>{const a=ws(s0);if(a<90||a>L-170)return false;for(let o=-40;o<=len+190;o+=6)if(!okS(ws(s0+o)))return false;const t0=T[wi(Math.round(s0/SP))],t1=T[wi(Math.round((s0+len+110)/SP))];if(t0.dot(t1)<.93)return false;for(const ob of obstacles){let d=ws(ob.s-s0+30);if(d<len+170)return false}return true};
     const keep=[];ramps.forEach((r,n)=>{let s0=r.s0,ok=false;for(let k=0;k<Math.floor(L/12);k++){const q=ws(r.s0+k*12);if(keep.some(o=>{let d=Math.abs(ws(q-o.s0));return Math.min(d,L-d)<L*.25}))continue;if(safe(q,r.len)){s0=q;ok=true;break}}if(ok){const side=n%2?1:-1;keep.push({...r,s0,lo:side>0?.4:-(HW-.4),hi:side>0?HW-.4:-.4})}});ramps=keep}
   for(const r of ramps){const k=Math.max(2,Math.round(r.len/SP)),pos=[],edge=[],i0=Math.round(r.s0/SP);const v=(j,lat,y)=>{const i=wi(i0+j),p=P[i];return[p.x+Rb[i].x*lat+Ub[i].x*y,p.y+Rb[i].y*lat+Ub[i].y*y,p.z+Rb[i].z*lat+Ub[i].z*y]};const hy=j=>r.h*j/k+.05,A=r.lo,B=r.hi;
     const quad=(Q,a,b,c,d)=>Q.push(...a,...b,...c,...a,...c,...d);
@@ -1464,7 +1468,7 @@ function drive(c,dt,inp){const racing=state==='race',st=c.st;if(PRIS&&c.jail){c.
   const gh=groundAt(c.s,c.lat);
   if(c.air){c.vh-=30*dt;c.h+=c.vh*dt;if(c.h<=gh){c.h=gh;c.air=false;if(c===player&&solo())hypAdd(.05);if(c.rampAir){c.rampAir=false;c.boostT=Math.max(c.boostT,1.5);c.spd=Math.max(c.spd,0)*1.04;if(c===player){msg('RÉCEPTION · BOOST',900,true);sfx('turbo',.7);hypAdd(.08);neonHit(c.pos,0x00e5ff,.5)}}c.trickDone=false;c.trickT=0;if(c===player&&c.vh<-8)shake=Math.max(shake,.3);c.vh=0}}
   else{if(gh<c.h-.15){c.air=true;if(c.h>.8&&!ARENA)c.rampAir=true}else{c.vh=dt>0?(gh-c.h)/dt:0;c.h=gh}}
-  if(c.air&&!ARENA&&(inTun(ws(c.s+10))||noJump(c.s))&&!c.rampAir){c.vh=Math.min(c.vh,-16);if(inTun(ws(c.s+4)))c.h=Math.min(c.h,gh+.9)}
+  if(c.air&&!ARENA&&!c.rampAir){if(noJump(c.s))c.vh=Math.min(c.vh,-16);else if(inTun(ws(c.s+4))&&c.h>gh+2.2){c.h=gh+2.2;c.vh=Math.min(c.vh,0)}}
   if(c===player){const nj=noJump(c.s);if(nj!==c.njS){c.njS=nj;const jb=$('jumpB');jb&&jb.classList.toggle('off',nj)}}
   if(racing&&inp.jump&&ctrl&&!noJump(c.s)){if(!c.air){c.vh=Math.max(c.vh,0)+8*(c===player&&solo()?1+.08*UP.jmp:1);c.air=true;if(c===player){sfx('hop');rickyVox('jump')}}}
   for(const k of['hitT','spinT','shieldT','boostT','slowT','gunT','trickT','wob','jamT'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);
