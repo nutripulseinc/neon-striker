@@ -1658,14 +1658,21 @@ addEventListener('deviceorientation',e=>{if(e.beta==null||TILT.src==='m')return;
 function lockOrient(on){try{if(on&&opt.tilt&&screen.orientation&&screen.orientation.lock)screen.orientation.lock(screen.orientation.type).catch(()=>{});else if(!on&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
 const tSm={v:0,t:0};addEventListener('keydown',e=>{if(e.code==='KeyH'||e.code==='ShiftLeft'||e.code==='KeyN')useHyper()});
 
-// ================= MANETTE (Gamepad API, standard mapping) =================
-// course : stick gauche / croix = diriger · RT = tir · LT ou B = frein · A = saut · Y ou RB = hyper · LB = tir · Start = pause
-// menus : stick / croix = se déplacer · A = valider · B = retour · LB/RB = vaisseau ou pilote précédent/suivant
-const GPD={on:false,idx:-1,prev:[],steer:0,brake:false,navT:0,foc:null,used:0};
+// ================= MANETTE (Gamepad API) =================
+// boutons par POSITION (pareil sur toutes les manettes) :
+// course : stick gauche / croix = diriger · gâchettes et boutons arrière droits (RT/RB) + LB = tir · LT = frein
+//          bouton du bas = hyper · bouton de droite = saut · bouton de gauche = frein · bouton du haut (maintenu) = regarder en arrière · Start = pause
+// menus  : stick / croix = se déplacer · bas = valider · droite = retour · LB/RB = précédent/suivant
+const GPD={on:false,idx:-1,prev:{},steer:0,brake:false,look:false,navT:0,foc:null,used:0};
 addEventListener('gamepadconnected',e=>{GPD.on=true;GPD.idx=e.gamepad.index;try{msg('MANETTE CONNECTÉE',1400,true)}catch(_){}});
-addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===GPD.idx){GPD.on=false;GPD.idx=-1;GPD.steer=0;GPD.brake=false;gpMode(false)}});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===GPD.idx){GPD.on=false;GPD.idx=-1;GPD.steer=0;GPD.brake=false;GPD.look=false;gpMode(false)}});
 addEventListener('mousemove',()=>{if(GPD.used)gpMode(false)},{passive:true});addEventListener('touchstart',()=>{if(GPD.used)gpMode(false)},{passive:true});
 function gpMode(on){GPD.used=on?1:0;document.body.classList.toggle('gpmode',!!on);if(!on&&GPD.foc){GPD.foc.classList.remove('gpf');GPD.foc=null}}
+// read a pad into named buttons, whatever its mapping (standard / XInput or DirectInput like the Logitech "D" mode)
+const GPSTD={down:0,right:1,left:2,up:3,lb:4,rb:5,lt:6,rt:7,back:8,start:9,du:12,dd:13,dl:14,dr:15},GPDI={down:1,right:2,left:0,up:3,lb:4,rb:5,lt:6,rt:7,back:8,start:9};
+function gpRead(g){const st=g.mapping==='standard',M=st?GPSTD:GPDI,b=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),o={};for(const k in M)o[k]=b(M[k]);
+  if(!st){o.du=o.dd=o.dl=o.dr=false;const h=g.axes[9];if(h!=null&&Math.abs(h)<=1.05){const d=Math.round((h+1)/(2/7))%8;o.du=d===7||d===0||d===1;o.dr=d>=1&&d<=3;o.dd=d>=3&&d<=5;o.dl=d>=5&&d<=7}}
+  o.any=g.buttons.some(x=>x&&x.pressed);return o}
 function gpRumble(ms){try{const g=navigator.getGamepads&&navigator.getGamepads()[GPD.idx];const a=g&&g.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:Math.min(400,ms*2),strongMagnitude:.7,weakMagnitude:.5})}catch(_){}}
 // an element counts only if it is really on screen and not covered by another screen
 const gpScroller=el=>{let e=el.parentElement;while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX+cs.overflowY)&&(e.scrollWidth>e.clientWidth+4||e.scrollHeight>e.clientHeight+4))return e;e=e.parentElement}return null};
@@ -1685,25 +1692,25 @@ function gpMove(dx,dy){const L=gpTargets();if(!L.length)return;if(!GPD.foc||!L.i
   if(best){gpFocus(best);try{sfx('ui',.2)}catch(_){}}}
 function gpBack(){if(!$('pause').hidden){togglePause();return}const L=gpTargets();const b=L.find(el=>el.classList.contains('back'))||L.find(el=>/(^|[a-z])(Back|Close|X)$|^back|Back$/.test(el.id||''))||L.find(el=>/^(✕|×|‹|<|←)$/.test((el.textContent||'').trim()));if(b){b.click();try{sfx('ui',.3)}catch(_){}}}
 function gpPoll(dt){if(!navigator.getGamepads)return;let g=GPD.on?navigator.getGamepads()[GPD.idx]:null;if(!g){g=[...navigator.getGamepads()].find(x=>x&&x.connected);if(!g)return;GPD.on=true;GPD.idx=g.index}
-  const B=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),E=i=>B(i)&&!GPD.prev[i];
+  const b=gpRead(g),E=k=>b[k]&&!GPD.prev[k];
   const ax=g.axes[0]||0,ay=g.axes[1]||0,dz=v=>Math.abs(v)<.16?0:Math.sign(v)*(Math.abs(v)-.16)/.84;
-  if(g.buttons.some(b=>b&&b.pressed)||Math.abs(ax)>.5||Math.abs(ay)>.5){if(!GPD.used)gpMode(true)}
+  if(b.any||Math.abs(ax)>.5||Math.abs(ay)>.5){if(!GPD.used)gpMode(true)}
   const driving=(state==='race'||state==='count'||state==='tunnel')&&$('pause').hidden;
   if(driving){if(GPD.foc)gpFocus(null);
     // left = +1 in this game (same as the left arrow key)
-    GPD.steer=clamp(-dz(ax)+(B(14)?1:0)-(B(15)?1:0),-1,1);GPD.brake=B(1)||B(6);
-    if(E(0))jumpQ=true;if(E(7)||E(2)||E(4))fireQ=true;if(E(3)||E(5))useHyper();if(E(9)||E(8))togglePause()}
-  else{GPD.steer=0;GPD.brake=false;
+    GPD.steer=clamp(-dz(ax)+(b.dl?1:0)-(b.dr?1:0),-1,1);GPD.brake=b.left||b.lt;GPD.look=b.up;
+    if(E('right'))jumpQ=true;if(E('rt')||E('rb')||E('lb'))fireQ=true;if(E('down'))useHyper();if(E('start')||E('back'))togglePause()}
+  else{GPD.steer=0;GPD.brake=false;GPD.look=false;
     if(GPD.used){const L=gpTargets();if(L.length&&(!GPD.foc||!L.includes(GPD.foc)))gpFocus(gpDefault(L))}
-    const dx=(B(15)?1:0)-(B(14)?1:0)+(ax>.55?1:ax<-.55?-1:0),dy=(B(13)?1:0)-(B(12)?1:0)+(ay>.55?1:ay<-.55?-1:0);
+    const dx=(b.dr?1:0)-(b.dl?1:0)+(ax>.55?1:ax<-.55?-1:0),dy=(b.dd?1:0)-(b.du?1:0)+(ay>.55?1:ay<-.55?-1:0);
     if(dx||dy){GPD.navT-=dt;if(GPD.navT<=0){const f=GPD.foc;
         if(dx&&!dy&&f&&f.tagName==='INPUT'&&f.type==='range'){const st=+(f.step||1)||1;f.value=clamp(+f.value+Math.sign(dx)*st*Math.max(1,Math.round((+f.max-+f.min)/st/20)),+f.min,+f.max);f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}
         else if(dx&&!dy&&f&&f.tagName==='SELECT'){f.selectedIndex=clamp(f.selectedIndex+Math.sign(dx),0,f.options.length-1);f.dispatchEvent(new Event('change',{bubbles:true}))}
         else if(Math.abs(dy)>=Math.abs(dx))gpMove(0,Math.sign(dy));else gpMove(Math.sign(dx),0);GPD.navT=GPD.held?.14:.38;GPD.held=1}}else{GPD.navT=0;GPD.held=0}
-    if(E(0)&&GPD.foc){const f=GPD.foc;if(f.tagName==='INPUT'&&f.type==='checkbox'){f.checked=!f.checked;f.dispatchEvent(new Event('change',{bubbles:true}));f.dispatchEvent(new Event('input',{bubbles:true}))}else f.click();try{sfx('ui',.3)}catch(_){}}
-    for(const[bi,ids]of[[4,['gPrev','plPrev']],[5,['gNext','plNext']]])if(E(bi))for(const id of ids){const e=$(id);if(e&&gpVis(e)){e.click();break}}
-    if(E(1))gpBack();if(E(9)&&(state==='race'||state==='count'||state==='tunnel'))togglePause()}
-  GPD.prev=g.buttons.map(b=>!!(b&&(b.pressed||b.value>.5)))}
+    if(E('down')&&GPD.foc){const f=GPD.foc;if(f.tagName==='INPUT'&&f.type==='checkbox'){f.checked=!f.checked;f.dispatchEvent(new Event('change',{bubbles:true}));f.dispatchEvent(new Event('input',{bubbles:true}))}else f.click();try{sfx('ui',.3)}catch(_){}}
+    for(const[k,ids]of[['lb',['gPrev','plPrev']],['rb',['gNext','plNext']]])if(E(k))for(const id of ids){const e=$(id);if(e&&gpVis(e)){e.click();break}}
+    if(E('right'))gpBack();if(E('start')&&(state==='race'||state==='count'||state==='tunnel'))togglePause()}
+  GPD.prev=b}
 function playerInput(){if(NET.on&&!$('pause').hidden)return{steer:0,brake:true,jump:false,hold:true};let s=(opt.tilt?tiltV:0)+(GPD.on?GPD.steer:0);if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)s+=1;if(keys.ArrowRight||keys.KeyD)s-=1;let tr=0;for(const v of steerPtr.values())tr+=v;tr=clamp(tr,-1,1);{const n=performance.now(),dt=Math.min(.05,(n-(tSm.t||n))/1000);tSm.t=n;if(tr===0||Math.sign(tr)!==Math.sign(tSm.v))tSm.v=tr===0?0:tr*.25;else tSm.v+=(tr-tSm.v)*(1-Math.exp(-(opt.assist?5:12)*dt));s+=tSm.v}return{steer:clamp(s,-1,1)*opt.sens/100,brake:!!(keys.ArrowDown||keys.KeyS||tp.brake||GPD.brake),jump:jumpQ}}
 
 // ================= AUDIO =================
@@ -1884,6 +1891,7 @@ function updCam(dt,now){if(state!=='garage'&&state!=='shop'&&!(state==='options'
     camPos.lerp(tmpA.set(0,0,0).addScaledVector(fw,-dist).addScaledVector(UP2,2.4*[.85,1,1.25][opt.cam]*(SPH?1.45:1)),k);camLook.lerp(tmpB.set(0,0,0).addScaledVector(fw,7).addScaledVector(UP2,.9),k);
     const a=af*(it?1:.5);camUp.lerp(_u.copy(FC.u).multiplyScalar(Math.cos(a)).addScaledVector(FC.r,-Math.sin(a)),1-Math.exp(-(it?7:5)*dt))}
   camera.position.copy(c.pos).add(camPos);if(shake>0&&opt.shake)camera.position.addScaledVector(new V3(rnd(-1,1),rnd(-1,1),rnd(-1,1)),shake*.45);camera.up.copy(camUp);camera.lookAt(tmpB.copy(c.pos).add(camLook));
+  if(c===player&&(GPD.look||keys.KeyC)&&!(c.dead>0)&&INTRO.t<=0){camera.position.copy(c.pos).addScaledVector(fw,7.5).addScaledVector(FC.u,2.6);camera.up.copy(FC.u);camera.lookAt(tmpB.copy(c.pos).addScaledVector(fw,-30).addScaledVector(FC.u,1.2))}
   if(INTRO.t>0&&c===player){const k=1-INTRO.t/INTRO.d,cen=_cen.set(0,0,0);let n=0;for(const o of cars){if(o.pos){cen.add(o.pos);n++}}cen.multiplyScalar(1/Math.max(1,n));const a=.35+k*Math.PI*1.75,R=lerp(30,9,k),H=lerp(14,3.2,k*k);
     _po.copy(cen).addScaledVector(FC.t,Math.cos(a)*R).addScaledVector(FC.r,Math.sin(a)*R).addScaledVector(FC.u,H);_lo.copy(cen).addScaledVector(FC.u,1);const w=k<.7?0:(k-.7)/.3,ws2=w*w*(3-2*w);
     {const P0=camera.position.clone();camera.position.copy(_po).lerp(P0,ws2)}const tg=_lo.lerp(tmpB,ws2);camera.up.copy(FC.u);camera.lookAt(tg);camera.fov=lerp(48,66,ws2);camera.updateProjectionMatrix();moonFollow(c.pos);return}
