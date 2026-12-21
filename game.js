@@ -103,6 +103,7 @@ function setupPost(){if(composer){composer.renderTarget1.dispose();composer.rend
   if(opt.q===1){smaa=new SMAAPass(sz.x,sz.y);composer.addPass(smaa)}else smaa=null}
 const GPUN=(()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))}catch(e){return''}})();
 const WEAKGPU=coarse&&/Mali-(T\d|G3\d|G5[0-2]\b)|PowerVR|Adreno \(TM\) [1-4]\d\d\b|Adreno \(TM\) 50\d\b|Vivante|VideoCore/i.test(GPUN);
+if(!store.tr2){if(store.recs){delete store.recs.city;delete store.recs.aurore}store.tr2=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}
 if(!store.al3){delete store.autoLite;store.al2=store.al3=1;try{localStorage.setItem('rrneon',JSON.stringify(store))}catch(e){}}const AUTO={lite:false,slow:0};let LITE=false;const calcLite=()=>{LITE=opt.q===0||(opt.q===4&&AUTO.lite);try{scene.environment=LITE?null:envTex}catch(e){}document.body.classList.toggle('lite',LITE)};
 let smaa=null,dynPR=1.5,frameAcc=0,frameN=0,lowN=0,highN=0,prCeil=9;const BS=()=>[.3,.5,.6,.75,coarse?.45:.6][opt.q];
 const maxPR=()=>[.6,1.3,1.75,3,Math.min(devicePixelRatio,coarse?1.85:2.25)][opt.q];
@@ -793,7 +794,7 @@ const GLY={R:['11110','10001','10001','11110','10100','10010','10001'],I:['11111
   '7':['11111','00001','00010','00100','01000','01000','01000'],S:['01111','10000','10000','01110','00001','00001','11110'],T:['11111','00100','00100','00100','00100','00100','00100'],
   E:['11111','10000','10000','11110','10000','10000','11111'],X:['10001','10001','01010','00100','01010','10001','10001']};
 // per circuit: a = anamorphic dots (only line up from one spot of the road) · w = tower windows (letter lights up briefly)
-const EGGC=[{k:'a',f:.62,sd:1,D:66,h:16,o:20,col:0xbff6ff,sz:1.4},{k:'w',f:.40,sd:-1,D:80,o:30,col:0x00e5ff},{k:'w',f:.78,sd:1,D:76,o:30,col:0xff7a3c},{k:'a',f:.30,sd:-1,D:58,h:7,o:16,col:0x4dfcff},
+const EGGC=[{k:'a',f:.62,sd:1,D:66,h:16,o:20,col:0xbff6ff,sz:1.4},{k:'w',f:.40,sd:-1,D:80,o:30,col:0x00e5ff},{k:'w',f:.50,sd:1,D:76,o:30,col:0xff7a3c},{k:'a',f:.30,sd:-1,D:58,h:7,o:16,col:0x4dfcff},
   {k:'a',f:.55,sd:1,D:60,h:9,o:18,col:0xb6ff3c,bl:1},{k:'a',f:.70,sd:-1,D:56,h:11,o:15,col:0xc070ff},{k:'a',f:.20,sd:1,D:90,h:34,o:26,col:0xff4dd8},{k:'a',f:.48,sd:-1,D:110,h:30,o:34,col:0xffffff},
   {k:'a',f:.66,sd:1,D:72,h:22,o:22,col:0x8fe9ff,bl:1},{k:'w',f:.58,sd:-1,D:74,o:30,col:0x3dff7a},{k:'a',f:.36,sd:1,D:62,h:12,o:18,col:0xff8a2b},{k:'w',f:.82,sd:1,D:62,o:27,col:0xb04dff},
   {k:'a',f:.12,sd:-1,D:60,h:13,o:20,col:0xff4a1a},{k:'a',f:.52,sd:1,D:64,h:12,o:18,col:0xeaf2ff,bl:1,sz:1.25},{k:'a',f:.74,sd:-1,D:96,h:30,o:30,col:0xff3040},{k:'a',f:.40,sd:1,D:80,h:20,o:24,col:0xff2bd6,bl:1}];
