@@ -1832,16 +1832,16 @@ function drawMirror(){const on=opt.mirror&&!LITE&&player&&player.pos&&player.q&&
 // w wave · f base Hz · s how much the pitch climbs with speed · d detuned layers · fm [ratio,index] growl · a/b formants [Hz,span,Q,level] · p pulse [Hz,span,depth,shape]
 // dr drive · h hum layers [ratio,level] · v vibrato [Hz,cents] · g loudness trim (measured so that every ship is equally loud)
 const EFAM={
- pod:{w:'sawtooth',f:62,s:1.35,d:[1,1.006,.5],fm:[.5,.35],a:[420,520,3,.9],b:[1150,900,4,.4],p:[13,24,.62,'sawtooth'],dr:2.4,h:[[1,.35]],v:[0,0]},      // podracer: beating pistons
- howl:{w:'sawtooth',f:128,s:.95,d:[1,1.006,1.5],fm:[.25,.5],a:[720,520,5,1],b:[1650,900,6,.55],p:[27,18,.32,'triangle'],dr:2.2,h:[[.5,.3]],v:[6.5,22]},  // twin-ion howl
- ion:{w:'triangle',f:98,s:1.5,d:[1,1.005,2.003],fm:[2,.45],a:[600,900,1.6,.8],b:[1900,1500,3,.22],p:[7,9,.2,'sine'],dr:1.6,h:[[1,.5],[1.5,.25]],v:[4.5,8]},     // clean ion drive
- heavy:{w:'square',f:41,s:.95,d:[1,1.007,2.003],fm:[.5,.4],a:[260,360,2.2,1],b:[780,520,3,.4],p:[9,13,.5,'triangle'],dr:3,h:[[1,.55],[2,.2]],v:[0,0]},          // heavy cruiser
- bug:{w:'sawtooth',f:88,s:1.25,d:[1,1.008,1.5],fm:[.5,.3],a:[520,700,4,.9],b:[1500,1100,5,.4],p:[46,58,.55,'sine'],dr:1.7,h:[[.5,.35]],v:[9,14]},                 // insect wings
- alien:{w:'sine',f:174,s:1.1,d:[1,1.5,1.007],fm:[.51,.9],a:[640,800,2,.8],b:[1400,900,3,.35],p:[8.5,10,.45,'sine'],dr:2.2,h:[[.5,.45],[.25,.3]],v:[5.2,46]},      // saucer warble
- volt:{w:'square',f:74,s:1.6,d:[1,1.004,3.01],fm:[3.02,.5],a:[480,800,2.4,.8],b:[2000,1300,5,.3],p:[33,0,.4,'square'],dr:1.8,h:[[1,.4]],v:[0,0]}};               // electric flux drive
+ pod:{sh:1,w:'sawtooth',f:62,s:1.35,d:[1,1.006,.5],fm:[.5,.35],a:[420,520,3,.9],b:[1150,900,4,.4],p:[13,24,.62,'sawtooth'],dr:2.4,h:[[1,.35]],v:[0,0]},      // podracer: beating pistons
+ howl:{sh:0.6,w:'sawtooth',f:128,s:.95,d:[1,1.006,1.5],fm:[.25,.5],a:[720,520,5,1],b:[1650,900,6,.55],p:[27,18,.32,'triangle'],dr:2.2,h:[[.5,.3]],v:[6.5,22]},  // twin-ion howl
+ ion:{sh:0.4,w:'triangle',f:98,s:1.5,d:[1,1.005,2.003],fm:[2,.45],a:[600,900,1.6,.8],b:[1900,1500,3,.22],p:[7,9,.2,'sine'],dr:1.6,h:[[1,.5],[1.5,.25]],v:[4.5,8]},     // clean ion drive
+ heavy:{sh:0.95,w:'square',f:41,s:.95,d:[1,1.007,2.003],fm:[.5,.4],a:[260,360,2.2,1],b:[780,520,3,.4],p:[9,13,.5,'triangle'],dr:3,h:[[1,.55],[2,.2]],v:[0,0]},          // heavy cruiser
+ bug:{sh:0.75,w:'sawtooth',f:88,s:1.25,d:[1,1.008,1.5],fm:[.5,.3],a:[520,700,4,.9],b:[1500,1100,5,.4],p:[46,58,.55,'sine'],dr:1.7,h:[[.5,.35]],v:[9,14]},                 // insect wings
+ alien:{sh:0.35,w:'sine',f:174,s:1.1,d:[1,1.5,1.007],fm:[.51,.9],a:[640,800,2,.8],b:[1400,900,3,.35],p:[8.5,10,.45,'sine'],dr:2.2,h:[[.5,.45],[.25,.3]],v:[5.2,46]},      // saucer warble
+ volt:{sh:0.6,w:'square',f:74,s:1.6,d:[1,1.004,3.01],fm:[3.02,.5],a:[480,800,2.4,.8],b:[2000,1300,5,.3],p:[33,0,.4,'square'],dr:1.8,h:[[1,.4]],v:[0,0]}};               // electric flux drive
 // ship -> [family, pitch factor, pulse factor, overrides]
 const ESHIP=[['bug',.84,.8],['ion',1,1],['howl',.9,1],['heavy',1.3,.8],['bug',1.12,1.2],['howl',.74,.7],['bug',1.36,1.45],['alien',1,1],['ion',1.32,1.7],['heavy',1,1],['alien',.72,.55],['howl',1.06,1.25],['pod',1.12,1.05],['howl',.62,.45],['pod',.92,1.3],['ion',.8,2.4],['volt',1,1],['heavy',1.55,1.6],['volt',1.3,1.5],['pod',.72,.7],['alien',1.24,1.5],['pod',1.28,.85]];
-const EGAIN=[0.77,0.49,0.59,0.46,0.7,0.65,0.67,0.55,0.4,0.51,0.54,0.55,0.71,0.71,0.77,0.59,0.44,0.42,0.39,0.86,0.5,0.63];
+const EGAIN=[0.83,0.6,0.62,0.47,0.73,0.68,0.69,0.52,0.47,0.55,0.56,0.58,0.76,0.75,0.83,0.77,0.48,0.44,0.46,0.99,0.52,0.72];
 let EDRV={};function driveCurve(k){if(EDRV[k])return EDRV[k];const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}return EDRV[k]=c}
 function buildEngine(id=0){const S=ESHIP[id]||ESHIP[0],E=EFAM[S[0]],A=AC,osc=[],G=v=>{const g=A.createGain();g.gain.value=v;return g},O=(ty,f)=>{const o=A.createOscillator();o.type=ty;o.frequency.value=f;osc.push(o);return o},F=(ty,f,q)=>{const b=A.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;return b};
   const bus=G(0),rs=G(.16);bus.connect(sfxBus);bus.connect(rs);rs.connect(revIn);const amp=G(0),pul=G(1),top=F('lowpass',3600,.5);amp.connect(pul);pul.connect(top);top.connect(bus);
@@ -1857,15 +1857,42 @@ function buildEngine(id=0){const S=ESHIP[id]||ESHIP[0],E=EFAM[S[0]],A=AC,osc=[],
   const bx=[1.5,2.01].map(m=>{const o=O('sawtooth',f0*m);return{o,m}}),bf=F('bandpass',1500,2),bg=G(0);for(const b of bx)b.o.connect(bf);bf.connect(bg);bg.connect(pul);
   for(const o of osc)o.start(A.currentTime);return{id,E,S,bus,amp,pul,top,body,hum,fo,fg,lp,fa,fb,po,pg,bx,bf,bg,osc,k:0,lg:EGAIN[id]||1}}
 function killEngine(e){if(!e)return;const t=AC.currentTime;try{e.bus.gain.cancelScheduledValues(t);e.bus.gain.setTargetAtTime(0,t,.03);for(const o of e.osc)o.stop(t+.25);setTimeout(()=>{try{e.bus.disconnect()}catch(_){}},400)}catch(_){}}
-// drive the engine voice: k speed 0..1.5, b boosting, air jumping, tn turning 0..1
-function setEngine(e,t,on,vol,k,b,air,tn){const E=e.E,S=e.S,T=(p,v,c)=>p.setTargetAtTime(v,t,c),k2=Math.min(1.5,k),f=E.f*S[1]*(1+E.s*(k2*.75+k2*k2*.2))*(b?1.16:1)*(air?1.07:1)*(1-.055*tn);
-  T(e.bus.gain,on?vol*e.lg:0,on?.15:.08);T(e.amp.gain,.3+k2*.32+(b?.1:0),.12);for(const o of e.body)T(o.o.frequency,f*o.m,.07);for(const o of e.hum)T(o.o.frequency,f*o.m,.07);for(const o of e.bx)T(o.o.frequency,f*o.m,.05);
-  T(e.fo.frequency,f*E.fm[0],.07);T(e.fg.gain,f*E.fm[1]*(.55+k2*.5+tn*.35),.1);T(e.lp.frequency,230+k2*330,.12);T(e.fa.frequency,E.a[0]+E.a[1]*k2+(b?160:0),.09);T(e.fb.frequency,E.b[0]+E.b[1]*k2+(b?350:0),.09);T(e.top.frequency,2100+k2*1300+(b?900:0),.12);
-  T(e.po.frequency,(E.p[0]+E.p[1]*k2)*S[2]*(b?1.25:1),.12);T(e.pg.gain,E.p[2]*(1-k2*.28),.15);T(e.bg.gain,b?.2:0,b?.05:.25);T(e.bf.frequency,b?1700:900,.18)}
-let engT=0,engD=0;function updEngine(){if(!eng)return;if(opt.aLite){const n=performance.now();if(n-engT<45)return;engT=n}
+// Engine simulation: revs live their own life instead of following the speed.
+// in: k speed 0..1.5, b boost, air, tn turning 0..1, br braking, sl slope -1..1, tow slipstream 0..1 -> M.r revs, M.ld load, M.cut gear-change gap
+const newSim=()=>({r:.2,ld:.5,g:0,cut:0,c:0,k:0,T:0,lim:4,sw:0,wk:0,ph:Math.random()*50,tn:0});
+function engSim(M,dt,I,sh){const k=I.k,ac=(k-M.k)/Math.max(dt,.001);M.k=k;M.T+=dt;M.tn+=(I.tn-M.tn)*Math.min(1,dt*7);
+  // load: full when accelerating or climbing, eases off in corners and downhill, drops on the brakes
+  let ld=.72+clamp(ac*.9,-.45,.35)-M.tn*.5-(I.br?.6:0)+I.sl*.5+(I.b?.35:0)+(I.tow||0)*.12-(I.air?.35:0);ld=clamp(ld,.05,1.25);const was=M.ld;M.ld+=(ld-M.ld)*Math.min(1,dt*(ld>M.ld?5:9));
+  const NG=5,gf=Math.min(NG-.001,k*4.6),stdy=Math.abs(M.as=(M.as||0)+(ac-(M.as||0))*Math.min(1,dt*6))<.13;M.st=stdy?Math.min(2,(M.st||0)+dt):Math.max(0,(M.st||0)-dt*5);const top=k>.86||(k>.2&&M.st>.35),g=Math.floor(gf);let tg;
+  if(!top){tg=.5+.46*(gf-Math.floor(gf));M.c=.55;if(g!==M.g){if(g>M.g)M.cut=.13;M.g=g}}
+  else{ // steady speed (flat out or not): the revs keep climbing under load, then the box shifts and it starts again; corners pull them down
+    if(!M.top)M.c=Math.pow(clamp((M.r-.64)/.36,0,.8),1.25);M.g=g;
+    M.c+=dt/M.lim*(.35+M.ld*1.05)*(I.b?1.9:1);if(I.br)M.c=Math.max(0,M.c-dt*1.6);
+    if(M.c>=1){M.c=rnd01()*.12;M.cut=.14;M.lim=2.6+rnd01()*2.6}
+    tg=.64+.36*Math.pow(M.c,.8)}
+  M.top=top;
+  // corner exit: a short surge when the load comes back
+  if(ld-was>.28&&M.wk<=0&&k>.4){M.sw=1;M.wk=.9}M.wk-=dt;M.sw*=Math.exp(-dt*2.6);
+  const t=M.T+M.ph,w=Math.sin(t*1.45)*.5+Math.sin(t*3.9+1)*.3+Math.sin(t*8.7+2)*.2;
+  tg=lerp(.82,tg,.6+.4*sh)+w*(.018+.035*(1-sh))-M.tn*.13+I.sl*-.09+M.sw*.09+(I.b?.12:0)+(I.air?.16:0)-(I.br?.22:0);
+  M.cut=Math.max(0,M.cut-dt);if(M.cut>0)tg-=.1*sh;M.r+=(tg-M.r)*Math.min(1,dt*(M.cut>0?16:tg<M.r?7:5));return M}
+const rnd01=()=>Math.random();
+// drive the engine voice from the simulation
+function setEngine(e,t,on,vol,k,b,M){const E=e.E,S=e.S,T=(p,v,c)=>p.setTargetAtTime(v,t,c),kk=Math.min(1.5,k),r=M.r,ld=M.ld,cut=M.cut>0?1-.62*E.sh:1,
+  f=E.f*S[1]*(1+E.s*kk*.5)*(.42+r*.78)*(b?1.07:1);
+  T(e.bus.gain,on?vol*e.lg:0,on?.06:.08);T(e.amp.gain,(.24+kk*.2+ld*.3+M.sw*.12+(b?.08:0))*cut,cut<1?.018:.06);for(const o of e.body)T(o.o.frequency,f*o.m,.045);for(const o of e.hum)T(o.o.frequency,f*o.m,.045);for(const o of e.bx)T(o.o.frequency,f*o.m,.045);
+  T(e.fo.frequency,f*E.fm[0],.045);T(e.fg.gain,f*E.fm[1]*(.35+ld*.85+M.sw*.4),.07);const br=kk*.35+r*.35+ld*.42;T(e.lp.frequency,190+br*330,.07);T(e.fa.frequency,E.a[0]*.8+E.a[1]*br+(b?160:0),.06);T(e.fb.frequency,E.b[0]*.85+E.b[1]*br+(b?350:0),.06);T(e.top.frequency,1500+br*1900+(b?900:0),.07);
+  T(e.po.frequency,(E.p[0]+E.p[1]*(kk*.4+r*.7))*S[2]*(b?1.2:1),.06);T(e.pg.gain,Math.min(.85,E.p[2]*(1.28-ld*.55)),.09);T(e.bg.gain,b?.2:M.sw*.07,b?.05:.2);T(e.bf.frequency,b?1700:900,.18)}
+let engT=0,engL=0;const EM=newSim();function updEngine(){if(!eng)return;const now=performance.now();if(opt.aLite){if(now-engT<33)return;engT=now}
   const id=player&&player.model!=null&&player.model<ESHIP.length?player.model:0;if(player&&eng.id!==id){killEngine(eng);eng=buildEngine(id)}
-  const t=AC.currentTime,on=!!(player&&(state==='race'||state==='count'||state==='done'||(state==='tunnel'&&TUN.count<=0))&&!paused&&!(NET.on&&!$('pause').hidden)&&!(player.dead>0)),k=on?clamp(Math.abs(player.spd)/BASE,0,1.5):0,tn=on&&!ARENA?clamp(Math.abs(player.dh||0)*1.6,0,1):0;engD+=(tn-engD)*.15;
-  setEngine(eng,t,on,(state==='done'?.3:.8)*opt.vEng/70,k,on&&player.boostT>0,on&&!!player.air,engD)}
+  const dt=clamp((now-engL)/1000,.001,.1);engL=now;
+  const c=player,t=AC.currentTime,on=!!(c&&(state==='race'||state==='count'||state==='done'||(state==='tunnel'&&TUN.count<=0))&&!paused&&!(NET.on&&!$('pause').hidden)&&!(c.dead>0)),b=on&&c.boostT>0,k=on?clamp(Math.abs(c.spd)/BASE,0,1.5):0,tun=state==='tunnel';
+  let sl=0,tow=0,br=false,tn=0;if(on&&!tun){br=!!(keys.ArrowDown||keys.KeyS||tp.brake||GPD.brake);
+    // steering demand + curvature of the road = how hard the ship is cornering
+    const st=Math.abs(c.dh||0);if(ARENA)tn=clamp(Math.abs(wrapA((c.dh||0)-(EM.pd||0)))/dt*.35,0,1);else if(N){const i=wi(Math.round(c.s/SP)),q=wi(i+Math.max(2,Math.round(14/SP)));sl=clamp(T[i].y*3.2,-1,1);tn=clamp(st*1.3+Math.acos(clamp(T[i].dot(T[q]),-1,1))*2.6,0,1);for(const o of cars)if(o!==c&&!o.left&&!(o.dead>0)){const d=ws(o.s-c.s);if(d>3&&d<26&&Math.abs(o.lat-c.lat)<2.6){tow=1-d/26;break}}}EM.pd=c.dh||0}
+  else if(on&&tun)tn=clamp(Math.abs(wrapA((c.a||0)-(EM.pa||0)))/dt*.3,0,1),EM.pa=c.a||0;
+  engSim(EM,dt,{k,b,air:on&&!!c.air,tn,br,sl,tow},eng.E.sh);
+  setEngine(eng,t,on,(state==='done'?.3:.8)*opt.vEng/70,k,b,EM)}
 // soundtrack: Jeff's track, baked as a seamless 114-bar loop (138 BPM)
 const LOOP_LEN=198.260875,MUSV=.55;let track='loading',musicData=null,musicSrc=null;
 fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{musicData=b;tryMusic()}).catch(()=>{track='fail'});
