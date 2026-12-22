@@ -1768,7 +1768,7 @@ const RVX={buf:[],load:0,next:0,last:-1,cnt:{}};const rickyReset=()=>{RVX.cnt={}
 function rickyLoad(){if(RVX.load||!AC)return;RVX.load=1;for(let i=1;i<=9;i++)fetch(`rickyvox/rv${i}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).then(buf=>{RVX.buf.push(buf)}).catch(()=>{})}
 function rickyVox(kind){if(!isRicky()||!AC||!sfxBus)return;rickyLoad();const now=AC.currentTime,pr={fire:.55,hyper:.9,jump:.35,hit:.75}[kind]||.5;if(now<RVX.next||!RVX.buf.length||Math.random()>pr)return;
   // max 2 times each line per race, never the same line twice in a row
-  const ok=RVX.buf.map((_,j)=>j).filter(j=>j!==RVX.last&&(RVX.cnt[j]||0)<2);if(!ok.length)return;const i=ok[Math.floor(Math.random()*ok.length)];RVX.last=i;RVX.cnt[i]=(RVX.cnt[i]||0)+1;const b=RVX.buf[i],src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=2;src.connect(g);g.connect(sfxBus);src.start(now+.05);RVX.next=now+b.duration+2.2}
+  const ok=RVX.buf.map((_,j)=>j).filter(j=>j!==RVX.last&&(RVX.cnt[j]||0)<2);if(!ok.length)return;const i=ok[Math.floor(Math.random()*ok.length)];RVX.last=i;RVX.cnt[i]=(RVX.cnt[i]||0)+1;const b=RVX.buf[i],src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=3;src.connect(g);g.connect(sfxBus);src.start(now+.05);RVX.next=now+b.duration+2.2}
 let voices=0;function playS(n,vol=1,pan=0,rate=1,rev=.25,t=AC.currentTime){const b=SB[n];if(!b)return false;if(voices>=(opt.aLite?10:24))return false;voices++;const s=AC.createBufferSource();s.onended=()=>{voices--};if(opt.aLite)rev*=.6;s.buffer=b;s.playbackRate.value=rate*(.96+Math.random()*.08);const d=out(pan,rev,vol);s.connect(d);s.start(t);return s}
 let AC=null,master=null,sfxBus=null,musBus=null,musDuck=null,revIn=null,eng=null,nbuf=null;
 function mkIR(sec,dec){const r=AC.sampleRate,l=r*sec|0,b=AC.createBuffer(2,l,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<l;i++){lp=lp*.6+(Math.random()*2-1)*.4;d[i]=lp*Math.pow(1-i/l,dec)*(i<r*.012?i/(r*.012):1)}}return b}
@@ -1776,12 +1776,12 @@ function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{con
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;const lim=AC.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;lim.connect(AC.destination);
   master=AC.createGain();master.gain.value=opt.vMaster/100;master.connect(lim);
   // effects chain: sub-bass cut -> gentle compressor -> master. The music goes around it, so explosions no longer make everything pump
-  const hpf=AC.createBiquadFilter();hpf.type='highpass';hpf.frequency.value=42;hpf.Q.value=.6;hpf.connect(comp);const cOut=AC.createGain();cOut.gain.value=1.1;comp.connect(cOut);cOut.connect(master);
+  const hpf=AC.createBiquadFilter();hpf.type='highpass';hpf.frequency.value=42;hpf.Q.value=.6;hpf.connect(comp);const cOut=AC.createGain();cOut.gain.value=.64;/* after the compressor, so the cut is really heard */comp.connect(cOut);cOut.connect(master);
   sfxBus=AC.createGain();sfxBus.gain.value=opt.vSfx/90*.5;sfxBus.connect(hpf);
   revIn=AC.createGain();if(LA){const dl=AC.createDelay(.5),fb=AC.createGain(),lp=AC.createBiquadFilter(),wet=AC.createGain();dl.delayTime.value=.13;fb.gain.value=.28;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.22;revIn.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master)}else{const conv=AC.createConvolver();conv.buffer=mkIR(2.6,2.8);const wet=AC.createGain();wet.gain.value=.38;conv.connect(wet);wet.connect(master);revIn.connect(conv)}
   musBus=AC.createGain();musBus.gain.value=opt.vMus/100;musDuck=AC.createGain();musBus.connect(musDuck);const mUp=AC.createGain();mUp.gain.value=2;/* level the old shared compressor used to add */musDuck.connect(mUp);mUp.connect(master);
   nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  eng=buildEngine();decS();mus.next=AC.currentTime+.1;tryMusic()}catch(e){AC=null}}
+  eng=buildEngine(player&&player.model<ESHIP.length?player.model:0);decS();mus.next=AC.currentTime+.1;tryMusic()}catch(e){AC=null}}
 function out(pan=0,rev=.2,vol=1){const g=AC.createGain();g.gain.value=vol;let o=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);o=p}o.connect(sfxBus);if(rev>0){const r=AC.createGain();r.gain.value=rev;o.connect(r);r.connect(revIn)}return g}
 function nz(t,dur,type,f0,f1,q,vol,dst,att=.003){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
@@ -1828,29 +1828,44 @@ function drawMirror(){const on=opt.mirror&&!LITE&&player&&player.pos&&player.q&&
     c.aspect=r.width/r.height;c.updateProjectionMatrix();c.position.copy(player.pos).addScaledVector(u,1.7).addScaledVector(f,-1.2);c.up.copy(u);c.lookAt(c.position.x-f.x*30+u.x*-2,c.position.y-f.y*30-u.y*2,c.position.z-f.z*30-u.z*2);
     const pv=player.v&&player.v.g.visible;if(player.v)player.v.g.visible=false;renderer.setRenderTarget(MIR.T);renderer.setClearColor(0x05020e,1);renderer.autoClear=true;renderer.render(scene,c);renderer.setRenderTarget(null);if(player.v)player.v.g.visible=pv}
   const sz=renderer.getSize(MIR.sz||(MIR.sz=new THREE.Vector2())),y=innerHeight-r.bottom;renderer.autoClear=false;renderer.setScissorTest(true);renderer.setViewport(r.left,y,r.width,r.height);renderer.setScissor(r.left,y,r.width,r.height);renderer.render(MIR.bs,MIR.bc);renderer.setScissorTest(false);renderer.setViewport(0,0,sz.x,sz.y);renderer.setClearColor(cc,ca);renderer.autoClear=ac}
-function buildEngine(){const L=opt.aLite,bus=AC.createGain();bus.gain.value=0;bus.connect(sfxBus);const rs=AC.createGain();rs.gain.value=.12;bus.connect(rs);rs.connect(revIn);
-  const pre=AC.createGain(),dry=AC.createGain(),wet=AC.createGain();dry.gain.value=.8;wet.gain.value=.5;pre.connect(dry);dry.connect(bus);
-  const ph=(L?[0]:[0,1,2,3,4,5,6,7]).map(()=>{const f=AC.createBiquadFilter();f.type='allpass';f.frequency.value=900;f.Q.value=.7;return f});for(let i=0;i<ph.length-1;i++)ph[i].connect(ph[i+1]);pre.connect(ph[0]);const fb=AC.createGain();fb.gain.value=L?0:.22;ph[ph.length-1].connect(fb);fb.connect(ph[0]);ph[ph.length-1].connect(wet);wet.connect(bus);
-  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.35;lg.gain.value=L?0:700;lfo.connect(lg);for(const f of ph)lg.connect(f.frequency);
-  // coeur : scies désaccordées filtrées (grondement de propulseur)
-  const core=AC.createBiquadFilter();core.type='lowpass';core.Q.value=1.1;core.frequency.value=380;const cg=AC.createGain();cg.gain.value=.0;core.connect(cg);cg.connect(pre);
-  const ro=(L?[1,1.006]:[1,1.006,.996,.5]).map(m=>{const o=AC.createOscillator(),g=AC.createGain();o.type=m===.5?'square':'sawtooth';g.gain.value=m===.5?.22:.26;o.connect(g);g.connect(core);return{o,m}});
-  // turbine : sifflement harmonique qui monte avec la vitesse
-  const wg=AC.createGain();wg.gain.value=0;const wbp=AC.createBiquadFilter();wbp.type='bandpass';wbp.Q.value=3;wbp.frequency.value=1400;wg.connect(wbp);wbp.connect(pre);
-  const oscs=(L?[['triangle',1,.5],['sine',1.5,.25]]:[['triangle',1,.45],['sine',1.5,.22],['sine',2.01,.16],['sine',3.02,.06]]).map(([ty,m,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;g.gain.value=a;o.connect(g);g.connect(wg);return{o,m}});
-  const vib=AC.createOscillator(),vg=AC.createGain();vib.frequency.value=5.5;vg.gain.value=6;vib.connect(vg);for(const o of oscs)vg.connect(o.o.frequency);
-  // souffle d'air léger (pas d'aspirateur) + éclat du boost
-  const an=AC.createBufferSource(),abp=AC.createBiquadFilter(),ag=AC.createGain();an.buffer=nbuf;an.loop=true;abp.type='highpass';abp.Q.value=.4;abp.frequency.value=3000;ag.gain.value=0;an.connect(abp);abp.connect(ag);ag.connect(bus);
-  const rn=AC.createBufferSource(),rlp=AC.createBiquadFilter(),rg=AC.createGain();rn.buffer=nbuf;rn.loop=true;rn.playbackRate.value=.6;rlp.type='lowpass';rlp.frequency.value=120;rg.gain.value=.0;rn.connect(rlp);rlp.connect(rg);rg.connect(bus);
-  const bo=AC.createOscillator(),bhp=AC.createBiquadFilter(),bg=AC.createGain();bo.type='sawtooth';bhp.type='bandpass';bhp.Q.value=4;bhp.frequency.value=2200;bg.gain.value=0;bo.connect(bhp);bhp.connect(bg);bg.connect(pre);
-  const rgn=cg,rlp2=core;
-  for(const n of[lfo,vib,an,rn,bo,...oscs.map(x=>x.o),...ro.map(x=>x.o)])n.start(AC.currentTime,0);return{bus,oscs,wg,wbp,abp,ag,rg,rlp,bg,bhp,bo,lfo,ro,rlp2,rgn}}
-let engT=0;function updEngine(){if(!eng)return;if(opt.aLite){const n=performance.now();if(n-engT<60)return;engT=n}const t=AC.currentTime,on=player&&(state==='race'||state==='count'||state==='done'||(state==='tunnel'&&TUN.count<=0))&&!paused&&!(NET.on&&!$('pause').hidden)&&!(player.dead>0),s=on?Math.abs(player.spd):0,k=clamp(s/BASE,0,1.5),b=on&&player.boostT>0,air=player&&player.air,k2=k*k;
-  eng.bus.gain.setTargetAtTime(on?(state==='done'?.3:.8)*opt.vEng/70:0,t,.2);
-  const fr=38+k*70+k2*30+(b?22:0);for(const o of eng.ro)o.o.frequency.setTargetAtTime(fr*o.m,t,.09);eng.rlp2.frequency.setTargetAtTime(240+k*1500+k2*700+(b?1200:0),t,.1);eng.rgn.gain.setTargetAtTime(on?.16+k*.12+(b?.06:0):0,t,.15);
-  const fw=420+k*1350+k2*500+(b?380:0)+(air?160:0);for(const o of eng.oscs)o.o.frequency.setTargetAtTime(fw*o.m,t,.1);eng.wbp.frequency.setTargetAtTime(fw*1.5,t,.12);eng.wg.gain.setTargetAtTime(on?.025+k*.09+k2*.04:0,t,.15);
-  eng.ag.gain.setTargetAtTime(on?.004+k*.02+(b?.03:0):0,t,.15);eng.abp.frequency.setTargetAtTime(2600+k*3000,t,.2);eng.rg.gain.setTargetAtTime(on?.03+k*.03:0,t,.2);
-  eng.bo.frequency.setTargetAtTime(fr*4,t,.08);eng.bg.gain.setTargetAtTime(b?.07:0,t,.08);eng.bhp.frequency.setTargetAtTime(b?3600:1800,t,.15);eng.lfo.frequency.setTargetAtTime(.25+k*1.1+(b?1.6:0),t,.3)}
+// ================= SHIP ENGINES: one voice per ship, purely tonal (no white noise = no vacuum cleaner) =================
+// w wave · f base Hz · s how much the pitch climbs with speed · d detuned layers · fm [ratio,index] growl · a/b formants [Hz,span,Q,level] · p pulse [Hz,span,depth,shape]
+// dr drive · h hum layers [ratio,level] · v vibrato [Hz,cents] · g loudness trim (measured so that every ship is equally loud)
+const EFAM={
+ pod:{w:'sawtooth',f:62,s:1.35,d:[1,1.006,.5],fm:[.5,.35],a:[420,520,3,.9],b:[1150,900,4,.4],p:[13,24,.62,'sawtooth'],dr:2.4,h:[[1,.35]],v:[0,0]},      // podracer: beating pistons
+ howl:{w:'sawtooth',f:128,s:.95,d:[1,1.006,1.5],fm:[.25,.5],a:[720,520,5,1],b:[1650,900,6,.55],p:[27,18,.32,'triangle'],dr:2.2,h:[[.5,.3]],v:[6.5,22]},  // twin-ion howl
+ ion:{w:'triangle',f:98,s:1.5,d:[1,1.005,2.003],fm:[2,.45],a:[600,900,1.6,.8],b:[1900,1500,3,.22],p:[7,9,.2,'sine'],dr:1.6,h:[[1,.5],[1.5,.25]],v:[4.5,8]},     // clean ion drive
+ heavy:{w:'square',f:41,s:.95,d:[1,1.007,2.003],fm:[.5,.4],a:[260,360,2.2,1],b:[780,520,3,.4],p:[9,13,.5,'triangle'],dr:3,h:[[1,.55],[2,.2]],v:[0,0]},          // heavy cruiser
+ bug:{w:'sawtooth',f:88,s:1.25,d:[1,1.008,1.5],fm:[.5,.3],a:[520,700,4,.9],b:[1500,1100,5,.4],p:[46,58,.55,'sine'],dr:1.7,h:[[.5,.35]],v:[9,14]},                 // insect wings
+ alien:{w:'sine',f:174,s:1.1,d:[1,1.5,1.007],fm:[.51,.9],a:[640,800,2,.8],b:[1400,900,3,.35],p:[8.5,10,.45,'sine'],dr:2.2,h:[[.5,.45],[.25,.3]],v:[5.2,46]},      // saucer warble
+ volt:{w:'square',f:74,s:1.6,d:[1,1.004,3.01],fm:[3.02,.5],a:[480,800,2.4,.8],b:[2000,1300,5,.3],p:[33,0,.4,'square'],dr:1.8,h:[[1,.4]],v:[0,0]}};               // electric flux drive
+// ship -> [family, pitch factor, pulse factor, overrides]
+const ESHIP=[['bug',.84,.8],['ion',1,1],['howl',.9,1],['heavy',1.3,.8],['bug',1.12,1.2],['howl',.74,.7],['bug',1.36,1.45],['alien',1,1],['ion',1.32,1.7],['heavy',1,1],['alien',.72,.55],['howl',1.06,1.25],['pod',1.12,1.05],['howl',.62,.45],['pod',.92,1.3],['ion',.8,2.4],['volt',1,1],['heavy',1.55,1.6],['volt',1.3,1.5],['pod',.72,.7],['alien',1.24,1.5],['pod',1.28,.85]];
+const EGAIN=[0.77,0.49,0.59,0.46,0.7,0.65,0.67,0.55,0.4,0.51,0.54,0.55,0.71,0.71,0.77,0.59,0.44,0.42,0.39,0.86,0.5,0.63];
+let EDRV={};function driveCurve(k){if(EDRV[k])return EDRV[k];const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}return EDRV[k]=c}
+function buildEngine(id=0){const S=ESHIP[id]||ESHIP[0],E=EFAM[S[0]],A=AC,osc=[],G=v=>{const g=A.createGain();g.gain.value=v;return g},O=(ty,f)=>{const o=A.createOscillator();o.type=ty;o.frequency.value=f;osc.push(o);return o},F=(ty,f,q)=>{const b=A.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;return b};
+  const bus=G(0),rs=G(.16);bus.connect(sfxBus);bus.connect(rs);rs.connect(revIn);const amp=G(0),pul=G(1),top=F('lowpass',3600,.5);amp.connect(pul);pul.connect(top);top.connect(bus);
+  // body: detuned layers growled by an FM operator, then soft drive and two moving formants (the "voice" of the engine)
+  const mix=G(.34),ws=A.createWaveShaper();ws.curve=driveCurve(E.dr);mix.connect(ws);const f0=E.f*S[1],body=E.d.map(m=>{const o=O(E.w,f0*m);const g=G(m===1?1:.6);o.connect(g);g.connect(mix);return{o,m}});
+  const fo=O('sine',f0*E.fm[0]),fg=G(f0*E.fm[1]);fo.connect(fg);for(const b of body)fg.connect(b.o.frequency);
+  const lp=F('lowpass',300,.7),lg=G(.55),fa=F('bandpass',E.a[0],E.a[2]),ga=G(E.a[3]),fb=F('bandpass',E.b[0],E.b[2]),gb=G(E.b[3]);ws.connect(lp);lp.connect(lg);lg.connect(amp);ws.connect(fa);fa.connect(ga);ga.connect(amp);ws.connect(fb);fb.connect(gb);gb.connect(amp);
+  const hum=E.h.map(([m,l])=>{const o=O('sine',f0*m),g=G(l*.5);o.connect(g);g.connect(amp);return{o,m}});
+  // pulse = amplitude beating that speeds up with the ship
+  const po=O(E.p[3],E.p[0]*S[2]),pl=F('lowpass',140,.5),pg=G(0);po.connect(pl);pl.connect(pg);pg.connect(pul.gain);
+  if(E.v[1]){const vo=O('sine',E.v[0]),vg=G(E.v[1]);vo.connect(vg);for(const b of [...body,...hum])vg.connect(b.o.detune)}
+  // afterburner: a fifth and an octave above, only while boosting
+  const bx=[1.5,2.01].map(m=>{const o=O('sawtooth',f0*m);return{o,m}}),bf=F('bandpass',1500,2),bg=G(0);for(const b of bx)b.o.connect(bf);bf.connect(bg);bg.connect(pul);
+  for(const o of osc)o.start(A.currentTime);return{id,E,S,bus,amp,pul,top,body,hum,fo,fg,lp,fa,fb,po,pg,bx,bf,bg,osc,k:0,lg:EGAIN[id]||1}}
+function killEngine(e){if(!e)return;const t=AC.currentTime;try{e.bus.gain.cancelScheduledValues(t);e.bus.gain.setTargetAtTime(0,t,.03);for(const o of e.osc)o.stop(t+.25);setTimeout(()=>{try{e.bus.disconnect()}catch(_){}},400)}catch(_){}}
+// drive the engine voice: k speed 0..1.5, b boosting, air jumping, tn turning 0..1
+function setEngine(e,t,on,vol,k,b,air,tn){const E=e.E,S=e.S,T=(p,v,c)=>p.setTargetAtTime(v,t,c),k2=Math.min(1.5,k),f=E.f*S[1]*(1+E.s*(k2*.75+k2*k2*.2))*(b?1.16:1)*(air?1.07:1)*(1-.055*tn);
+  T(e.bus.gain,on?vol*e.lg:0,on?.15:.08);T(e.amp.gain,.3+k2*.32+(b?.1:0),.12);for(const o of e.body)T(o.o.frequency,f*o.m,.07);for(const o of e.hum)T(o.o.frequency,f*o.m,.07);for(const o of e.bx)T(o.o.frequency,f*o.m,.05);
+  T(e.fo.frequency,f*E.fm[0],.07);T(e.fg.gain,f*E.fm[1]*(.55+k2*.5+tn*.35),.1);T(e.lp.frequency,230+k2*330,.12);T(e.fa.frequency,E.a[0]+E.a[1]*k2+(b?160:0),.09);T(e.fb.frequency,E.b[0]+E.b[1]*k2+(b?350:0),.09);T(e.top.frequency,2100+k2*1300+(b?900:0),.12);
+  T(e.po.frequency,(E.p[0]+E.p[1]*k2)*S[2]*(b?1.25:1),.12);T(e.pg.gain,E.p[2]*(1-k2*.28),.15);T(e.bg.gain,b?.2:0,b?.05:.25);T(e.bf.frequency,b?1700:900,.18)}
+let engT=0,engD=0;function updEngine(){if(!eng)return;if(opt.aLite){const n=performance.now();if(n-engT<45)return;engT=n}
+  const id=player&&player.model!=null&&player.model<ESHIP.length?player.model:0;if(player&&eng.id!==id){killEngine(eng);eng=buildEngine(id)}
+  const t=AC.currentTime,on=!!(player&&(state==='race'||state==='count'||state==='done'||(state==='tunnel'&&TUN.count<=0))&&!paused&&!(NET.on&&!$('pause').hidden)&&!(player.dead>0)),k=on?clamp(Math.abs(player.spd)/BASE,0,1.5):0,tn=on&&!ARENA?clamp(Math.abs(player.dh||0)*1.6,0,1):0;engD+=(tn-engD)*.15;
+  setEngine(eng,t,on,(state==='done'?.3:.8)*opt.vEng/70,k,on&&player.boostT>0,on&&!!player.air,engD)}
 // soundtrack: Jeff's track, baked as a seamless 114-bar loop (138 BPM)
 const LOOP_LEN=198.260875,MUSV=.55;let track='loading',musicData=null,musicSrc=null;
 fetch('music.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{musicData=b;tryMusic()}).catch(()=>{track='fail'});
