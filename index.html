@@ -331,7 +331,7 @@ html.coarse *{backdrop-filter:none!important;-webkit-backdrop-filter:none!import
 #tap{margin-top:26px;font:700 16px Orbitron,sans-serif;letter-spacing:.24em;color:var(--or);text-shadow:0 0 14px var(--or);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
-<section id="loader" class="screen"><div class="appver">NEON STRIKER v1.164</div>
+<section id="loader" class="screen"><div class="appver">NEON STRIKER v1.165</div>
   <canvas id="ldStars"></canvas>
   <div class="ldw">
     <img class="lg" src="logo.png" alt="Neon Striker">
@@ -360,7 +360,7 @@ requestAnimationFrame(f)})();
 .rec{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));text-align:right;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
 .rec b{display:block;font:700 26px/1.1 Orbitron,sans-serif;color:var(--bone);letter-spacing:.02em}
 </style>
-<section id="main" class="screen" hidden><div class="appver">v1.164</div>
+<section id="main" class="screen" hidden><div class="appver">v1.165</div>
   <div class="side">
     <img class="mlogo" src="logo.png" alt="Neon Striker">
     <div class="nav">
@@ -540,7 +540,7 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 @media (max-height:480px){.side{justify-content:center;padding-top:10px!important;padding-bottom:10px!important}.mlogo{width:min(190px,27vw)!important;margin-bottom:2px}.nav{margin-top:6px!important;gap:3px!important}.nav .nb{padding:6px 14px 4px!important;font-size:14px!important;min-height:0}.nav .nb small{font-size:12px}.foot{display:none}}
 @media (max-height:380px){.mlogo{width:min(150px,22vw)!important}.nav .nb{padding:4px 12px 3px!important;font-size:13px!important}.nav{gap:2px!important}}
 </style>
-<section id="options" class="screen" hidden><div class="appver">NEON STRIKER v1.164</div>
+<section id="options" class="screen" hidden><div class="appver">NEON STRIKER v1.165</div>
   <div class="top"><button class="back" data-back aria-label="Retour"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><h2>OPTIONS</h2></div>
   <div class="otabs" id="oTabs" role="tablist"></div>
   <div class="opt opt2" id="optPanel">
@@ -624,8 +624,15 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
 #hSpd svg{position:absolute;inset:0}
 #hSpd .n{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:900 34px/1 Orbitron,sans-serif;text-shadow:0 0 14px rgba(0,229,255,.7);font-variant-numeric:tabular-nums}
 #hSpd .u{position:absolute;left:0;right:0;bottom:8px;font-family:Orbitron,sans-serif;font-size:10px;text-align:center;font-size:12px;color:var(--mut);letter-spacing:.14em}
-#hMsg{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 clamp(34px,7vw,80px)/1 Orbitron,sans-serif;letter-spacing:.1em;color:var(--bone);text-shadow:0 0 22px rgba(0,229,255,.9),0 0 4px #fff;opacity:0;transform:scale(.8);transition:opacity .18s,transform .25s cubic-bezier(.2,1.5,.4,1)}
-#hMsg.on{opacity:1;transform:scale(1)}#hMsg.small{font-size:clamp(20px,3.6vw,38px)}#hMsg.hot{color:#ffd6f6;text-shadow:0 0 24px var(--red),0 0 4px #fff}
+#hMsg{position:absolute;left:50%;top:21%;max-width:78vw;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;opacity:0;transform:translate(-50%,8px);transition:opacity .22s,transform .35s cubic-bezier(.2,.8,.3,1);--mc:var(--cyan,#7ff3ff)}
+#hMsg b{font:600 clamp(17px,2.9vw,32px)/1.12 Orbitron,sans-serif;letter-spacing:.3em;margin-right:-.3em;color:#fff;text-shadow:0 0 14px color-mix(in srgb,var(--mc) 55%,transparent),0 1px 3px rgba(0,0,0,.7);transition:letter-spacing .5s cubic-bezier(.2,.8,.3,1)}
+#hMsg b::after{content:'';display:block;height:1.5px;margin:7px .3em 0 0;background:linear-gradient(90deg,transparent,var(--mc),transparent);transform:scaleX(0);transition:transform .5s .05s cubic-bezier(.2,.8,.3,1)}
+#hMsg i{font:600 clamp(11px,1.35vw,15px)/1.2 Rajdhani,sans-serif;letter-spacing:.22em;margin-right:-.22em;color:var(--mc);text-shadow:0 1px 3px rgba(0,0,0,.8)}#hMsg i:empty{display:none}
+#hMsg.on{opacity:1;transform:translate(-50%,0)}#hMsg.on b{letter-spacing:.18em;margin-right:-.18em}#hMsg.on b::after{transform:none}
+#hMsg.hot{--mc:#ff7ad0}#hMsg.gain{--mc:#8dffc0}#hMsg.warn{--mc:#ff6a5a}
+#hMsg.small{top:23%;flex-direction:row;gap:12px;padding:5px 16px;background:linear-gradient(90deg,transparent,rgba(4,8,22,.62) 18%,rgba(4,8,22,.62) 82%,transparent)}
+#hMsg.small b{font:700 clamp(12px,1.55vw,17px)/1.2 Rajdhani,sans-serif;letter-spacing:.2em!important;margin-right:-.2em!important;text-shadow:0 1px 2px #000}#hMsg.small b::after{display:none}#hMsg.small i{font-size:clamp(12px,1.55vw,17px);letter-spacing:.1em}
+#hMsg.num b{font-weight:500;font-size:clamp(38px,6.4vw,70px);letter-spacing:.06em!important;margin-right:-.06em!important}
 #lights{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:flex;gap:12px;padding:12px 16px;background:rgba(4,6,16,.8);border:1px solid var(--line)}
 #lights i{width:34px;height:34px;border-radius:50%;background:#161a2e;box-shadow:inset 0 -4px 0 rgba(0,0,0,.4)}
 #lights i.r{background:#ff2bd6;box-shadow:0 0 22px #ff2bd6}#lights i.g{background:#00e5ff;box-shadow:0 0 26px #00e5ff}
@@ -789,6 +796,6 @@ input.tx:focus{border-color:var(--or);box-shadow:0 0 12px rgba(0,229,255,.4)}
   <small style="opacity:.8;letter-spacing:.06em">16 caractères sont cachés dans les 16 circuits, un par circuit, dans l’ordre des circuits. Ouvre l’œil…</small>
   <input id="rkIn" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="················" style="font:700 22px/1.2 inherit;letter-spacing:.32em;text-align:center;text-transform:uppercase;padding:12px;background:rgba(0,10,30,.8);color:#7dff5a;border:1px solid rgba(125,255,90,.5);outline:none">
   <div style="display:flex;gap:10px;align-items:center"><span id="rkErr" style="color:#ff4d5e;font-weight:700;letter-spacing:.1em"></span><button class="amc" id="rkOk" style="margin-left:auto;padding:10px 22px"><b>VALIDER</b></button></div></div></div>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));(()=>{const me='ns-202612231813-v1.164',on=/vercel\.app$/.test(location.hostname);if(!on)return;const ck=async()=>{if(document.hidden||document.getElementById('main').hidden)return;try{const t=await(await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/^const C='([^']+)'/);if(!m||m[1]===me||sessionStorage.getItem('upd')===m[1]||document.hidden||document.getElementById('main').hidden)return;sessionStorage.setItem('upd',m[1]);location.reload()}catch(e){}};document.addEventListener('visibilitychange',ck);addEventListener('pageshow',ck);setInterval(ck,120000)})()</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));(()=>{const me='ns-202612232046-v1.165',on=/vercel\.app$/.test(location.hostname);if(!on)return;const ck=async()=>{if(document.hidden||document.getElementById('main').hidden)return;try{const t=await(await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/^const C='([^']+)'/);if(!m||m[1]===me||sessionStorage.getItem('upd')===m[1]||document.hidden||document.getElementById('main').hidden)return;sessionStorage.setItem('upd',m[1]);location.reload()}catch(e){}};document.addEventListener('visibilitychange',ck);addEventListener('pageshow',ck);setInterval(ck,120000)})()</script>
 </body>
 </html>
