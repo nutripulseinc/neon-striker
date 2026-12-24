@@ -85,7 +85,7 @@ const MODFX={spl:{turn:.04,t:'+4 % de tenue de route'},gt:{turn:.07,spd:.01,t:'+
 const hasMod=(c,id)=>c===player&&solo()&&Object.values(store.mods||{}).includes(id);
 const MODS=[{id:'spl',s:'aile',n:'Aileron sport',p:250},{id:'gt',s:'aile',n:'Aileron GT',p:450},{id:'dbl',s:'aile',n:'Double aileron',p:650},{id:'fin',s:'flanc',n:'Ailettes',p:250},{id:'gun',s:'flanc',n:'Canons jumeaux',p:500},{id:'pod',s:'flanc',n:'Nacelles',p:600},{id:'ant',s:'toit',n:'Antennes',p:200},{id:'shark',s:'toit',n:'Dorsale requin',p:350},{id:'halo',s:'toit',n:'Halo holographique',p:700},{id:'blade',s:'spec',n:'Lame avant',p:450},{id:'ring',s:'spec',n:'Anneau orbital',p:900},{id:'drone',s:'spec',n:'Drones d’escorte',p:1200},{id:'delta',s:'aile',n:'Aile delta',p:850},{id:'cell',s:'flanc',n:'Cellules d’énergie',p:700},{id:'radar',s:'toit',n:'Radar rotatif',p:800},{id:'phase',s:'spec',n:'Champ de phase',p:1400},{id:'ram',s:'nez',n:'Éperon blindé',p:400},{id:'scoop',s:'nez',n:'Prise d’air ionique',p:650},{id:'lance',s:'nez',n:'Lance plasma',p:1100},{id:'twin',s:'prop',n:'Boosters jumeaux',p:500},{id:'nitro',s:'prop',n:'Injecteur nitro',p:750},{id:'warp',s:'prop',n:'Moteur à distorsion',p:1600},{id:'prism',s:'toit',n:'Crête prismatique',p:950},{id:'mag1',s:'util',n:'Aimant ionique',p:450},{id:'mag2',s:'util',n:'Aimant quantique',p:1100},{id:'vx2',s:'util',n:'Convertisseur ×2',p:1400}];
 const accHex=i=>ACC[i]==='rainbow'?'#ff2bd6':ACC[i]==='pulsar'?'#00e5ff':ACC[i];const neonAnim=i=>ACC[i]==='rainbow'?'rb':ACC[i]==='pulsar'?'pulse':'';
-const DIFF=[{k:.99,h:'Pilotes prudents, pour découvrir le circuit.'},{k:1.08,h:'De vraies courses, mais il faut un vaisseau au niveau du circuit pour gagner.'},{k:1.13,h:'Rivaux nettement plus rapides : vaisseau bien amélioré, turbos et tirs précis obligatoires.'},{k:1.2,h:'Cauchemar : les rivaux s’alignent sur ton vaisseau, boostent sans arrêt et ne lâchent rien.'}];
+const DIFF=[{k:.99,h:'Pilotes prudents, pour découvrir le circuit.'},{k:1.08,h:'De vraies courses, mais il faut un vaisseau au niveau du circuit. Les rivaux s’adaptent à ton pilotage.'},{k:1.13,h:'Rivaux nettement plus rapides : vaisseau bien amélioré, turbos et tirs précis obligatoires.'},{k:1.2,h:'Cauchemar : il faut un vaisseau bien au-dessus, et les rivaux boostent sans arrêt.'}];
 let LAPS=3,BATTLE_T=180;const BASE=92,HW=12,SPDK=2.4,RW=4.4,TMAX=1.38,LATMAX=HW+RW*TMAX,XMAX=HW+RW*Math.sin(TMAX),YMAX=RW*(1-Math.cos(TMAX));
 
 // ================= RENDERER =================
@@ -3214,7 +3214,7 @@ function drive(c,dt,inp){const racing=state==='race',st=c.st;if(PRIS&&c.jail){c.
   for(const b of boxes){if(b.t>0)continue;const mr=c===player&&solo()?2.2+.6*UP.mag:2.2;if(near(c,b,mr,mr,3)){b.t=3;if(c===player)hypAdd(.06);b.m.visible=false;for(let k=0;k<10;k++)emit(true,b.m.position.x,b.m.position.y,b.m.position.z,{vx:rnd(-8,8),vy:rnd(-2,8),vz:rnd(-8,8),life:.5,s0:1,s1:.2,c:k%2?0xff2bd6:0x00e5ff,i:4});
     if(!c.item&&c.roll<=0){c.item=rollItem(c);c.roll=c===player?1.1:.6;c.think=rnd(.5,2)*(opt.diff>=2?.6:1)}else if(c.item&&!c.item2&&c.roll<=0){c.item2=rollItem(c);if(c===player){showItem();sfx('pick',.7);const e=$('hSlot2');if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}}else if(c.item&&c.item2&&!c.item3&&c.roll<=0&&c.model===20){c.item3=rollItem(c);if(c===player){showItem();sfx('pick',.7);const e=$('hSlot3');if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}}}}}
 function onLap(c){if(c===player){if(c.lap>=2&&c.lap<=LAPS+1)c.laps.push(raceT-c.lapStart);c.lapStart=raceT;if(c.lap===LAPS)msg('DERNIER TOUR',1400,false,true);else if(c.lap>1&&c.lap<=LAPS)msg('TOUR '+c.lap,1100)}
-  if(c.lap>LAPS&&!c.fin){c.fin=true;c.ftime=raceT;if(c===player){msg(player.rank===1?'VICTOIRE':'ARRIVÉE',2200,false,true);sfx('finish');resT=3}}}
+  if(c.lap>LAPS&&!c.fin){c.fin=true;c.ftime=raceT;if(c===player){try{skLearn()}catch(e){}msg(player.rank===1?'VICTOIRE':'ARRIVÉE',2200,false,true);sfx('finish');resT=3}}}
 const racing0=()=>state==='race';
 function aiInput(c,dt){c.laneT-=dt;if(c.laneT<0){c.laneT=rnd(2,5);c.laneGoal=player&&!c.me&&opt.diff>=1&&Math.random()<.5?clamp(player.lat,-7.8,7.8):rnd(-7.8,7.8)}
   for(const z of hazards){const ds=ws(z.s-c.s);if(ds>3&&ds<50&&Math.abs(z.lat-c.laneGoal)<3.8)c.laneGoal=clamp(z.lat>0?z.lat-7:z.lat+7,-9.3,9.3)}
@@ -3928,6 +3928,7 @@ const PILOTS=[{fx:{turn:.03,acc:.02,t:'Polyvalent · +3 % tenue · +2 % accélé
  {fx:{spd:.05,turn:.05,t:'Intangible · +5 % vitesse · +5 % tenue'},id:'phantom',n:'PHANTOM',s:'Spectre · revenant stellaire',c:['#cfe8ff','#ffffff'],p:13000,rk:13},
  {fx:{turn:.05,arm:.02,t:'Fluide · +5 % tenue · +2 % blindage'},id:'abyssal',n:'ABYSSAL',s:'Abyssal · créature des fosses',c:['#2be0ff','#a8f6ff'],p:1200,rk:3},
  {fx:{turn:.07,acc:.03,t:'Plongeon · +7 % tenue · +3 % accél.'},id:'corvus',n:'CORVUS',s:'Aviaire · corbeau des ombres',c:['#c8a640','#f0e0a0'],p:9200,rk:11}],PORDER=[8, 0, 1, 14, 6, 5, 3, 2, 10, 9, 12, 15, 4, 13, 11, 7],PSHIP=i=>PILOTS[i].rk;
+if(store.pil==null)store.pil=(store.wins||store.badges||store.recs&&Object.keys(store.recs).length)?0:8;
 const pilOwned=i=>DEV()||i===0||i===8||(store.pils||[]).includes(i),curPil=()=>pilOwned(store.pil|0)?store.pil|0:0;
 function holoParts(){const L=[];
   const basis=(a,b)=>{const d=new V3(...b).sub(new V3(...a)),len=d.length();d.normalize();const u=Math.abs(d.y)<.9?new V3(0,1,0):new V3(1,0,0),e1=new V3().crossVectors(d,u).normalize(),e2=new V3().crossVectors(d,e1);return{d,len,e1,e2}};
@@ -4576,14 +4577,18 @@ function garSwap(m){if(store.garM===m)return;store.gar=store.gar||{};if(store.ga
   let v=opt.model;garSwap(v);Object.defineProperty(opt,'model',{enumerable:true,configurable:true,get:()=>v,set:m=>{v=m;try{garSwap(m)}catch(e){console.warn('garage',e)}}})}
 const solo=()=>!NET.on;
 const pilFx=()=>{try{return solo()?PILOTS[curPil()].fx:{}}catch(e){return{}}};
-/* Every circuit has its own pace, from the first (.98) to the last (1.38): the rivals no longer look at your ship. The difficulty shifts that pace (k). Only so that a race stays a race, they never fall below a share (fl) of an over-powered ship. */
-const BOT=[{k:.9,fl:0},{k:1.015,fl:.87},{k:1.09,fl:.96},{k:1.18,fl:1.08}];
-const trkIdx=t=>Math.max(0,raceTracks.findIndex(q=>q.id===t.id)),trkPace=(t,d=opt.diff)=>(.98+.4*Math.pow(trkIdx(t)/15,1.15))*BOT[d].k;
-/* real top speed of the player's ship: hull × workshop × modules × pilot × badges, as felt in the race */
-const myPace=(m=opt.model)=>MODELS[m].spd*cfgEff(cfgBon(m),'spd');
-const PW=x=>Math.max(1,Math.round((x-.85)*200)),myPow=m=>PW(myPace(m)),needPow=(t,d)=>PW(trkPace(t,d)/1.03);
-const powCls=t=>{const a=myPow(),b=needPow(t);return a>=b?'ok':a>=b-12?'mid':'low'};
-const botPace=()=>Math.max(trkPace(TR),myPace()*BOT[opt.diff].fl);
+/* need: ship pace asked by each circuit, in step with what the wins bring in. sk: how much faster than a bot this player drives with the same ship; learnt after each race, so a better pilot gets better rivals and the ship always matters. m: difficulty. fl: an over-powered ship still has company. */
+const BOT=[{m:.925,fl:.88},{m:.985,fl:.945},{m:1.025,fl:.985},{m:1.065,fl:1.02}];
+const trkIdx=t=>Math.max(0,raceTracks.findIndex(q=>q.id===t.id)),trkPace=(t,d=opt.diff)=>(.972+.425*Math.pow(trkIdx(t)/15,.8))*BOT[d].m/.985;
+if(store.sk==null){store.sk=(store.wins||0)>=3?1.2:1.07;save()}
+/* pace of the player's ship as felt in the race: top speed first, a little acceleration and handling */
+const myPace=(m=opt.model)=>{const b=cfgBon(m);return MODELS[m].spd*cfgEff(b,'spd')*(1+.05*(cfgEff(b,'acc')-1)+.05*(cfgEff(b,'turn')-1))};
+const PW=x=>Math.max(1,Math.round((x-.85)*200)),myPow=m=>PW(myPace(m)),needPow=(t,d)=>PW(trkPace(t,d));
+const powCls=t=>{const a=myPow(),b=needPow(t);return a>=b?'ok':a>=b-4?'mid':'low'};
+/* behind the level asked, the gap counts for more: one step late is a fight, two are lost */
+const botPace=()=>{const f=BOT[opt.diff],n=trkPace(TR),m=myPace(),un=opt.diff?Math.min(.05,Math.max(0,n/m-1.004)):0;return Math.max(n*.962*(1+un),m*f.fl)*store.sk};
+/* at the finish line: the two best rivals tell how fast the player really was */
+function skLearn(){if(!solo()||ARENA||TUN.on||!player||DEV()&&!window.__skT)return;const D=LAPS*L,T=[];for(const c of cars){if(c===player)continue;const p=(c.lap-1)*L+ws(c.s);if(c.fin)T.push(c.ftime);else if(p>D*.4)T.push(raceT*D/p)}if(!T.length)return;T.sort((a,b)=>a-b);const tb=(T[0]+(T[1]??T[0]))/2,me=botPace()*tb/raceT/myPace(),up=me>store.sk;store.sk=+clamp(store.sk+(me-store.sk)*(up?.65:player.deaths?.1:.3),1,1.42).toFixed(4);save()}
 function aiScale(m){if(!solo()||ARENA)return 1;return botPace()/(DIFF[opt.diff].k*(TR.ai||1)*MODELS[m].spd)}
 function aiStats(m){const b=MODELS[m];if(!solo()||ARENA)return b;const x=Math.max(0,botPace()-1),n=[1,1,1.04,1.1][opt.diff];return{...b,acc:Math.max(b.acc,1+x*1.5)*n,turn:Math.max(b.turn,1+x*1.3)*n,arm:Math.max(b.arm,1+x)}}
 function playerStats(m){const b=MODELS[m];if(!solo())return b;const mb={spd:0,acc:0,turn:0,arm:0};for(const id of Object.values(store.mods||{})){const f=MODFX[id];if(f)for(const k in mb)mb[k]+=f[k]||0}{const pf=pilFx();for(const k in mb)mb[k]+=pf[k]||0;const bb=bdgBonus(curPil());for(const k in bb)mb[k]+=bb[k]}return{...b,spd:b.spd*(1+.015*UP.eng+mb.spd),acc:b.acc*(1+.04*UP.acc+mb.acc),turn:b.turn*(1+.03*UP.turn+mb.turn),arm:b.arm*(1+.08*UP.arm+mb.arm)}}
@@ -4594,8 +4599,10 @@ const cfgEff=(r,k)=>1+(r[k]-1)*(1+AMP[k]);
 let CVt=-1,CV=null,cfgNow=0;function cfgVis(){const t=cfgNow;if(CV&&CVt===t)return CV;CVt=t;const r=cfgBon();CV={pw:clamp(1+(r.spd-1)*2+(r.acc-1)*.9,1,1.45),ug:clamp(1+(r.turn-1)*1.8,1,1.6),arm:clamp((r.arm-1)*.5,0,.45)};return CV}
 const crFmt=n=>Math.round(n).toLocaleString('fr-CH')+' ◈';
 function refreshCr(){for(const id of['mCr','sCr','bCr','plCr','gCr'])if($(id))$(id).textContent=crFmt(store.cr)}
+function gainTip(){if(typeof player==='undefined'||!player||ARENA||TUN.on||NET.on)return'dépense-les à la BOUTIQUE';const me=myPow(),n=player.rank===1?raceTracks[trkIdx(TR)+1]:null,b=needPow(n||TR);if(me>=b)return n?`prêt pour ${n.name} (niveau ${b}, toi ${me})`:'dépense-les à la BOUTIQUE';return`<b class="tip">${n?'Circuit suivant':'Ce circuit'} : niveau ${b}, toi ${me}. Améliore ton vaisseau ›</b>`}
+$('resGain').addEventListener('click',()=>{if(NET.on||!$('resGain').querySelector('.tip'))return;sfx('ui');NEXTT=null;toMain();toBout();const b=$('bTabs').querySelector('[data-t="upg"]');b&&b.click()});
 function award(lines){if(VEC.n>0&&!ARENA){lines=[...lines,[`${VEC.n} vector${VEC.n>1?'s':''} collecté${VEC.n>1?'s':''}`,VEC.n]];VEC.n=0}const tot=Math.round(lines.reduce((a,l)=>a+l[1],0));store.cr=(store.cr||0)+tot;save();refreshCr();
-  $('resGain').innerHTML=`<div class="gt">GAINS <b>+${crFmt(tot)}</b></div>`+lines.filter(l=>l[1]>0).map(l=>`<div><span>${esc(l[0])}</span><i>+${Math.round(l[1])}</i></div>`).join('')+`<div class="gs">Solde : ${crFmt(store.cr)} · ${typeof player!=='undefined'&&player&&!ARENA&&!TUN.on&&!NET.on&&player.rank>1&&myPow()<needPow(TR)?`ton vaisseau : ${myPow()}, conseillé : ${needPow(TR)}. Améliore-le !`:'dépense-les à la BOUTIQUE'}</div>`;$('resGain').hidden=false;sfx('pick')}
+  $('resGain').innerHTML=`<div class="gt">GAINS <b>+${crFmt(tot)}</b></div>`+lines.filter(l=>l[1]>0).map(l=>`<div><span>${esc(l[0])}</span><i>+${Math.round(l[1])}</i></div>`).join('')+`<div class="gs">Solde : ${crFmt(store.cr)} · ${gainTip()}</div>`;$('resGain').hidden=false;sfx('pick')}
 const diffMul=()=>[.75,1,1.3,1.7][opt.diff]*(NET.on?1.2:1);
 function awardRace(rec){if(!player.fin){award([['Course non terminée',10]]);return}const n=cars.length,pos=player.rank,base=[300,200,150,100,70,50][pos-1]||40,tier=1+Math.max(0,TR.host||0)*.12,m=diffMul()*clamp(LAPS/3,.5,1.7)*clamp((n-1)/5,.4,1)*tier;store.hw=store.hw||{};const hb=pos===1&&!store.hw[TR.id]&&TR.host!=null?Math.round((250+TR.host*120)*diffMul()):0;if(hb)store.hw[TR.id]=1;
   award([[`Place ${pos}/${n}`,base*m],['Nouveau record',rec?100:0],[`Victoire sur la course de ${TR.host!=null?PILOTS[PORDER[TR.host]].n:''}`,hb]])}
